@@ -905,3 +905,6 @@ body.background-4 {
 .tray .off-checker{box-sizing:border-box;width:min(100%, calc((100cqh - 8px)/5));max-height:100%;aspect-ratio:1}
 .tray .cube-slot,.tray .cube-slot:empty{display:flex;width:100%;height:44px;align-items:center;justify-content:center}
 .tray .off-count{line-height:1.2}
+
+/* Lift the doubling cube slightly within its reserved tray area. */
+.tray .cube-slot .cube-track{transform:translateY(-5px)}
