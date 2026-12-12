@@ -1,8 +1,8 @@
 /**
  * ============================================================
- * Projekt:           Online-Backgammon
+ * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           1.0.0
+ * Version:           0.1.0-dev.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -17,7 +17,7 @@
  * Moderner Webbrowser mit JavaScript
  *
  * Repository:
- * https://github.com/antiproton/backgammon
+ * https://github.com/antiproton/backgammon2
  * ============================================================
  */
 'use strict';

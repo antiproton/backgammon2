@@ -1,8 +1,8 @@
 <?php
 /**
- * Projekt: Online-Backgammon
+ * Projekt: Backgammon 2
  * Datei: languages/de.php
- * Version: 1.0.0
+ * Version: 0.1.0-dev.1
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
@@ -10,7 +10,7 @@
  * Lizenz: MIT
  * Beschreibung: Sprachdatei.
  * Voraussetzungen: PHP >= 8.0
- * Repository: https://github.com/antiproton/backgammon
+ * Repository: https://github.com/antiproton/backgammon2
  */
 declare(strict_types=1);
 

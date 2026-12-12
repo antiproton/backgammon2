@@ -1,16 +1,10 @@
-# Changelog
+# Changelog – Backgammon 2
 
-## 1.0.0 — 2026-12-12
+## 0.1.0-dev.1 — 2026-12-12
 
-- Final baseline based on 0.9.0-dev.28.
-- Player vs. Bot and Bot vs. Bot; removed human-versus-human menu.
-- Pause/resume, sound, browser persistence and independent bot levels 1–7.
-- Optimized hit probability calculation and evaluation from dev.27.
-- Tournament, strength matrix, benchmark, CSV export and hit-position tests.
-- Apache access restrictions and Git ignore rules.
-- Removed obsolete bot_enabled configuration.
-- Unified active version identifiers and cache parameters.
-- Updated German and English documentation.
-- Historical reference engines retained unchanged.
-
-All 13 final XAMPP functional tests passed. Final IONOS deployment verification pending.
+- Independent successor initialized from Online Backgammon v1.0.0.
+- Project identity, version labels and cache keys updated.
+- Original engine archived unchanged.
+- Roadmap and bilingual README added.
+- No intentional changes to game rules or engine evaluation.
+- Local regression tests pending.

@@ -1,55 +1,22 @@
-# Online-Backgammon
+# Backgammon 2
 
-[English](README.md) | Deutsch
+**Version:** 0.1.0-dev.1 (Entwicklung)
 
-**Version:** 1.0.0  
-**Ersteller:** ChatGPT / Dr. R. Urban  
-**Lizenz:** MIT
+Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines, Matchsystem und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
 
-Webbasiertes Backgammon mit PHP, JavaScript und CSS. Version 1.0.0 ist der vorgesehene Abschlussstand dieses Projekts und die Grundlage für eigenständige Folgeprojekte.
+## Lokale Installation
 
-## Online spielen
+Repository nach `C:\xampp\htdocs\backgammon2` klonen, Entwicklungszweig development auswählen, Apache starten und http://localhost/backgammon2/ öffnen. Zielumgebung PHP 8.x. Für diese Startversion ist keine Datenbank erforderlich.
 
-[https://netreal.de/backgammon/](https://netreal.de/backgammon/)
+## Werkzeuge
 
-## Installation
+- [Turnier](turnier.php)
+- [Spielstärkematrix](matrix.php)
+- [Benchmark](benchmark.php)
+- [Treffertests](tests/hit-tests.php)
+- [Projektplanung](ROADMAP.md)
+- [Englische Dokumentation](README.md)
 
-PHP 8.0 oder neuer, Apache 2.4 (z. B. XAMPP) und ein moderner Browser mit JavaScript und Web Workers. Keine Datenbank erforderlich.
+Die ursprüngliche Engine bleibt unter `reference/engine-1.0.0.js` erhalten. main enthält die unveränderte Ausgangsbasis. Entwicklungsversionen sind keine Produktivfreigaben.
 
-1. Repository nach `C:\xampp\htdocs\backgammon` klonen oder entpacken.
-2. Apache starten.
-3. `http://localhost/backgammon/` öffnen.
-
-## Funktionen
-
-- 24 Points, je 15 Steine, Zugprüfung, Pasch, Schlagen, Wiedereinsetzen und Herauswürfeln.
-- Bedienung per Klick oder Drag-and-drop.
-- Spielmodi vs. Bot und Bot vs. Bot; Pause und Fortsetzen, Moduswechsel bei pausierter Partie.
-- Interne heuristische Engine mit sieben Stufen und getrennt einstellbarer Stärke je Farbe.
-- Sound, Deutsch/Englisch, Speicherung im lokalen Browserspeicher.
-- Optionale Matchwertung, Zugprotokoll, Rücknahme und Testmodus.
-- Verdopplung ist in den verfügbaren Bot-Modi deaktiviert.
-- Im interaktiven Spiel würfelt der Gewinner des Eröffnungswurfs für seinen ersten Zug erneut (Hausregel).
-
-## Konfiguration
-
-`config.php`: Bot-Farbe, Stufen 1–7, Wartezeit (Standard 2500 ms), optionaler Spielername, Sprache und Hintergrundfarbe. Matchsystem, Testmodus, Zugprotokoll, Würfel- und Rückgängig-Schaltflächen sind standardmäßig deaktiviert. Die Stärke ist standardmäßig Schwarz 6, Weiß 3. Einstellungen im Browser können die Stärken überschreiben.
-
-## Analysewerkzeuge
-
-- [Turnier](turnier.php): Bot-Partien mit Farbwechsel, Statistik und CSV-Export.
-- [Spielstärkematrix](matrix.php): 21 Paarungen, interne Elo-Schätzung und CSV-Export.
-- [Benchmark](benchmark.php): Vergleich der Referenz dev.21 mit der Engine 1.0.0 (Algorithmusstand dev.27), Rechenzeit der Zugauswahl und CSV-Export.
-- [Treffer-Stellungstests](tests/hit-tests.php): Vergleich mit legalen Zugfolgen.
-
-Die interne Elo-Skala ist keine externe Spielstärkebewertung. Die historischen Engine-Dateien unter `reference/` bleiben unverändert.
-
-## Sicherheit und Grenzen
-
-Die Spielberechnung erfolgt im Browser. Es gibt keine Benutzerkonten, Datenbank oder Netzwerk-Mehrspielerpartien. Die Apache-Datei `.htaccess` schützt Konfiguration und bestimmte sensible Dateien vor direktem HTTP-Zugriff und deaktiviert Verzeichnisauflistungen, sofern der Server diese Direktiven zulässt. Lokale Spielstände sind nicht manipulationssicher. Keine vollständige Sicherheitszertifizierung.
-
-## Lizenz
-
-[MIT-Lizenz](LICENSE) — Copyright (c) 2026 Dr. R. Urban. Bei Weiterverwendung Lizenztext und Copyright-Hinweis beibehalten.
-
-Siehe [CHANGELOG](CHANGELOG.md).
+Ersteller: ChatGPT / Dr. R. Urban. [MIT-Lizenz](LICENSE).
