@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.5
+ * Version:           0.2.0-dev.6
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -335,7 +335,7 @@ function logEvent(message) {
 
 function renderMatch() {
     const message = matchWinner ? name(matchWinner) + ' gewinnt das Match!' :
-        (crawfordGame ? 'Crawford-Partie – keine Verdopplung' : 'Match bis ' + matchLength + ' Punkte');
+        (crawfordGame ? 'Crawford-Partie – keine Verdopplung' : doublingEnabled && crawfordUsed ? 'Post-Crawford – Verdopplung wieder erlaubt' : 'Match bis ' + matchLength + ' Punkte');
     setMessage(document.getElementById('match-status'), message);
     document.getElementById('reset').disabled = Boolean(matchWinner);
     document.getElementById('test-white').disabled = Boolean(matchWinner);

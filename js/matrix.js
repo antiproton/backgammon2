@@ -30,7 +30,7 @@ function finish(msg){
 function next(){
  if(index===pairs.length){finish('Matrix abgeschlossen: '+(21*n)+' Partien');return;}
  const [a,b]=pairs[index];const r={a,b,count:0,wins:[0,0],stats:[[0,0,0],[0,0,0]]};results.push(r);
- try{worker=new Worker('js/turnier-worker.js?v=0.2.0-dev.5');}catch(e){finish(String(e));return;}
+ try{worker=new Worker('js/turnier-worker.js?v=0.2.0-dev.6');}catch(e){finish(String(e));return;}
  $('status').textContent='Paarung '+(index+1)+'/21: Stufe '+a+' gegen '+b;
  worker.onmessage=({data})=>{
  if(data.error){finish(data.error);return;}

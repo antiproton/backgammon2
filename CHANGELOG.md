@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.6 — 2026-12-12
+
+- Centralize match phase detection and display Crawford/Post-Crawford phases.
+- Add 64 Crawford lifecycle checks.
+
 ## 0.2.0-dev.5 — 2026-12-12
 
 - Centralize cube offers and enforce valid cube values up to 64.

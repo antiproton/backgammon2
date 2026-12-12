@@ -12,7 +12,7 @@ function render(){
  $('status').textContent=match.matchWinner?name(match.matchWinner)+' gewinnt das Match!':'Match bis '+match.matchLength+' Punkte';
  $('cube').textContent=game.cubeValue;$('owner').textContent='Eigentümer: '+(game.cubeOwner?name(game.cubeOwner):'frei');
  $('turn').textContent='Am Zug: '+name(player);
- $('cube-status').textContent=game.doublePending?name(-player)+' entscheidet über '+game.cubeValue*2:game.crawfordGame?'Crawford-Partie: keine Verdopplung':game.cubeValue===64?'Maximalwert erreicht':'';
+ $('cube-status').textContent=game.doublePending?name(-player)+' entscheidet über '+game.cubeValue*2:game.crawfordGame?'Crawford-Partie: keine Verdopplung':game.cubeValue===64?'Maximalwert erreicht':match.crawfordUsed&&!match.matchWinner?'Post-Crawford: Verdopplung wieder erlaubt':'Normale Partie';
  $('offer').disabled=!M.canDouble(context());
  $('accept').disabled=$('decline').disabled=!game.doublePending||!!match.matchWinner;
  $('next-turn').disabled=game.doublePending||!!match.matchWinner;
@@ -25,7 +25,8 @@ function simulate(winner,basePoints,declined=false){
  const outcome=M.finish({...match,...game,player:winner,basePoints,testMode:false,matchEnabled:true});
  match={...match,score:outcome.score,matchWinner:outcome.matchWinner,crawfordUsed:outcome.crawfordUsed};
  const row=$('results').insertRow();
- for(const value of [name(winner),declined?'Verdopplung abgelehnt':labels[basePoints],outcome.points,match.score[1]+' : '+match.score[-1]])row.insertCell().textContent=value;
+ const phase=game.crawfordGame?'Crawford':match.crawfordUsed?'Post-Crawford':'Normal';
+ for(const value of [name(winner),declined?'Verdopplung abgelehnt':labels[basePoints],outcome.points,phase,match.score[1]+' : '+match.score[-1]])row.insertCell().textContent=value;
  game.doublePending=false;if(!match.matchWinner)start();render();
 }
 $('offer').addEventListener('click',()=>{if(M.canDouble(context())){Object.assign(game,M.offer(context()));render();}});

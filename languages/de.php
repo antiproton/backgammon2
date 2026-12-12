@@ -2,7 +2,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: languages/de.php
- * Version: 0.2.0-dev.5
+ * Version: 0.2.0-dev.6
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
@@ -44,6 +44,7 @@ return [
     'Gammon' => 'Gammon',
     ' gewinnt das Match!' => ' gewinnt das Match!',
     'Crawford-Partie – keine Verdopplung' => 'Crawford-Partie – keine Verdopplung',
+    'Post-Crawford – Verdopplung wieder erlaubt' => 'Post-Crawford – Verdopplung wieder erlaubt',
     'Match bis ' => 'Match bis ',
     ' Punkte' => ' Punkte',
     'Verdopplungswürfel: ' => 'Verdopplungswürfel: ',
