@@ -1,4 +1,4 @@
-/* Backgammon 2 – shared rules, 0.2.0-dev.7; MIT */
+/* Backgammon 2 – shared rules, 0.2.0-dev.8; MIT */
 (function(root){
 'use strict';
 const initial={

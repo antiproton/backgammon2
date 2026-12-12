@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.8 — 2026-12-12
+
+- Restore local human versus human mode, including cube controls and saved mode.
+
 ## 0.2.0-dev.7 — 2026-12-12
 
 - Enable visible cube in regular bot games with a match-start toggle.

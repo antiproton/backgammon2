@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.7
+ * Version:           0.2.0-dev.8
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -615,7 +615,7 @@ function reset(autoOpening = true){
     if (matchWinner) return;
     window.clearTimeout(botTimer);
     const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot');
-    botEnabled = true;
+    botEnabled = mode !== 'human';
     bothBots = mode === 'both';
     botsPaused = false;
     
@@ -777,8 +777,8 @@ function restoreGame() {
             !Array.isArray(saved.snapshots) || !saved.snapshots.every(s => validPosition(s.state) && validDice(s.remaining)) ||
             !Array.isArray(saved.history) || !saved.score ||
             saved.botColor !== botColor) return false;
-        // Alte Mensch-gegen-Mensch-Spielstände nicht als Bot-Partien fortsetzen.
-        if (saved.botSelected === 'human' || saved.botSelected === false || saved.botEnabled === false) return false;
+        // Nur bekannte Spielmodi wiederherstellen.
+        if (!['human','bot','both'].includes(saved.botSelected)) return false;
         ({state, player, remaining, selected, finished, faces, opening,
             snapshots, turn, awaitingFirstRoll, testMode, cubeValue, cubeOwner,
             doublePending, matchLength, matchWinner, crawfordUsed, crawfordGame,
@@ -790,7 +790,9 @@ function restoreGame() {
         
         cubeToggle.checked = doublingEnabled;
         bothBots = saved.bothBots === true;
-        const restoredMode = saved.botSelected === 'both' ? 'both' : 'bot';
+        const restoredMode = saved.botSelected;
+        botEnabled=restoredMode!=='human';
+        bothBots=restoredMode==='both';
         document.querySelectorAll('input[name="game-mode"]').forEach(input => {
             input.checked = input.value === restoredMode;
         });
@@ -823,14 +825,14 @@ document.getElementById('bot-select').addEventListener('change', () => {
     const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
     if (botsPaused && !finished && !testMode && !doublePending) {
         bothBots = mode === 'both';
-        botEnabled = true;
+        botEnabled = mode !== 'human';
         
         cubeToggle.checked = doublingEnabled;
         selected = null;
         render();
         setMessage(status, language === 'en' ? 'Game paused.' : 'Partie pausiert.');
     } else if (!finished && !testMode) {
-        const currentMode = bothBots ? 'both' : 'bot';
+        const currentMode = !botEnabled ? 'human' : bothBots ? 'both' : 'bot';
         document.querySelectorAll('input[name="game-mode"]').forEach(input => {
             input.checked = input.value === currentMode;
         });
