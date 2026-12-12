@@ -1,11 +1,11 @@
 self.window = self;
 importScripts('../reference/engine-dev.21.js');
 const oldEngine=BackgammonEngine;
-importScripts('engine.js?v=0.1.0-dev.5');
+importScripts('engine.js?v=0.1.0-dev.6');
 const engines=['reference','heuristic'];
 let ms=[0,0],calls=[0,0];
-importScripts('../core/rules.js?v=0.1.0-dev.5');
-importScripts('../core/engines.js?v=0.1.0-dev.5');
+importScripts('../core/rules.js?v=0.1.0-dev.6');
+importScripts('../core/engines.js?v=0.1.0-dev.6');
 BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine,BackgammonRules));
 BackgammonEngines.register('reference',BackgammonEngines.legacy(oldEngine,BackgammonRules));
 const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves}=BackgammonRules;

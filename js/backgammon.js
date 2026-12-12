@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.1.0-dev.5
+ * Version:           0.1.0-dev.6
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026

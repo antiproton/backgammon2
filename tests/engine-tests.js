@@ -1,9 +1,9 @@
 (function(root){
 'use strict';
-function run(){
+function run({mode='full',onResult=()=>{},onProgress=()=>{}}={}){
  const R=root.BackgammonRules,E=root.BackgammonEngines,results=[];
  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
- function check(name,fn){try{if(!fn())throw Error('Assertion failed');results.push({name,ok:true});}catch(e){results.push({name,ok:false,error:String(e)});}}
+ function check(name,fn){onProgress(name);try{if(!fn())throw Error('Assertion failed');results.push({name,ok:true});}catch(e){results.push({name,ok:false,error:String(e)});}onResult(results[results.length-1]);}
  function throws(fn){try{fn();return false;}catch(e){return true;}}
  const current=root.BackgammonEngine,reference=root.BackgammonReferenceEngine;
  E.register('heuristic-test',E.legacy(current,R));
@@ -16,6 +16,7 @@ function run(){
  check('Unknown engine evaluate rejected',()=>throws(()=>E.evaluate('missing',R.fresh(),1,1)));
  const positions=[];let s=R.fresh(),p=1;
  for(let i=0;i<14;i++){const ds=R.diceForRoll(1+i%6,1+(i*3+2)%6),q=R.legalSequences(s,p,ds);positions.push({s,p,q});for(const m of q[0]||[])s=R.apply(s,p,m);if(s.off[p]===15)s=R.fresh();p=-p;}
+ if(mode==='quick'){const sample=[positions[0],positions[7]];positions.splice(0,positions.length,...sample);}
  const random=Math.random;
  try{
  for(const [id,engine] of [['heuristic-test',current],['reference-test',reference]])for(let level=1;level<=7;level++){

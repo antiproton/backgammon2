@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.1.0-dev.6 — 2026-12-12
+
+- Run engine regression tests in a dedicated Web Worker with progress, elapsed time, estimated remaining time and cancellation.
+- Add quick mode with two positions; retain all fourteen positions in full mode.
+
 ## 0.1.0-dev.5 — 2026-12-12
 
 - Add persistent engine regression tests for both active and historical benchmark engines.
