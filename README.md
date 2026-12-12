@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.2.0-dev.2 (development)
+**Version:** 0.2.0-dev.3 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. Neural networks, self-play training, external engines, match play and online multiplayer are planned, not implemented yet.
 
@@ -26,3 +26,7 @@ Clone into `C:\xampp\htdocs\backgammon2`, select the development branch, start A
 The original engine is preserved in `reference/engine-1.0.0.js`. The main branch contains the original baseline. Development releases are not production releases.
 
 Authors: ChatGPT / Dr. R. Urban. [MIT license](LICENSE).
+
+## Match simulation
+
+[Interactive match simulation](tests/match-simulation.php) tests scoring without playing full games or changing saved games.

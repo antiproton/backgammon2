@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.3 — 2026-12-12
+
+- Add isolated interactive match simulation using the shared match library, with result history and reset.
+
 ## 0.2.0-dev.2 — 2026-12-12
 
 - Enable match scoring and scoreboard by default. Keep doubling disabled.
