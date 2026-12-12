@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backgammon-Turnier</title><link rel="stylesheet" href="css/style.css?v=1.0.0"></head>
+<body><main><header><h1>Backgammon-Turnier</h1><p><a style="color:inherit" href="index.php">Zurück zum Spiel</a></p><p><a href="matrix.php" style="color:inherit">Spielstärkematrix</a></p></header>
+<section class="scoreboard"><label>Engine A <select id="a"></select></label><label>Engine B <select id="b"></select></label><label>Partien <input id="games" type="number" min="1" max="100000" step="1" value="10" style="width:90px"></label><label><input id="swap" type="checkbox" checked> Farbwechsel</label></section>
+<div class="controls"><button id="start">Start</button><button id="pause" disabled>Pause</button><button id="stop" disabled>Abbruch</button></div>
+<p id="progress" role="status">Bereit</p><progress id="bar" value="0" max="10" style="width:100%"></progress>
+<table style="width:100%;text-align:center"><thead><tr><th>Engine</th><th>Siege</th><th>Einfach</th><th>Gammon</th><th>Backgammon</th><th>Quote</th><th>Punkte</th><th>Punkte/Partie</th><th>95-%-KI</th></tr></thead><tbody id="results"></tbody></table><section id="charts" aria-label="Grafische Auswertung"></section><p><button id="export" disabled>CSV exportieren</button></p><p id="elapsed"></p><p id="average"></p><p id="eta"></p><footer>1.0.0 · Experimentelle Turnierfunktion</footer></main><script src="js/turnier.js?v=1.0.0" defer></script></body></html>

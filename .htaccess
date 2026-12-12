@@ -1,0 +1,5 @@
+# Online-Backgammon - Apache 2.4
+Options -Indexes
+<FilesMatch "(?i)^(\..*|config\.php|.*\.(bak|old|log|sql|ini|env|swp))$">
+    Require all denied
+</FilesMatch>

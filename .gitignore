@@ -1,0 +1,15 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+config.local.php
+*.log
+*.sql
+*.bak
+*.old
+*.swp
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

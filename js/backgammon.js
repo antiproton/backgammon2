@@ -1,0 +1,922 @@
+/**
+ * ============================================================
+ * Projekt:           Online-Backgammon
+ * Datei:             js/backgammon.js
+ * Version:           1.0.0
+ *
+ * Ersteller:         ChatGPT / Dr. R. Urban
+ * Erstellt am:       10.12.2026
+ * Letzte Änderung:   12.12.2026
+ * Copyright:         (c) 2026 Dr. R. Urban
+ * Lizenz:            MIT
+ *
+ * Beschreibung:
+ * Spielmechanik, Zugprüfung, Würfel und Benutzerinteraktion.
+ *
+ * Voraussetzungen:
+ * Moderner Webbrowser mit JavaScript
+ *
+ * Repository:
+ * https://github.com/antiproton/backgammon
+ * ============================================================
+ */
+'use strict';
+const settings = document.querySelector('main').dataset;
+let botEnabled = true;
+let bothBots = false;
+function computerColor(color) {
+    return botEnabled && (bothBots || botColor === color);
+}
+const botColor = settings.botColor === 'white' ? 1 : -1;
+const botLevel = Math.max(1, Math.min(7, Number(settings.botLevel) || 3));
+const botDelay = Math.max(100, Number(settings.botDelay) || 2500);
+let botTimer = null;
+let botsPaused = false;
+const pauseButton = document.createElement('button');
+pauseButton.type = 'button';
+pauseButton.id = 'bot-pause';
+pauseButton.hidden = true;
+document.getElementById('reset').after(pauseButton);
+const soundKey = 'backgammon:sound:' + location.pathname;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem(soundKey) !== '0'; } catch (_) {}
+let audioContext = null;
+const soundLabel = document.createElement('label');
+soundLabel.className = 'sound-option';
+const soundCheckbox = document.createElement('input');
+soundCheckbox.type = 'checkbox';
+soundCheckbox.checked = soundEnabled;
+soundLabel.append(soundCheckbox, ' Sound');
+document.getElementById('bot-select').after(soundLabel);
+const strengthFrame = document.createElement('div');
+strengthFrame.className = 'bot-strength';
+const strengthTitle = document.createElement('div');
+strengthFrame.append(strengthTitle);
+const strengthControls = [];
+for (const color of ['Black', 'White']) {
+    const key = 'botLevel' + color;
+    const storageKey = 'backgammon:strength:' + location.pathname + ':' + color;
+    let level = Math.max(1, Math.min(7, Number(settings[key]) || botLevel));
+    try {
+        const saved = Number(localStorage.getItem(storageKey));
+        if (Number.isInteger(saved) && saved >= 1 && saved <= 7) level = saved;
+    } catch (_) {}
+    settings[key] = String(level);
+    const label = document.createElement('label');
+    const caption = document.createElement('span');
+    const select = document.createElement('select');
+    for (let n = 1; n <= 7; n++) {
+        const option = document.createElement('option');
+        option.value = String(n);
+        select.append(option);
+    }
+    select.value = String(level);
+    select.addEventListener('change', () => {
+        settings[key] = select.value;
+        try { localStorage.setItem(storageKey, select.value); } catch (_) {}
+    });
+    label.append(caption, select);
+    strengthFrame.append(label);
+    strengthControls.push({color, caption, select});
+}
+soundLabel.after(strengthFrame);
+function renderStrength() {
+    const en = language === 'en';
+    strengthTitle.textContent = en ? 'Bot strength' : 'Spielstärke';
+    const names = en ? ['Beginner','Easy','Medium','Advanced','Strong','Expert','Maximum'] :
+        ['Anfänger','Leicht','Mittel','Fortgeschritten','Stark','Experte','Maximal'];
+    for (const {color, caption, select} of strengthControls) {
+        caption.textContent = color === 'Black' ? (en ? 'Black' : 'Schwarz') : (en ? 'White' : 'Weiß');
+        select.setAttribute('aria-label', strengthTitle.textContent + ' ' + caption.textContent);
+        Array.from(select.options).forEach((option, i) => { option.textContent = (i + 1) + ' – ' + names[i]; });
+    }
+}
+
+function unlockSound() {
+    if (!soundEnabled) return;
+    try {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        if (!audioContext) audioContext = new Audio();
+        if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    } catch (_) {}
+}
+document.addEventListener('pointerdown', unlockSound, true);
+document.addEventListener('keydown', unlockSound, true);
+soundCheckbox.addEventListener('change', () => {
+    soundEnabled = soundCheckbox.checked;
+    try { localStorage.setItem(soundKey, soundEnabled ? '1' : '0'); } catch (_) {}
+    if (soundEnabled) unlockSound();
+    else if (audioContext) audioContext.suspend().catch(() => {});
+});
+function playSound(kind) {
+    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+    try {
+        const ctx = audioContext;
+        const start = ctx.currentTime;
+        const hits = kind === 'dice' ? [0, .045, .095, .16, .23] : [0];
+        hits.forEach((offset, i) => {
+            const t = start + offset;
+            const duration = kind === 'dice' ? .045 : .075;
+            const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-7 * j / data.length);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = kind === 'dice' ? 1400 + i * 230 : 650;
+            filter.Q.value = 0.8;
+            const gain = ctx.createGain();
+            gain.gain.value = kind === 'dice' ? .18 : .23;
+            source.connect(filter).connect(gain).connect(ctx.destination);
+            source.start(t);
+        });
+    } catch (_) {}
+}
+
+function renderBotPause() {
+    renderStrength();
+    pauseButton.hidden = false;
+    pauseButton.disabled = finished || testMode;
+    pauseButton.textContent = botsPaused ? (language === 'en' ? 'Resume' : 'Fortsetzen') : (language === 'en' ? 'Pause' : 'Pause');
+}
+function pauseBots() {
+    botsPaused = true;
+    window.clearTimeout(botTimer);
+    botTimer = null;
+    window.clearTimeout(autoRollTimer);
+    autoRollTimer = null;
+    render();
+    setMessage(status, language === 'en' ? 'Game paused.' : 'Partie pausiert.');
+}
+pauseButton.addEventListener('click', () => {
+    if (testMode || finished) return;
+    if (!botsPaused) { pauseBots(); return; }
+    botsPaused = false;
+    render();
+    if (doublePending) {
+        setMessage(status, 'Bitte Verdopplung annehmen oder ablehnen.');
+    } else if (opening) {
+        rollButton.click();
+    } else if (isBotTurn()) {
+        scheduleBot();
+    } else if (remaining.length) {
+        setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
+    } else if (canDouble()) {
+        setMessage(status, name(player) + ' ist am Zug. Bitte würfeln oder verdoppeln.');
+    } else {
+        // Automatischen Wurf nach einer Pause wieder aufnehmen.
+        rollButton.click();
+    }
+    saveGame();
+});
+const languages = JSON.parse(document.getElementById('language-data').textContent);
+let language = settings.language === 'en' ? 'en' : 'de';
+const originalTexts = new WeakMap();
+const originalAttributes = new WeakMap();
+
+// Längste Textbausteine zuerst übersetzen, ohne Zahlen oder Spielzustand zu verändern.
+function translate(message) {
+    const source = String(message);
+    if (language === 'de') return source;
+    const dictionary = languages[language];
+    const keys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+    let result = '';
+    let offset = 0;
+    while (offset < source.length) {
+        const key = keys.find(item => source.startsWith(item, offset));
+        if (key) {
+            result += dictionary[key];
+            offset += key.length;
+        } else {
+            result += source[offset++];
+        }
+    }
+    return result;
+}
+function setMessage(element, message) {
+    originalTexts.set(element, String(message));
+    element.textContent = translate(message);
+}
+function setLabel(element, message) {
+    originalAttributes.set(element, message);
+    element.setAttribute('aria-label', translate(message));
+}
+const staticTextNodes = [];
+function collectStaticText() {
+    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.nodeValue.trim()) staticTextNodes.push([node, node.nodeValue]);
+    }
+    document.querySelectorAll('main [aria-label]').forEach(element => {
+        originalAttributes.set(element, element.getAttribute('aria-label'));
+    });
+}
+function applyLanguage() {
+    document.documentElement.lang = language;
+    staticTextNodes.forEach(([node, original]) => {
+        if (node.isConnected) node.nodeValue = translate(original);
+    });
+    document.querySelectorAll('main *').forEach(element => {
+        if (originalTexts.has(element)) element.textContent = translate(originalTexts.get(element));
+        if (originalAttributes.has(element)) element.setAttribute('aria-label', translate(originalAttributes.get(element)));
+    });
+}
+collectStaticText();
+const languageSelect = document.getElementById('language-select');
+if (languageSelect) {
+    languageSelect.value = language;
+    languageSelect.addEventListener('change', () => {
+        language = languageSelect.value === 'en' ? 'en' : 'de';
+        applyLanguage();
+        renderBotPause();
+        if (botsPaused && !finished && !testMode) pauseBots();
+    });
+}
+applyLanguage();
+const testEnabled = settings.testEnabled === '1';
+const historyEnabled = settings.historyEnabled === '1';
+document.querySelector('.test-controls').hidden = !testEnabled;
+document.querySelector('.history').hidden = !historyEnabled;
+const matchEnabled = settings.matchEnabled === '1';
+let doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
+document.querySelector('.scoreboard').hidden = !matchEnabled;
+document.querySelector('.cube-panel').hidden = !doublingEnabled;
+const initial={
+    24:2,13:5,8:3,6:5,1:-2,12:-5,17:-3,19:-5
+};
+const board=document.getElementById('board'), diceBox=document.getElementById('dice'), dice=document.querySelectorAll('.die'), status=document.getElementById('status'), rollButton=document.getElementById('roll');
+let state, player, remaining, selected, finished, faces;
+let opening, snapshots, turn;
+let awaitingFirstRoll = false;
+let autoRollTimer = null;
+const score = { 1: 0, '-1': 0 };
+let testMode = false;
+let cubeValue = 1;
+let cubeOwner = 0;
+let doublePending = false;
+let matchLength = 5;
+let matchWinner = 0;
+let crawfordUsed = false;
+let crawfordGame = false;
+
+// Gewinnart anhand der Stellung des Verlierers bestimmen.
+function resultOf(s, winner) {
+    const loser = -winner;
+    if (s.off[loser] > 0) return { label: 'Einfacher Sieg', points: 1 };
+    const inWinnerHome = s.points.some((v, i) => v * loser > 0 && (winner === 1 ? i >= 1 && i <= 6 : i >= 19 && i <= 24));
+    if (s.bar[loser] > 0 || inWinnerHome) return { label: 'Backgammon', points: 3 };
+    return { label: 'Gammon', points: 2 };
+}
+
+function renderScore() {
+    document.getElementById('score-white').textContent = score[1];
+    document.getElementById('score-black').textContent = score[-1];
+}
+const undoButton = document.getElementById('undo');
+const rollButtonEnabled = settings.rollButtonEnabled === '1';
+const undoButtonEnabled = settings.undoButtonEnabled === '1';
+rollButton.hidden = !rollButtonEnabled;
+undoButton.hidden = !undoButtonEnabled;
+const history = document.getElementById('history');
+const activePlayer = document.getElementById('active-player');
+const name=p=>p===1?'Weiß':'Schwarz';
+function fresh(){
+    return {
+        points:Array.from({
+            length:25
+        },(_,i)=>initial[i]||0),bar:{
+            1:0,'-1':0
+        },off:{
+            1:0,'-1':0
+        }
+    };
+}
+function moves(s,p,d){
+    const out=[], sources=s.bar[p]?['bar']:Array.from({
+        length:24
+    },(_,i)=>i+1).filter(i=>s.points[i]*p>0);
+    const home=!s.bar[p]&&s.points.every((v,i)=>v*p<=0||(p===1?i<=6:i>=19));
+    for(const from of sources){
+        const to=from==='bar'?(p===1?25-d:d):from-p*d;
+        if(to>=1&&to<=24){
+            if(s.points[to]*p>=-1)out.push({
+                from,to,d
+            });
+        }
+        else if(home&&from!=='bar'){
+            const distance=p===1?from:25-from;
+            const farther=s.points.some((v,i)=>v*p>0&&(p===1?i>from:i<from));
+            if(d===distance||(d>distance&&!farther))out.push({
+                from,to:'off',d
+            });
+        }
+    }
+    return out;
+}
+function apply(s,p,m){
+    const n={
+        points:s.points.slice(),bar:{
+            ...s.bar
+        },off:{
+            ...s.off
+        }
+    };
+    if(m.from==='bar')n.bar[p]--;
+    else n.points[m.from]-=p;
+    if(m.to==='off')n.off[p]++;
+    else{
+        if(n.points[m.to]===-p){
+            n.points[m.to]=0;
+            n.bar[-p]++;
+        }
+        n.points[m.to]+=p;
+    }
+    return n;
+}
+function removeDie(ds,d){
+    const a=ds.slice();
+    a.splice(a.indexOf(d),1);
+    return a;
+}
+function sequences(s,p,ds){
+    let best=[];
+    for(const d of new Set(ds))for(const m of moves(s,p,d)){
+        const rest=sequences(apply(s,p,m),p,removeDie(ds,d));
+        for(const tail of rest.length?rest:[[]]){
+            const seq=[m,...tail];
+            if(!best.length||seq.length>best[0].length)best=[seq];
+            else if(seq.length===best[0].length)best.push(seq);
+        }
+    }
+    return best;
+}
+function legal(){
+    let seq=sequences(state,player,remaining);
+    if(seq.length&&seq[0].length===1&&new Set(remaining).size>1){
+        const high=Math.max(...seq.map(a=>a[0].d));
+        seq=seq.filter(a=>a[0].d===high);
+    }
+    return seq.map(a=>a[0]);
+}
+function stone(p,from,enabled){
+    const e=document.createElement('div');
+    e.className='stone '+(p===1?'white':'black');
+    if(enabled && !isBotTurn() && !botsPaused){
+        e.draggable=true;
+        e.addEventListener('dragstart',ev=>{
+            selected=from;ev.dataTransfer.setData('text/plain',String(from));ev.dataTransfer.effectAllowed='move';highlight();
+        });
+        e.addEventListener('dragend',()=>{
+            selected=null;highlight();
+        });
+    }
+    return e;
+}
+function target(e,to){
+    e.addEventListener('click', ev => {
+        // Zweiter Klick auf dasselbe Feld: Herauswürfeln statt Auswahl.
+        if (ev.detail >= 2 && selected === to &&
+            legal().some(m => m.from === to && m.to === 'off')) {
+            play('off');
+            return;
+        }
+        choose(to);
+    });
+    e.addEventListener('dragover',ev=>{
+        if(legal().some(m=>m.from===selected&&m.to===to))ev.preventDefault();
+    });
+    e.addEventListener('drop',ev=>{
+        ev.preventDefault();play(to);
+    });
+}
+function highlight(){
+    const ms=legal();
+    board.querySelectorAll('[data-point]').forEach(e=>{
+        const n=e.dataset.point==='bar'?'bar':Number(e.dataset.point);e.classList.toggle('selected',n===selected);e.classList.toggle('available',ms.some(m=>m.from===n));e.classList.toggle('destination',ms.some(m=>m.from===selected&&m.to===n));
+    });
+    for (const p of [-1, 1]) {
+        document.getElementById('off-' + p).classList.toggle('destination', p === player && ms.some(m => m.from === selected && m.to === 'off'));
+    }
+}
+// Verdopplung nur vor dem Würfeln und durch den berechtigten Spieler.
+function canDouble() {
+    return !botsPaused && doublingEnabled && !opening && !awaitingFirstRoll && !finished && !doublePending && !remaining.length && !crawfordGame &&
+        cubeValue < 64 && (cubeOwner === 0 || cubeOwner === player);
+}
+
+function logEvent(message) {
+    if (!historyEnabled) return;
+    const entry = document.createElement('li');
+    setMessage(entry, message);
+    history.append(entry);
+}
+
+function renderMatch() {
+    const message = matchWinner ? name(matchWinner) + ' gewinnt das Match!' :
+        (crawfordGame ? 'Crawford-Partie – keine Verdopplung' : 'Match bis ' + matchLength + ' Punkte');
+    setMessage(document.getElementById('match-status'), message);
+    document.getElementById('reset').disabled = Boolean(matchWinner);
+    document.getElementById('test-white').disabled = Boolean(matchWinner);
+    document.getElementById('test-black').disabled = Boolean(matchWinner);
+    document.getElementById('match-length').disabled = Boolean(score[1] || score[-1] || (!opening && !testMode && turn > 1));
+}
+
+function renderCube() {
+    renderMatch();
+    document.getElementById('cube-value').textContent = cubeValue;
+    setMessage(document.getElementById('cube-owner'), 'Verdopplungswürfel: ' + (cubeOwner === 0 ? 'frei' : name(cubeOwner)));
+    document.getElementById('double-offer').disabled = !canDouble();
+    setMessage(document.getElementById('double-question'), doublePending ? name(-player) + ': Verdopplung auf ' + (cubeValue * 2) + ' annehmen?' : '');
+    document.getElementById('double-accept').hidden = !doublePending;
+    document.getElementById('double-decline').hidden = !doublePending;
+}
+
+function finishGame(result) {
+    finished = true;
+    doublePending = false;
+    remaining = [];
+    selected = null;
+    diceBox.hidden = true;
+    const points = result.points * cubeValue;
+    if (!testMode && matchEnabled) {
+        score[player] += points;
+        if (crawfordGame) crawfordUsed = true;
+        if (score[player] >= matchLength) matchWinner = player;
+        renderScore();
+    }
+    render();
+    setMessage(status, name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte' + (doublingEnabled ? ', Würfelwert ' + cubeValue : '') + ')' + (testMode ? ' – Test, nicht gewertet.' : '.'));
+    logEvent(originalTexts.get(status));
+    if (matchWinner) logEvent(name(matchWinner) + ' gewinnt das Match!');
+}
+
+function render(){
+    renderBotPause();
+    // Schrift des aktiven Spielers in der linken Ablage hervorheben.
+    for (const color of [-1, 1]) {
+        document.getElementById('off-' + color).classList.toggle('active-turn', !opening && !finished && player === color);
+    }
+    document.getElementById('computer-black').hidden = !computerColor(-1) || testMode;
+    document.getElementById('computer-white').hidden = !computerColor(1) || testMode;
+    // Menschliche Spieler in der linken Ablage kennzeichnen.
+    for (const color of [-1, 1]) {
+        const human = document.getElementById('human-' + (color === 1 ? 'white' : 'black'));
+        human.hidden = !testMode && computerColor(color);
+        const customName = (settings.playerName || '').trim();
+        if (botEnabled && !testMode && customName) {
+            originalTexts.delete(human);
+            human.textContent = customName;
+        } else {
+            setMessage(human, botEnabled && !testMode ? 'Spieler' : (color === 1 ? 'Spieler 1' : 'Spieler 2'));
+        }
+    }
+    board.replaceChildren(diceBox);
+    const bar=document.createElement('div');
+    bar.className='bar';
+    bar.dataset.point='bar';
+    target(bar,'bar');
+    for(const p of [-1,1]){
+        const stack=document.createElement('div');
+        stack.className='bar-stack';
+        for(let j=0;j<state.bar[p];j++)stack.append(stone(p,'bar',p===player&&remaining.length>0));
+        bar.append(stack);
+    }
+    board.append(bar);
+    for(let row=0;row<2;row++)for(let i=0;i<12;i++){
+        const n=row===0?13+i:12-i,v=state.points[n],e=document.createElement('div');
+        e.className='point '+(row?'bottom ':'')+((i+row)%2?'light':'');
+        e.dataset.point=n;
+        e.style.gridColumn=String(i+1+(i>=6?1:0));
+        e.style.gridRow=String(row+1);
+        const label=document.createElement('span');
+        label.className='number';
+        label.textContent=n;
+        e.append(label);
+        for(let j=0;j<Math.min(5,Math.abs(v));j++)e.append(stone(Math.sign(v),n,v*player>0&&remaining.length>0));
+        if(Math.abs(v)>5){
+            const count=document.createElement('span');
+            count.className='stack-count';
+            count.textContent=Math.abs(v);
+            e.append(count);
+        }
+        target(e,n);
+        board.append(e);
+    }
+    for(const p of [-1,1]){
+        const e=document.getElementById('off-'+p);
+        e.querySelector('.off-count').textContent = state.off[p] + ' / 15';
+        // Herausgewürfelte Steine in der Ablage darstellen.
+        const stack = e.querySelector('.off-stones');
+        stack.replaceChildren();
+        for (let i = 0; i < state.off[p]; i++) {
+            const checker = document.createElement('span');
+            checker.className = 'off-checker ' + (p === 1 ? 'white' : 'black');
+            stack.append(checker);
+        }
+        e.classList.remove('destination');
+    }
+    highlight();
+    rollButton.disabled = botsPaused || finished || doublePending || remaining.length > 0;
+    diceBox.hidden = finished;
+    diceBox.classList.toggle('rollable', !rollButton.disabled);
+    diceBox.setAttribute('aria-disabled', String(rollButton.disabled));
+    diceBox.tabIndex = rollButton.disabled ? -1 : 0;
+    if (faces) showDice();
+    renderCube();
+    undoButton.disabled = botsPaused || !undoButtonEnabled || finished || !snapshots.length;
+    setMessage(activePlayer, opening ? 'Spielbeginn' : name(player) + (finished ? ' gewinnt' : awaitingFirstRoll ? ' beginnt die Partie' : ' ist am Zug'));
+    const activeStone = document.getElementById('active-stone');
+    activeStone.hidden = opening;
+    activeStone.classList.toggle('white', player === 1);
+    activeStone.classList.toggle('black', player === -1);
+    syncActiveStoneSize();
+    document.getElementById('opening-hint').hidden = !awaitingFirstRoll || finished || isBotTurn();
+    const splitOpeningDice = !testMode && (opening || awaitingFirstRoll);
+    diceBox.classList.toggle('left', !splitOpeningDice && player === -1);
+    diceBox.classList.toggle('opening', splitOpeningDice);
+    dice.forEach((die, i) => {
+        const used = faces && faces[0] === faces[1] ? remaining.length <= (i === 0 ? 2 : 0) : faces && !remaining.includes(faces[i]);
+        die.classList.toggle('used', !rollButton.disabled && !opening && Boolean(used) && remaining.length > 0 || rollButton.disabled && !opening && Boolean(used));
+    });
+}
+function isBotTurn() {
+    return botEnabled && !testMode && !opening && computerColor(player) && !finished;
+}
+function scheduleBot() {
+    window.clearTimeout(botTimer);
+    if (!isBotTurn() || botsPaused) return;
+    setMessage(status, 'Computer berechnet den Zug.');
+    botTimer = window.setTimeout(() => {
+        botTimer = null;
+        if (!isBotTurn() || botsPaused) return;
+        if (!remaining.length) {
+            rollButton.click();
+            return;
+        }
+        const allowed = legal();
+        const candidates = sequences(state, player, remaining).filter(seq => allowed.some(m => m.from === seq[0].from && m.to === seq[0].to && m.d === seq[0].d));
+        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, Math.max(1, Math.min(7, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)), sequences);
+        if (!plan || !plan.length) return;
+        selected = plan[0].from;
+        play(plan[0].to, true, plan[0].d);
+    }, botDelay);
+}
+function choose(n){
+    if (botsPaused || isBotTurn()) return;
+    if(finished||!remaining.length)return;
+    if(selected!==null&&legal().some(m=>m.from===selected&&m.to===n)){
+        play(n);
+        return;
+    }
+    selected=legal().some(m=>m.from===n)?n:null;
+    highlight();
+}
+// Spielerwechsel: Rücknahme des vorherigen Zuges ist danach gesperrt.
+function next(message){
+    snapshots = [];
+    turn++;
+    remaining=[];
+    selected=null;
+    player=-player;
+    diceBox.hidden=true;
+    render();
+    setMessage(status, message + ' ' + name(player) + ' ist am Zug.');
+    if (isBotTurn()) {
+        scheduleBot();
+        return;
+    }
+    // Bei möglicher Verdopplung bleibt die Entscheidung vor dem Wurf erhalten.
+    if (canDouble()) {
+        setMessage(status, originalTexts.get(status) + ' Bitte würfeln oder verdoppeln.');
+        return;
+    }
+    // Asynchron, damit auch mehrere blockierte Züge keinen Rekursionsstapel erzeugen.
+    autoRollTimer = window.setTimeout(() => {
+        autoRollTimer = null;
+        if (!finished && !doublePending && !remaining.length) rollButton.click();
+    }, 0);
+}
+function play(to, computer = false, die = null){
+    if (botsPaused || (isBotTurn() && !computer)) return;
+    const m=legal().find(m=>m.from===selected&&m.to===to&&(die === null || m.d === die));
+    if(!m)return;
+    playSound('move');
+    snapshots.push({ state, remaining: remaining.slice() });
+    logEvent('Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to));
+    state=apply(state,player,m);
+    remaining=removeDie(remaining,m.d);
+    selected=null;
+    if(state.off[player]===15){
+        finishGame(resultOf(state, player));
+        return;
+    }
+    if(!remaining.length||!legal().length){
+        next('Zug beendet.');
+        return;
+    }
+    render();
+    setMessage(status, name(player)+' – verbleibende Augen: '+remaining.join(', '));
+    scheduleBot();
+}
+function showDice(){
+    diceBox.hidden=finished;
+    dice.forEach((e,i)=>{
+        e.replaceChildren();const layouts=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];for(const pos of layouts[faces[i]]){
+            const pip=document.createElement('span');pip.className='pip';pip.style.gridRow=String(Math.ceil(pos/3));pip.style.gridColumn=String((pos-1)%3+1);e.append(pip);
+        }
+        e.setAttribute('aria-label',String(faces[i]));
+    });
+}
+// Eröffnungswurf und reguläre Würfe.
+diceBox.setAttribute('role', 'button');
+setLabel(diceBox, 'Würfeln');
+diceBox.addEventListener('click', () => {
+    if (!rollButton.disabled && !isBotTurn()) rollButton.click();
+});
+diceBox.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        if (!rollButton.disabled && !isBotTurn()) rollButton.click();
+    }
+});
+rollButton.addEventListener('click', () => {
+    window.clearTimeout(autoRollTimer);
+    autoRollTimer = null;
+    if (finished || doublePending || remaining.length || (botsPaused && !testMode)) return;
+    do {
+        faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    } while (opening && faces[0] === faces[1]);
+    playSound('dice');
+    showDice();
+    if (opening) {
+        player = faces[0] > faces[1] ? 1 : -1;
+        opening = false;
+        setMessage(rollButton, 'Würfeln');
+        awaitingFirstRoll = true;
+        remaining = [];
+        render();
+        setMessage(status, name(player) + ' beginnt die Partie. Bitte auf die Würfel klicken.');
+        scheduleBot();
+        return;
+    }
+    awaitingFirstRoll = false;
+    remaining = faces[0] === faces[1] ? Array(4).fill(faces[0]) : faces.slice();
+    if (!legal().length) {
+        next(name(player) + ' kann mit ' + faces.join(' und ') + ' nicht ziehen.');
+        return;
+    }
+    render();
+    setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
+    scheduleBot();
+});
+
+// Einzelzug innerhalb des laufenden Spielzuges zurücknehmen.
+undoButton.addEventListener('click', () => {
+    if (isBotTurn() || !undoButtonEnabled || !snapshots.length || finished) return;
+    const previous = snapshots.pop();
+    state = previous.state;
+    remaining = previous.remaining;
+    selected = null;
+    history.lastElementChild?.remove();
+    render();
+    setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
+});
+
+function reset(autoOpening = true){
+    if (matchWinner) return;
+    window.clearTimeout(botTimer);
+    const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot');
+    botEnabled = true;
+    bothBots = mode === 'both';
+    botsPaused = false;
+    doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
+    document.querySelector('.cube-panel').hidden = !doublingEnabled;
+    window.clearTimeout(autoRollTimer);
+    autoRollTimer = null;
+    crawfordGame = matchEnabled && doublingEnabled && !crawfordUsed && (score[1] === matchLength - 1 || score[-1] === matchLength - 1);
+    cubeValue = 1;
+    cubeOwner = 0;
+    doublePending = false;
+    testMode = false;
+    opening = true;
+    awaitingFirstRoll = false;
+    snapshots = [];
+    turn = 1;
+    faces = [1, 1];
+    history.replaceChildren();
+    setMessage(rollButton, 'Eröffnungswurf');
+    state=fresh();
+    player=1;
+    remaining=[];
+    selected=null;
+    finished=false;
+    diceBox.hidden=true;
+    render();
+    if (autoOpening) {
+        rollButton.click();
+    }
+}
+for(const p of [-1,1]){
+    const e=document.getElementById('off-'+p);
+    e.addEventListener('click',()=>{
+        if(player===p)play('off');
+    });
+    e.addEventListener('dragover',ev=>{
+        if(player===p&&legal().some(m=>m.from===selected&&m.to==='off'))ev.preventDefault();
+    });
+    e.addEventListener('drop',ev=>{
+        ev.preventDefault();if(player===p)play('off');
+    });
+}
+// Testaufstellung zum Herauswürfeln für beide Farben.
+function testHome(color) {
+    if (!testEnabled || matchWinner) return;
+    if (!finished && !opening && !testMode && !window.confirm(translate('Laufende Partie ohne Wertung abbrechen?'))) return;
+    reset(false);
+    testMode = true;
+    crawfordGame = false;
+    opening = false;
+    player = color;
+    state.points.fill(0);
+
+    // Beide Farben behalten jeweils 15 Steine.
+    // Verteilung im Heimfeld: 3, 3, 3, 2, 2, 2.
+    const counts = [3, 3, 3, 2, 2, 2];
+    counts.forEach((count, i) => {
+        state.points[i + 1] = count;
+        state.points[24 - i] = -count;
+    });
+
+    setMessage(rollButton, 'Würfeln');
+    render();
+    setMessage(status, 'Testmodus: ' + name(player) + ' beginnt im Heimfeld – bitte würfeln.');
+}
+
+document.getElementById('test-white').addEventListener('click', () => testHome(1));
+document.getElementById('test-black').addEventListener('click', () => testHome(-1));
+document.getElementById('reset-score').addEventListener('click', () => {
+    if (!window.confirm(translate('Neues Match beginnen? Der bisherige Punktestand geht verloren.'))) return;
+    score[1] = 0;
+    score[-1] = 0;
+    matchWinner = 0;
+    crawfordUsed = false;
+    matchLength = Number(document.getElementById('match-length').value);
+    renderScore();
+    reset();
+});
+// Angebot und Entscheidung des Gegners im lokalen Zweispielermodus.
+document.getElementById('double-offer').addEventListener('click', () => {
+    if (!canDouble()) return;
+    doublePending = true;
+    logEvent(name(player) + ' bietet Verdopplung auf ' + (cubeValue * 2) + ' an.');
+    render();
+    setMessage(status, name(-player) + ' muss über die Verdopplung entscheiden.');
+});
+document.getElementById('double-accept').addEventListener('click', () => {
+    if (botsPaused || !doublePending || finished) return;
+    cubeValue *= 2;
+    cubeOwner = -player;
+    doublePending = false;
+    logEvent(name(cubeOwner) + ' nimmt an. Würfelwert: ' + cubeValue + '.');
+    render();
+    setMessage(status, name(player) + ' ist am Zug – bitte würfeln.');
+});
+document.getElementById('double-decline').addEventListener('click', () => {
+    if (botsPaused || !doublePending || finished) return;
+    logEvent(name(-player) + ' lehnt die Verdopplung ab.');
+    finishGame({ label: 'Verdopplung abgelehnt', points: 1 });
+});
+document.getElementById('match-length').addEventListener('change', () => {
+    matchLength = Number(document.getElementById('match-length').value);
+    renderMatch();
+});
+document.getElementById('reset').addEventListener('click', () => {
+    reset();
+});
+// Durchmesser der Spieleranzeige an das Spielfeld anpassen.
+function syncActiveStoneSize() {
+    const point = document.querySelector('#board .point');
+    const stone = document.querySelector('#board .point .stone');
+    const activeStone = document.getElementById('active-stone');
+    if (!point) return;
+    const diameter = stone ? stone.getBoundingClientRect().width : Math.min(58, point.clientWidth * 0.85);
+    // Bar-Steine übernehmen die tatsächliche Größe der Spielfeldsteine.
+    document.querySelectorAll('#board .bar-stack .stone').forEach(checker => {
+        checker.style.width = diameter + 'px';
+        checker.style.height = diameter + 'px';
+    });
+    activeStone.style.width = diameter + 'px';
+    activeStone.style.height = diameter + 'px';
+}
+// Spielstand lokal speichern, ohne eine Serverdatenbank zu benötigen.
+const storageKey = 'backgammon:game:1:' + location.pathname;
+function saveGame() {
+    if (!state) return;
+    try {
+        localStorage.setItem(storageKey, JSON.stringify({
+            state, player, remaining, selected, finished, faces, opening,
+            snapshots, turn, awaitingFirstRoll, score, testMode, cubeValue,
+            cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
+            crawfordGame, botEnabled, language, botColor,
+            bothBots, botsPaused,
+            botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot'),
+            autoRoll: autoRollTimer !== null,
+            status: originalTexts.get(status) || status.textContent,
+            history: Array.from(history.children, entry => originalTexts.get(entry) || entry.textContent)
+        }));
+    } catch (error) {
+        console.warn('Spielstand konnte nicht gespeichert werden.', error);
+    }
+}
+function validPosition(position) {
+    return position && Array.isArray(position.points) &&
+        position.points.length === 25 && position.points[0] === 0 &&
+        position.points.every(Number.isInteger) &&
+        [-1, 1].every(p => Number.isInteger(position.bar?.[p]) &&
+            Number.isInteger(position.off?.[p]) && position.bar[p] >= 0 &&
+            position.off[p] >= 0 && position.points.reduce((sum, n) =>
+                sum + Math.max(0, n * p), 0) + position.bar[p] + position.off[p] === 15);
+}
+function restoreGame() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        const validDice = a => Array.isArray(a) && a.every(n => Number.isInteger(n) && n >= 1 && n <= 6);
+        if (!saved || !validPosition(saved.state) || ![-1, 1].includes(saved.player) ||
+            !validDice(saved.faces) || saved.faces.length !== 2 ||
+            !validDice(saved.remaining) || saved.remaining.length > 4 ||
+            !Array.isArray(saved.snapshots) || !saved.snapshots.every(s => validPosition(s.state) && validDice(s.remaining)) ||
+            !Array.isArray(saved.history) || !saved.score ||
+            saved.botColor !== botColor) return false;
+        // Alte Mensch-gegen-Mensch-Spielstände nicht als Bot-Partien fortsetzen.
+        if (saved.botSelected === 'human' || saved.botSelected === false || saved.botEnabled === false) return false;
+        ({state, player, remaining, selected, finished, faces, opening,
+            snapshots, turn, awaitingFirstRoll, testMode, cubeValue, cubeOwner,
+            doublePending, matchLength, matchWinner, crawfordUsed, crawfordGame,
+            botEnabled, language} = saved);
+        language = language === 'en' ? 'en' : 'de';
+        score[1] = saved.score[1];
+        score[-1] = saved.score[-1];
+        doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
+        document.querySelector('.cube-panel').hidden = !doublingEnabled;
+        bothBots = saved.bothBots === true;
+        const restoredMode = saved.botSelected === 'both' ? 'both' : 'bot';
+        document.querySelectorAll('input[name="game-mode"]').forEach(input => {
+            input.checked = input.value === restoredMode;
+        });
+        document.getElementById('match-length').value = matchLength;
+        if (languageSelect) languageSelect.value = language;
+        applyLanguage();
+        history.replaceChildren();
+        saved.history.forEach(logEvent);
+        renderScore();
+        render();
+        setMessage(rollButton, opening ? 'Eröffnungswurf' : 'Würfeln');
+        setMessage(status, saved.status);
+        if ((bothBots || saved.botsPaused) && !finished && !testMode) pauseBots();
+        else if (isBotTurn()) scheduleBot();
+        else if (saved.autoRoll && !finished && !doublePending && !remaining.length) {
+            autoRollTimer = window.setTimeout(() => {
+                autoRollTimer = null;
+                rollButton.click();
+            }, 0);
+        }
+        return true;
+    } catch (error) {
+        console.warn('Spielstand konnte nicht geladen werden.', error);
+        return false;
+    }
+}
+// Nach abgeschlossenen DOM-Änderungen den vollständigen Zustand sichern.
+const persistenceObserver = new MutationObserver(saveGame);
+document.getElementById('bot-select').addEventListener('change', () => {
+    const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
+    if (botsPaused && !finished && !testMode && !doublePending) {
+        bothBots = mode === 'both';
+        botEnabled = true;
+        if (botEnabled) doublingEnabled = false;
+        document.querySelector('.cube-panel').hidden = !doublingEnabled;
+        selected = null;
+        render();
+        setMessage(status, language === 'en' ? 'Game paused.' : 'Partie pausiert.');
+    } else if (!finished && !testMode) {
+        const currentMode = bothBots ? 'both' : 'bot';
+        document.querySelectorAll('input[name="game-mode"]').forEach(input => {
+            input.checked = input.value === currentMode;
+        });
+        if (!botsPaused) setMessage(status, language === 'en' ? 'Pause the game before changing mode.' : 'Bitte Partie vor dem Moduswechsel pausieren.');
+    }
+    saveGame();
+});
+window.addEventListener('pagehide', saveGame);
+const boardSizeObserver = new ResizeObserver(syncActiveStoneSize);
+boardSizeObserver.observe(document.getElementById('board'));
+if (!restoreGame()) {
+    const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
+    reset(mode !== 'both');
+    if (bothBots) pauseBots();
+}
+persistenceObserver.observe(document.querySelector('main'), {childList: true, subtree: true, characterData: true});
+saveGame();
