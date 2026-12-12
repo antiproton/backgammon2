@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.14 — 2026-12-12
+
+- Reserve five rows for borne-off checkers and a fixed cube slot in both trays.
+
 ## 0.2.0-dev.13 — 2026-12-12
 
 - Identify the offering player in the cube dialog.

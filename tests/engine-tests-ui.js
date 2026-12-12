@@ -9,7 +9,7 @@ if(worker)return;count=passed=0;start=performance.now();
 $('results').replaceChildren();$('progress').value=0;$('percent').textContent='0 %';$('current').textContent='Initialisierung';
 $('status').textContent=mode==='quick'?'Schnelltest: 56 Einzelvergleiche + 6 Schnittstellentests':'Volltest: 392 Einzelvergleiche + 6 Schnittstellentests';
 $('quick').disabled=true;$('full').disabled=true;$('abort').disabled=false;
-try{worker=new Worker('engine-tests-worker.js?v=0.2.0-dev.13');}catch(e){stop(String(e));return;}
+try{worker=new Worker('engine-tests-worker.js?v=0.2.0-dev.14');}catch(e){stop(String(e));return;}
 const active=worker;
 worker.onmessage=({data})=>{if(worker!==active)return;
 if(data.type==='progress')$('current').textContent=data.name;
