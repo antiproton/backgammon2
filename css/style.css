@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             css/style.css
- * Version:           0.2.0-dev.8
+ * Version:           0.2.0-dev.9
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -863,3 +863,12 @@ body.background-4 {
 }
 .bot-strength label { display: flex; flex-direction: column; gap: 3px; text-align: left; }
 .bot-strength select { box-sizing: border-box; width: 100%; min-width: 0; font-size: inherit; color: white; background: #754422; border: 1px solid #d5a477; border-radius: 3px; padding: 3px 1px; }
+
+/* Clickable cube: left black, center unowned, right white. */
+.cube-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;align-items:center;min-height:54px;order:2}
+.cube-track .cube-value{grid-column:2;justify-self:center;padding:0;cursor:pointer;opacity:1}
+.cube-track[data-owner="-1"] .cube-value{grid-column:1;justify-self:start}
+.cube-track[data-owner="1"] .cube-value{grid-column:3;justify-self:end}
+.cube-track .cube-value:enabled{outline:2px solid #3c9b57;outline-offset:3px}
+.cube-track .cube-value:disabled{cursor:default;opacity:.65}
+.cube-track .cube-value:focus-visible{outline:3px solid #3c9b57;outline-offset:4px}

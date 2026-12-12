@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.9 — 2026-12-12
+
+- Make the cube itself clickable and position it by ownership.
+
 ## 0.2.0-dev.8 — 2026-12-12
 
 - Restore local human versus human mode, including cube controls and saved mode.
