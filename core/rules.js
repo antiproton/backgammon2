@@ -1,4 +1,4 @@
-/* Backgammon 2 – shared rules, 0.2.0-dev.3; MIT */
+/* Backgammon 2 – shared rules, 0.2.0-dev.4; MIT */
 (function(root){
 'use strict';
 const initial={
@@ -83,6 +83,12 @@ function resultOf(s, winner) {
     if (s.bar[loser] > 0 || inWinnerHome) return { label: 'Backgammon', points: 3 };
     return { label: 'Gammon', points: 2 };
 }
+function rollDie(random=Math.random){return 1+Math.floor(random()*6);}
+function rollDice(random=Math.random){return [rollDie(random),rollDie(random)];}
+function openingRoll(random=Math.random){
+    let faces;do{faces=rollDice(random);}while(faces[0]===faces[1]);
+    return {faces,player:faces[0]>faces[1]?1:-1};
+}
 function diceForRoll(a,b){
     return a===b?[a,a,a,a]:[a,b];
 }
@@ -97,5 +103,5 @@ function legalSequences(s,p,ds){
 function legalMoves(s,p,ds){
     return legalSequences(s,p,ds).map(a=>a[0]);
 }
-root.BackgammonRules=Object.freeze({fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves});
+root.BackgammonRules=Object.freeze({fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves,rollDie,rollDice,openingRoll});
 })(globalThis);

@@ -1,5 +1,11 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.4 — 2026-12-12
+
+- Centralize dice generation and opening rolls across game, tournament and benchmark.
+- Fix main game opening confirmation to reuse opening dice rather than rerolling.
+- Add 110 deterministic dice tests.
+
 ## 0.2.0-dev.3 — 2026-12-12
 
 - Add isolated interactive match simulation using the shared match library, with result history and reset.

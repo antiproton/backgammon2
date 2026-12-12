@@ -1,19 +1,18 @@
 self.window = self;
-importScripts('engine.js?v=0.2.0-dev.3');
-importScripts('../core/rules.js?v=0.2.0-dev.3');
-importScripts('../core/engines.js?v=0.2.0-dev.3');
+importScripts('engine.js?v=0.2.0-dev.4');
+importScripts('../core/rules.js?v=0.2.0-dev.4');
+importScripts('../core/engines.js?v=0.2.0-dev.4');
 BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine,BackgammonRules));
-const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves}=BackgammonRules;
+const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves,rollDice,openingRoll}=BackgammonRules;
 
 
 
 let running=false, paused=false, cfg, state, player, first, turns, count, stats;
-const die=()=>1+Math.floor(Math.random()*6);
-function newGame(){state=fresh();let a,b;do{a=die();b=die()}while(a===b);player=a>b?1:-1;first=[a,b];turns=0;}
+function newGame(){state=fresh();const start=openingRoll();player=start.player;first=start.faces;turns=0;}
 function tick(){
  if(!running||paused)return;
  try{
- const a=first?first[0]:die(), b=first?first[1]:die();first=null;
+ const [a,b]=first||rollDice();first=null;
  const ds=diceForRoll(a,b);
  const candidates=legalSequences(state,player,ds);
  const side=(player===1?0:1)^(cfg.swap?count%2:0);

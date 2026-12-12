@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.3
+ * Version:           0.2.0-dev.4
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -277,7 +277,7 @@ const history = document.getElementById('history');
 const activePlayer = document.getElementById('active-player');
 const name=p=>p===1?'Weiß':'Schwarz';
 
-const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves}=BackgammonRules;
+const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves,rollDice,openingRoll}=BackgammonRules;
 function legal(){
     return legalMoves(state,player,remaining);
 }
@@ -563,13 +563,14 @@ rollButton.addEventListener('click', () => {
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
     if (finished || doublePending || remaining.length || (botsPaused && !testMode)) return;
-    do {
-        faces = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
-    } while (opening && faces[0] === faces[1]);
+    const startRoll = opening ? openingRoll() : null;
+    // The second click confirms the opening dice rather than rolling again.
+    if (startRoll) faces = startRoll.faces;
+    else if (!awaitingFirstRoll) faces = rollDice();
     playSound('dice');
     showDice();
     if (opening) {
-        player = faces[0] > faces[1] ? 1 : -1;
+        player = startRoll.player;
         opening = false;
         setMessage(rollButton, 'Würfeln');
         awaitingFirstRoll = true;
