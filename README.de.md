@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.2.0-dev.4 (Entwicklung)
+**Version:** 0.2.0-dev.5 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines, Matchsystem und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
 
@@ -32,3 +32,5 @@ Ersteller: ChatGPT / Dr. R. Urban. [MIT-Lizenz](LICENSE).
 [Interaktive Matchsimulation](tests/match-simulation.php) prüft die Wertung ohne vollständige Partien und ohne Änderung gespeicherter Spielstände.
 
 [Würfeltests](tests/dice-tests.php): 110 deterministische Prüfungen.
+
+[Verdopplungstests](tests/cube-tests.php): 33 Prüfungen. Verdopplungen sind in der Simulation verfügbar; Bot-Verdopplungen bleiben deaktiviert.

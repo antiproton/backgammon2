@@ -1,5 +1,11 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.5 — 2026-12-12
+
+- Centralize cube offers and enforce valid cube values up to 64.
+- Extend isolated match simulation with offers, acceptance, decline and turn changes.
+- Add 33 cube tests; regular bot cube remains disabled pending decision logic.
+
 ## 0.2.0-dev.4 — 2026-12-12
 
 - Centralize dice generation and opening rolls across game, tournament and benchmark.

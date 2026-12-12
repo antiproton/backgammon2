@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.4
+ * Version:           0.2.0-dev.5
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -683,7 +683,7 @@ document.getElementById('reset-score').addEventListener('click', () => {
 // Angebot und Entscheidung des Gegners im lokalen Zweispielermodus.
 document.getElementById('double-offer').addEventListener('click', () => {
     if (!canDouble()) return;
-    doublePending = true;
+    ({doublePending}=BackgammonMatch.offer({botsPaused,doublingEnabled,opening,awaitingFirstRoll,finished,doublePending,remaining,crawfordGame,cubeValue,cubeOwner,player}));
     logEvent(name(player) + ' bietet Verdopplung auf ' + (cubeValue * 2) + ' an.');
     render();
     setMessage(status, name(-player) + ' muss über die Verdopplung entscheiden.');
