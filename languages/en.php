@@ -2,7 +2,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: languages/en.php
- * Version: 0.2.0-dev.10
+ * Version: 0.2.0-dev.11
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026
@@ -86,5 +86,6 @@ return [
     'Spieler' => 'Player',
     'vs. Mensch' => 'vs. Human',
     'Spielmodus' => 'Game mode',
+    'Verdopplungsangebot' => 'Double offer',
     'Mensch vs. Mensch' => 'Human vs. Human',
 ];

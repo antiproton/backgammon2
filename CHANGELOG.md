@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.11 — 2026-12-12
+
+- Center cube offer dialog on the board with contrasting action colors.
+
 ## 0.2.0-dev.10 — 2026-12-12
 
 - Compact match header and integrate cube into board and player trays.

@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             index.php
- * Version:           0.2.0-dev.10
+ * Version:           0.2.0-dev.11
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.2.0-dev.10">
-        <script src="core/rules.js?v=0.2.0-dev.10" defer></script>
-        <script src="js/engine.js?v=0.2.0-dev.10" defer></script>
-        <script src="core/engines.js?v=0.2.0-dev.10" defer></script>
-        <script src="core/match.js?v=0.2.0-dev.10" defer></script>
-        <script src="core/cube-bot.js?v=0.2.0-dev.10" defer></script>
-        <script src="js/backgammon.js?v=0.2.0-dev.10" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.2.0-dev.11">
+        <script src="core/rules.js?v=0.2.0-dev.11" defer></script>
+        <script src="js/engine.js?v=0.2.0-dev.11" defer></script>
+        <script src="core/engines.js?v=0.2.0-dev.11" defer></script>
+        <script src="core/match.js?v=0.2.0-dev.11" defer></script>
+        <script src="core/cube-bot.js?v=0.2.0-dev.11" defer></script>
+        <script src="js/backgammon.js?v=0.2.0-dev.11" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -91,7 +91,7 @@ $languages = [
                         <span class="off-count">0 / 15</span>
                     </div>
                 </aside>
-                <div id="board" class="board" aria-label="Backgammon-Spielfeld"><div id="cube-center" class="cube-center"></div>
+                <div id="board" class="board" aria-label="Backgammon-Spielfeld"><div id="cube-center" class="cube-center"></div><div id="cube-dialog" class="cube-dialog" role="group" aria-label="Verdopplungsangebot" hidden><strong>Verdopplungsangebot</strong><span id="double-question" aria-live="polite"></span><div class="cube-dialog-actions"><button id="double-accept" hidden>Annehmen</button><button id="double-decline" hidden>Ablehnen</button></div></div>
                     <div class="cube-track" id="cube-track" data-owner="0"><button type="button" id="double-offer" class="cube-value" aria-label="Verdoppeln" disabled><span id="cube-value">1</span></button></div>
                     <div id="dice" hidden aria-live="polite">
                         <span class="die">–</span>
@@ -110,9 +110,7 @@ $languages = [
                 
                 <span id="cube-owner">Verdopplungswürfel: frei</span>
                 
-                <span id="double-question" aria-live="polite"></span>
-                <button id="double-accept" hidden>Annehmen</button>
-                <button id="double-decline" hidden>Ablehnen</button>
+                
             </section>
                     <div class="turn-status-frame">
                         <span>Am Zug</span>
@@ -136,7 +134,7 @@ $languages = [
                 <ol id="history"></ol>
             </section>
             <p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a></p>
-            <footer>Version 0.2.0-dev.10 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.2.0-dev.11 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>

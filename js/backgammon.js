@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.10
+ * Version:           0.2.0-dev.11
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -358,6 +358,7 @@ function renderCube() {
     cubeToggle.disabled=Boolean(doublePending||cubeValue!==1||(!finished&&(turn>1||(!opening&&!awaitingFirstRoll)))||score[1]||score[-1]);
     document.getElementById('double-offer').disabled = !canDouble() || isBotTurn();
     setMessage(document.getElementById('double-question'), doublePending ? name(-player) + ': Verdopplung auf ' + (cubeValue * 2) + ' annehmen?' : '');
+    document.getElementById('cube-dialog').hidden = !doublePending;
     document.getElementById('double-accept').hidden = !doublePending;
     document.getElementById('double-decline').hidden = !doublePending;
     for(const id of ['double-accept','double-decline'])document.getElementById(id).disabled=botsPaused||computerColor(-player);
@@ -403,7 +404,7 @@ function render(){
     const centerSlot=document.getElementById('cube-center');
     const cubeTrack=document.getElementById('cube-track');
     if(cubeTrack.parentNode===board)centerSlot.append(cubeTrack);
-    board.replaceChildren(diceBox,centerSlot);
+    board.replaceChildren(diceBox,centerSlot,document.getElementById('cube-dialog'));
     const bar=document.createElement('div');
     bar.className='bar';
     bar.dataset.point='bar';
