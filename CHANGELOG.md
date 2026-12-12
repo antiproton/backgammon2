@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.1.0-dev.3 — 2026-12-12
+
+- Centralize dice expansion and legal turn sequences including the higher-die rule.
+- Add persistent browser rule tests. Preserve raw sequence callback for engine compatibility.
+
 ## 0.1.0-dev.2 — 2026-12-12
 
 - Extract shared move generation, state transitions and scoring into core/rules.js.

@@ -1,7 +1,7 @@
 self.window = self;
-importScripts('engine.js?v=0.1.0-dev.2');
-importScripts('../core/rules.js?v=0.1.0-dev.2');
-const {fresh,moves,apply,removeDie,sequences,resultOf}=BackgammonRules;
+importScripts('engine.js?v=0.1.0-dev.3');
+importScripts('../core/rules.js?v=0.1.0-dev.3');
+const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves}=BackgammonRules;
 
 
 
@@ -12,9 +12,8 @@ function tick(){
  if(!running||paused)return;
  try{
  const a=first?first[0]:die(), b=first?first[1]:die();first=null;
- const ds=a===b?[a,a,a,a]:[a,b];
- let candidates=sequences(state,player,ds);
- if(candidates.length&&candidates[0].length===1&&a!==b){const high=Math.max(...candidates.map(s=>s[0].d));candidates=candidates.filter(s=>s[0].d===high);}
+ const ds=diceForRoll(a,b);
+ const candidates=legalSequences(state,player,ds);
  const side=(player===1?0:1)^(cfg.swap?count%2:0);
  const plan=BackgammonEngine.choose(state,player,candidates,apply,cfg.levels[side],sequences);
  for(const m of plan||[])state=apply(state,player,m);

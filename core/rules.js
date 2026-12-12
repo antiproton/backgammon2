@@ -1,4 +1,4 @@
-/* Backgammon 2 – shared rules, 0.1.0-dev.2; MIT */
+/* Backgammon 2 – shared rules, 0.1.0-dev.3; MIT */
 (function(root){
 'use strict';
 const initial={
@@ -83,5 +83,19 @@ function resultOf(s, winner) {
     if (s.bar[loser] > 0 || inWinnerHome) return { label: 'Backgammon', points: 3 };
     return { label: 'Gammon', points: 2 };
 }
-root.BackgammonRules=Object.freeze({fresh,moves,apply,removeDie,sequences,resultOf});
+function diceForRoll(a,b){
+    return a===b?[a,a,a,a]:[a,b];
+}
+function legalSequences(s,p,ds){
+    const seq=sequences(s,p,ds);
+    if(seq.length&&seq[0].length===1&&new Set(ds).size>1){
+        const high=Math.max(...seq.map(a=>a[0].d));
+        return seq.filter(a=>a[0].d===high);
+    }
+    return seq;
+}
+function legalMoves(s,p,ds){
+    return legalSequences(s,p,ds).map(a=>a[0]);
+}
+root.BackgammonRules=Object.freeze({fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves});
 })(globalThis);

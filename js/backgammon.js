@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.1.0-dev.2
+ * Version:           0.1.0-dev.3
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -276,14 +276,9 @@ const history = document.getElementById('history');
 const activePlayer = document.getElementById('active-player');
 const name=p=>p===1?'Weiß':'Schwarz';
 
-const {fresh,moves,apply,removeDie,sequences,resultOf}=BackgammonRules;
+const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves}=BackgammonRules;
 function legal(){
-    let seq=sequences(state,player,remaining);
-    if(seq.length&&seq[0].length===1&&new Set(remaining).size>1){
-        const high=Math.max(...seq.map(a=>a[0].d));
-        seq=seq.filter(a=>a[0].d===high);
-    }
-    return seq.map(a=>a[0]);
+    return legalMoves(state,player,remaining);
 }
 function stone(p,from,enabled){
     const e=document.createElement('div');
@@ -481,7 +476,7 @@ function scheduleBot() {
             return;
         }
         const allowed = legal();
-        const candidates = sequences(state, player, remaining).filter(seq => allowed.some(m => m.from === seq[0].from && m.to === seq[0].to && m.d === seq[0].d));
+        const candidates = legalSequences(state, player, remaining);
         const plan = window.BackgammonEngine.choose(state, player, candidates, apply, Math.max(1, Math.min(7, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)), sequences);
         if (!plan || !plan.length) return;
         selected = plan[0].from;
@@ -587,7 +582,7 @@ rollButton.addEventListener('click', () => {
         return;
     }
     awaitingFirstRoll = false;
-    remaining = faces[0] === faces[1] ? Array(4).fill(faces[0]) : faces.slice();
+    remaining = diceForRoll(faces[0],faces[1]);
     if (!legal().length) {
         next(name(player) + ' kann mit ' + faces.join(' und ') + ' nicht ziehen.');
         return;
