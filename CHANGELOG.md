@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.2 — 2026-12-12
+
+- Enable match scoring and scoreboard by default. Keep doubling disabled.
+
 ## 0.2.0-dev.1 — 2026-12-12
 
 - Extract existing match scoring, cube eligibility and transitions into core/match.js.
