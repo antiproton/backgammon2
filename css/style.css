@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             css/style.css
- * Version:           0.2.0-dev.9
+ * Version:           0.2.0-dev.10
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -872,3 +872,19 @@ body.background-4 {
 .cube-track .cube-value:enabled{outline:2px solid #3c9b57;outline-offset:3px}
 .cube-track .cube-value:disabled{cursor:default;opacity:.65}
 .cube-track .cube-value:focus-visible{outline:3px solid #3c9b57;outline-offset:4px}
+
+/* Compact match header and cube integrated into the game. */
+.scoreboard{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;padding:8px;margin-bottom:6px}
+.scoreboard #match-status{flex:0 1 auto;width:auto;margin:0;font-size:.9em}
+.scoreboard button,.scoreboard select{padding:5px 9px;min-height:0}
+#status{margin:6px 0 8px;min-height:1.2em}
+.turn-panel .cube-panel{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0;padding:7px;border:1px solid #b6a58e;border-radius:4px;font-size:.85em}
+.turn-panel .cube-panel label{display:flex;align-items:center;gap:4px}
+.turn-panel #cube-owner{font-size:.85em;text-align:center}
+.board{position:relative}
+.cube-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;pointer-events:none}
+.cube-slot{display:flex;justify-content:center;align-items:center;flex:0 0 auto}
+.cube-slot:empty{display:none}
+.cube-track{display:flex;width:auto;min-height:0;justify-content:center;order:0;pointer-events:auto}
+.cube-track[hidden]{display:none!important}
+.cube-track .cube-value{width:38px;height:38px;min-width:0;font-size:21px;flex:none}

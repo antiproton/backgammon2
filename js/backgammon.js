@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.9
+ * Version:           0.2.0-dev.10
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -348,7 +348,10 @@ function renderMatch() {
 function renderCube() {
     renderMatch();
     document.getElementById('cube-value').textContent = cubeValue;
-    document.getElementById('cube-track').dataset.owner=String(cubeOwner);
+    const track=document.getElementById('cube-track');
+    const slot=document.getElementById(cubeOwner===0?'cube-center':cubeOwner===-1?'cube-black':'cube-white');
+    if(track.parentNode!==slot)slot.append(track);
+    track.dataset.owner=String(cubeOwner);
     document.getElementById('cube-track').hidden=!doublingEnabled;
     setMessage(document.getElementById('cube-owner'), 'Verdopplungswürfel: ' + (cubeOwner === 0 ? 'frei' : name(cubeOwner)));
     cubeToggle.checked=doublingEnabled;
@@ -397,7 +400,10 @@ function render(){
             setMessage(human, botEnabled && !testMode ? 'Spieler' : (color === 1 ? 'Spieler 1' : 'Spieler 2'));
         }
     }
-    board.replaceChildren(diceBox);
+    const centerSlot=document.getElementById('cube-center');
+    const cubeTrack=document.getElementById('cube-track');
+    if(cubeTrack.parentNode===board)centerSlot.append(cubeTrack);
+    board.replaceChildren(diceBox,centerSlot);
     const bar=document.createElement('div');
     bar.className='bar';
     bar.dataset.point='bar';
