@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.13 — 2026-12-12
+
+- Identify the offering player in the cube dialog.
+
 ## 0.2.0-dev.12 — 2026-12-12
 
 - Configure doubling exclusively in config.php; remove sidebar cube controls.

@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.12
+ * Version:           0.2.0-dev.13
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -352,7 +352,8 @@ function renderCube() {
     track.dataset.owner=String(cubeOwner);
     document.getElementById('cube-track').hidden=!doublingEnabled;
     document.getElementById('double-offer').disabled = !canDouble() || isBotTurn();
-    setMessage(document.getElementById('double-question'), doublePending ? name(-player) + ': Verdopplung auf ' + (cubeValue * 2) + ' annehmen?' : '');
+    setMessage(document.getElementById('double-title'), 'Verdopplung von ' + name(player));
+    setMessage(document.getElementById('double-question'), doublePending ? 'Verdopplung auf ' + (cubeValue * 2) : '');
     document.getElementById('cube-dialog').hidden = !doublePending;
     document.getElementById('double-accept').hidden = !doublePending;
     document.getElementById('double-decline').hidden = !doublePending;
