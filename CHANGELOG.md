@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.12 — 2026-12-12
+
+- Configure doubling exclusively in config.php; remove sidebar cube controls.
+- Reset incompatible saved matches when the cube configuration changes.
+
 ## 0.2.0-dev.11 — 2026-12-12
 
 - Center cube offer dialog on the board with contrasting action colors.

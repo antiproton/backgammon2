@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.2.0-dev.11
+ * Version:           0.2.0-dev.12
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -28,6 +28,7 @@ return [
     'match_enabled' => true,
 
     // Verdopplungswürfel aktivieren.
+    // Verdopplungswürfel für alle Spielmodi aktivieren (true/false).
     'doubling_enabled' => true,
 
     // Testmodus aktivieren.

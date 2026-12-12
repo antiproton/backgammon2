@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.11
+ * Version:           0.2.0-dev.12
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -243,10 +243,8 @@ const historyEnabled = settings.historyEnabled === '1';
 document.querySelector('.test-controls').hidden = !testEnabled;
 document.querySelector('.history').hidden = !historyEnabled;
 const matchEnabled = settings.matchEnabled === '1';
-let doublingEnabled = settings.doublingEnabled === '1';
-const cubeToggle=document.getElementById('cube-enabled');
+const doublingEnabled = settings.doublingEnabled === '1';
 document.querySelector('.scoreboard').hidden = !matchEnabled;
-cubeToggle.checked = doublingEnabled;
 
 const board=document.getElementById('board'), diceBox=document.getElementById('dice'), dice=document.querySelectorAll('.die'), status=document.getElementById('status'), rollButton=document.getElementById('roll');
 let state, player, remaining, selected, finished, faces;
@@ -353,9 +351,6 @@ function renderCube() {
     if(track.parentNode!==slot)slot.append(track);
     track.dataset.owner=String(cubeOwner);
     document.getElementById('cube-track').hidden=!doublingEnabled;
-    setMessage(document.getElementById('cube-owner'), 'Verdopplungswürfel: ' + (cubeOwner === 0 ? 'frei' : name(cubeOwner)));
-    cubeToggle.checked=doublingEnabled;
-    cubeToggle.disabled=Boolean(doublePending||cubeValue!==1||(!finished&&(turn>1||(!opening&&!awaitingFirstRoll)))||score[1]||score[-1]);
     document.getElementById('double-offer').disabled = !canDouble() || isBotTurn();
     setMessage(document.getElementById('double-question'), doublePending ? name(-player) + ': Verdopplung auf ' + (cubeValue * 2) + ' annehmen?' : '');
     document.getElementById('cube-dialog').hidden = !doublePending;
@@ -628,7 +623,6 @@ function reset(autoOpening = true){
     bothBots = mode === 'both';
     botsPaused = false;
     
-    cubeToggle.checked = doublingEnabled;
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
     ({crawfordGame,cubeValue,cubeOwner,doublePending}=BackgammonMatch.startGame({matchEnabled,doublingEnabled,crawfordUsed,score,matchLength}));
@@ -718,12 +712,6 @@ function resolveDouble(take){
 document.getElementById('double-offer').addEventListener('click',()=>{if(!isBotTurn())offerDouble();});
 document.getElementById('double-accept').addEventListener('click',()=>{if(!computerColor(-player))resolveDouble(true);});
 document.getElementById('double-decline').addEventListener('click',()=>{if(!computerColor(-player))resolveDouble(false);});
-cubeToggle.addEventListener('change',()=>{
- if(cubeToggle.disabled){cubeToggle.checked=doublingEnabled;return;}
- doublingEnabled=cubeToggle.checked;
- if(!finished)crawfordGame=BackgammonMatch.startGame({matchEnabled,doublingEnabled,crawfordUsed,score,matchLength}).crawfordGame;
- render();saveGame();
-});
 document.getElementById('match-length').addEventListener('change', () => {
     matchLength = Number(document.getElementById('match-length').value);
     if(!finished&&cubeValue===1&&!doublePending)crawfordGame=BackgammonMatch.startGame({matchEnabled,doublingEnabled,crawfordUsed,score,matchLength}).crawfordGame;
@@ -786,6 +774,8 @@ function restoreGame() {
             !Array.isArray(saved.snapshots) || !saved.snapshots.every(s => validPosition(s.state) && validDice(s.remaining)) ||
             !Array.isArray(saved.history) || !saved.score ||
             saved.botColor !== botColor) return false;
+        // Bei geänderter Konfiguration keinen alten Matchzustand übernehmen.
+        if ((typeof saved.doublingEnabled==='boolean' ? saved.doublingEnabled : false)!==doublingEnabled) return false;
         // Nur bekannte Spielmodi wiederherstellen.
         if (!['human','bot','both'].includes(saved.botSelected)) return false;
         ({state, player, remaining, selected, finished, faces, opening,
@@ -795,9 +785,7 @@ function restoreGame() {
         language = language === 'en' ? 'en' : 'de';
         score[1] = saved.score[1];
         score[-1] = saved.score[-1];
-        doublingEnabled=typeof saved.doublingEnabled==='boolean'?saved.doublingEnabled:settings.doublingEnabled==='1';
         
-        cubeToggle.checked = doublingEnabled;
         bothBots = saved.bothBots === true;
         const restoredMode = saved.botSelected;
         botEnabled=restoredMode!=='human';
@@ -836,7 +824,6 @@ document.getElementById('bot-select').addEventListener('change', () => {
         bothBots = mode === 'both';
         botEnabled = mode !== 'human';
         
-        cubeToggle.checked = doublingEnabled;
         selected = null;
         render();
         setMessage(status, language === 'en' ? 'Game paused.' : 'Partie pausiert.');
