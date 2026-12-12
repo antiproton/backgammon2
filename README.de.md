@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.1.0-dev.6 (Entwicklung)
+**Version:** 0.2.0-dev.1 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines, Matchsystem und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
 
@@ -9,6 +9,8 @@ Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.c
 Repository nach `C:\xampp\htdocs\backgammon2` klonen, Entwicklungszweig development auswählen, Apache starten und http://localhost/backgammon2/ öffnen. Zielumgebung PHP 8.x. Für diese Startversion ist keine Datenbank erforderlich.
 
 ## Werkzeuge
+
+- [Matchtests](tests/match-tests.php)
 
 - [Spielregeltests](tests/rules-tests.php)
 - [Engine-Regressionstests](tests/engine-tests.php)

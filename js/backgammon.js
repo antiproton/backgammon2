@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.1.0-dev.6
+ * Version:           0.2.0-dev.1
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -323,8 +323,7 @@ function highlight(){
 }
 // Verdopplung nur vor dem Würfeln und durch den berechtigten Spieler.
 function canDouble() {
-    return !botsPaused && doublingEnabled && !opening && !awaitingFirstRoll && !finished && !doublePending && !remaining.length && !crawfordGame &&
-        cubeValue < 64 && (cubeOwner === 0 || cubeOwner === player);
+    return BackgammonMatch.canDouble({botsPaused,doublingEnabled,opening,awaitingFirstRoll,finished,doublePending,remaining,crawfordGame,cubeValue,cubeOwner,player});
 }
 
 function logEvent(message) {
@@ -360,13 +359,11 @@ function finishGame(result) {
     remaining = [];
     selected = null;
     diceBox.hidden = true;
-    const points = result.points * cubeValue;
-    if (!testMode && matchEnabled) {
-        score[player] += points;
-        if (crawfordGame) crawfordUsed = true;
-        if (score[player] >= matchLength) matchWinner = player;
-        renderScore();
-    }
+    const outcome = BackgammonMatch.finish({score,player,cubeValue,basePoints:result.points,testMode,matchEnabled,crawfordGame,crawfordUsed,matchLength,matchWinner});
+    const points = outcome.points;
+    Object.assign(score,outcome.score);
+    ({crawfordUsed,matchWinner}=outcome);
+    if (!testMode && matchEnabled) renderScore();
     render();
     setMessage(status, name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte' + (doublingEnabled ? ', Würfelwert ' + cubeValue : '') + ')' + (testMode ? ' – Test, nicht gewertet.' : '.'));
     logEvent(originalTexts.get(status));
@@ -616,10 +613,7 @@ function reset(autoOpening = true){
     document.querySelector('.cube-panel').hidden = !doublingEnabled;
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
-    crawfordGame = matchEnabled && doublingEnabled && !crawfordUsed && (score[1] === matchLength - 1 || score[-1] === matchLength - 1);
-    cubeValue = 1;
-    cubeOwner = 0;
-    doublePending = false;
+    ({crawfordGame,cubeValue,cubeOwner,doublePending}=BackgammonMatch.startGame({matchEnabled,doublingEnabled,crawfordUsed,score,matchLength}));
     testMode = false;
     opening = true;
     awaitingFirstRoll = false;
@@ -679,11 +673,9 @@ document.getElementById('test-white').addEventListener('click', () => testHome(1
 document.getElementById('test-black').addEventListener('click', () => testHome(-1));
 document.getElementById('reset-score').addEventListener('click', () => {
     if (!window.confirm(translate('Neues Match beginnen? Der bisherige Punktestand geht verloren.'))) return;
-    score[1] = 0;
-    score[-1] = 0;
-    matchWinner = 0;
-    crawfordUsed = false;
-    matchLength = Number(document.getElementById('match-length').value);
+    const next=BackgammonMatch.newMatch(Number(document.getElementById('match-length').value));
+    Object.assign(score,next.score);
+    ({matchWinner,crawfordUsed,matchLength}=next);
     renderScore();
     reset();
 });
@@ -697,9 +689,7 @@ document.getElementById('double-offer').addEventListener('click', () => {
 });
 document.getElementById('double-accept').addEventListener('click', () => {
     if (botsPaused || !doublePending || finished) return;
-    cubeValue *= 2;
-    cubeOwner = -player;
-    doublePending = false;
+    ({cubeValue,cubeOwner,doublePending}=BackgammonMatch.accept({cubeValue,player}));
     logEvent(name(cubeOwner) + ' nimmt an. Würfelwert: ' + cubeValue + '.');
     render();
     setMessage(status, name(player) + ' ist am Zug – bitte würfeln.');

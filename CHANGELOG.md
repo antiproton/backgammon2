@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.1 — 2026-12-12
+
+- Extract existing match scoring, cube eligibility and transitions into core/match.js.
+- Preserve current bot modes and storage format; add match unit tests.
+
 ## 0.1.0-dev.6 — 2026-12-12
 
 - Run engine regression tests in a dedicated Web Worker with progress, elapsed time, estimated remaining time and cancellation.
