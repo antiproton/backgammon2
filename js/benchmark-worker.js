@@ -1,10 +1,13 @@
 self.window = self;
 importScripts('../reference/engine-dev.21.js');
 const oldEngine=BackgammonEngine;
-importScripts('engine.js?v=0.1.0-dev.3');
-const engines=[oldEngine,BackgammonEngine];
+importScripts('engine.js?v=0.1.0-dev.4');
+const engines=['reference','heuristic'];
 let ms=[0,0],calls=[0,0];
-importScripts('../core/rules.js?v=0.1.0-dev.3');
+importScripts('../core/rules.js?v=0.1.0-dev.4');
+importScripts('../core/engines.js?v=0.1.0-dev.4');
+BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine,BackgammonRules));
+BackgammonEngines.register('reference',BackgammonEngines.legacy(oldEngine,BackgammonRules));
 const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves}=BackgammonRules;
 
 
@@ -20,7 +23,7 @@ function tick(){
  const candidates=legalSequences(state,player,ds);
  const side=(player===1?0:1)^(cfg.swap?count%2:0);
  const start=performance.now();
- const plan=engines[side].choose(state,player,candidates,apply,cfg.levels[side],sequences);
+ const plan=BackgammonEngines.choose(engines[side],state,player,candidates,cfg.levels[side]);
  ms[side]+=performance.now()-start;calls[side]++;
  for(const m of plan||[])state=apply(state,player,m);
  if(state.off[player]===15){const points=resultOf(state,player).points;stats[side][points-1]++;count++;postMessage({count,stats,ms,calls});if(count>=cfg.games){running=false;postMessage({done:true});return;}newGame();}

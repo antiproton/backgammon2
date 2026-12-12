@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.1.0-dev.4 — 2026-12-12
+
+- Introduce synchronous engine registry and legacy adapter for browser and workers.
+- Preserve heuristic and benchmark reference algorithms and raw sequence callback.
+
 ## 0.1.0-dev.3 — 2026-12-12
 
 - Centralize dice expansion and legal turn sequences including the higher-die rule.

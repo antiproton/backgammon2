@@ -1,6 +1,8 @@
 self.window = self;
-importScripts('engine.js?v=0.1.0-dev.3');
-importScripts('../core/rules.js?v=0.1.0-dev.3');
+importScripts('engine.js?v=0.1.0-dev.4');
+importScripts('../core/rules.js?v=0.1.0-dev.4');
+importScripts('../core/engines.js?v=0.1.0-dev.4');
+BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine,BackgammonRules));
 const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves}=BackgammonRules;
 
 
@@ -15,7 +17,7 @@ function tick(){
  const ds=diceForRoll(a,b);
  const candidates=legalSequences(state,player,ds);
  const side=(player===1?0:1)^(cfg.swap?count%2:0);
- const plan=BackgammonEngine.choose(state,player,candidates,apply,cfg.levels[side],sequences);
+ const plan=BackgammonEngines.choose('heuristic',state,player,candidates,cfg.levels[side]);
  for(const m of plan||[])state=apply(state,player,m);
  if(state.off[player]===15){const points=resultOf(state,player).points;stats[side][points-1]++;count++;postMessage({count,stats});if(count>=cfg.games){running=false;postMessage({done:true});return;}newGame();}
  else {player=-player;if(++turns>10000)throw Error('Zuglimit erreicht');}

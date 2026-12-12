@@ -1,8 +1,9 @@
+BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine,BackgammonRules));
 /**
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.1.0-dev.3
+ * Version:           0.1.0-dev.4
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -477,7 +478,7 @@ function scheduleBot() {
         }
         const allowed = legal();
         const candidates = legalSequences(state, player, remaining);
-        const plan = window.BackgammonEngine.choose(state, player, candidates, apply, Math.max(1, Math.min(7, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)), sequences);
+        const plan = BackgammonEngines.choose('heuristic', state, player, candidates, Math.max(1, Math.min(7, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)));
         if (!plan || !plan.length) return;
         selected = plan[0].from;
         play(plan[0].to, true, plan[0].d);
