@@ -1,5 +1,11 @@
 # Changelog – Backgammon 2
 
+## 0.1.0-dev.2 — 2026-12-12
+
+- Extract shared move generation, state transitions and scoring into core/rules.js.
+- Browser, tournament and benchmark use the same rule functions.
+- No intended rule or engine changes; local regression tests pending.
+
 ## 0.1.0-dev.1 — 2026-12-12
 
 - Independent successor initialized from Online Backgammon v1.0.0.
