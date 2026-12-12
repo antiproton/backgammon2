@@ -2,7 +2,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: languages/en.php
- * Version: 0.1.0-dev.4
+ * Version: 0.1.0-dev.5
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 11.12.2026

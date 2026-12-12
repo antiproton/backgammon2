@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.1.0-dev.5 — 2026-12-12
+
+- Add persistent engine regression tests for both active and historical benchmark engines.
+- Document synchronous engine interface and test limitations.
+
 ## 0.1.0-dev.4 — 2026-12-12
 
 - Introduce synchronous engine registry and legacy adapter for browser and workers.
