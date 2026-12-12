@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             index.php
- * Version:           0.2.0-dev.6
+ * Version:           0.2.0-dev.7
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,12 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.2.0-dev.6">
-        <script src="core/rules.js?v=0.2.0-dev.6" defer></script>
-        <script src="js/engine.js?v=0.2.0-dev.6" defer></script>
-        <script src="core/engines.js?v=0.2.0-dev.6" defer></script>
-        <script src="core/match.js?v=0.2.0-dev.6" defer></script>
-        <script src="js/backgammon.js?v=0.2.0-dev.6" defer>
+        <link rel="stylesheet" href="css/style.css?v=0.2.0-dev.7">
+        <script src="core/rules.js?v=0.2.0-dev.7" defer></script>
+        <script src="js/engine.js?v=0.2.0-dev.7" defer></script>
+        <script src="core/engines.js?v=0.2.0-dev.7" defer></script>
+        <script src="core/match.js?v=0.2.0-dev.7" defer></script>
+        <script src="core/cube-bot.js?v=0.2.0-dev.7" defer></script>
+        <script src="js/backgammon.js?v=0.2.0-dev.7" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -73,6 +74,7 @@ $languages = [
                 <span id="match-status" aria-live="polite"></span>
             </section>
             <section class="cube-panel" aria-label="Verdopplungswürfel">
+                <label><input type="checkbox" id="cube-enabled"> Verdopplungswürfel aktivieren</label>
                 <strong id="cube-value" class="cube-value">1</strong>
                 <span id="cube-owner">Verdopplungswürfel: frei</span>
                 <button id="double-offer" disabled>Verdoppeln</button>
@@ -132,7 +134,7 @@ $languages = [
                 <ol id="history"></ol>
             </section>
             <p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a></p>
-            <footer>Version 0.2.0-dev.6 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            <footer>Version 0.2.0-dev.7 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>

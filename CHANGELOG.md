@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.7 — 2026-12-12
+
+- Enable visible cube in regular bot games with a match-start toggle.
+- Add experimental pip-count cube decisions and automatic offer responses.
+
 ## 0.2.0-dev.6 — 2026-12-12
 
 - Centralize match phase detection and display Crawford/Post-Crawford phases.

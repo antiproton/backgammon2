@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.6
+ * Version:           0.2.0-dev.7
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -158,6 +158,7 @@ pauseButton.addEventListener('click', () => {
     render();
     if (doublePending) {
         setMessage(status, 'Bitte Verdopplung annehmen oder ablehnen.');
+        scheduleBot();
     } else if (opening) {
         rollButton.click();
     } else if (isBotTurn()) {
@@ -242,9 +243,10 @@ const historyEnabled = settings.historyEnabled === '1';
 document.querySelector('.test-controls').hidden = !testEnabled;
 document.querySelector('.history').hidden = !historyEnabled;
 const matchEnabled = settings.matchEnabled === '1';
-let doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
+let doublingEnabled = settings.doublingEnabled === '1';
+const cubeToggle=document.getElementById('cube-enabled');
 document.querySelector('.scoreboard').hidden = !matchEnabled;
-document.querySelector('.cube-panel').hidden = !doublingEnabled;
+cubeToggle.checked = doublingEnabled;
 
 const board=document.getElementById('board'), diceBox=document.getElementById('dice'), dice=document.querySelectorAll('.die'), status=document.getElementById('status'), rollButton=document.getElementById('roll');
 let state, player, remaining, selected, finished, faces;
@@ -323,7 +325,7 @@ function highlight(){
 }
 // Verdopplung nur vor dem Würfeln und durch den berechtigten Spieler.
 function canDouble() {
-    return BackgammonMatch.canDouble({botsPaused,doublingEnabled,opening,awaitingFirstRoll,finished,doublePending,remaining,crawfordGame,cubeValue,cubeOwner,player});
+    return !testMode && BackgammonMatch.canDouble({botsPaused,doublingEnabled,opening,awaitingFirstRoll,finished,doublePending,remaining,crawfordGame,cubeValue,cubeOwner,player});
 }
 
 function logEvent(message) {
@@ -347,10 +349,13 @@ function renderCube() {
     renderMatch();
     document.getElementById('cube-value').textContent = cubeValue;
     setMessage(document.getElementById('cube-owner'), 'Verdopplungswürfel: ' + (cubeOwner === 0 ? 'frei' : name(cubeOwner)));
-    document.getElementById('double-offer').disabled = !canDouble();
+    cubeToggle.checked=doublingEnabled;
+    cubeToggle.disabled=Boolean(doublePending||cubeValue!==1||(!finished&&(turn>1||(!opening&&!awaitingFirstRoll)))||score[1]||score[-1]);
+    document.getElementById('double-offer').disabled = !canDouble() || isBotTurn();
     setMessage(document.getElementById('double-question'), doublePending ? name(-player) + ': Verdopplung auf ' + (cubeValue * 2) + ' annehmen?' : '');
     document.getElementById('double-accept').hidden = !doublePending;
     document.getElementById('double-decline').hidden = !doublePending;
+    for(const id of ['double-accept','double-decline'])document.getElementById(id).disabled=botsPaused||computerColor(-player);
 }
 
 function finishGame(result) {
@@ -464,12 +469,15 @@ function isBotTurn() {
 }
 function scheduleBot() {
     window.clearTimeout(botTimer);
-    if (!isBotTurn() || botsPaused) return;
+    if (botsPaused || finished || testMode || (doublePending ? !computerColor(-player) : !isBotTurn())) return;
     setMessage(status, 'Computer berechnet den Zug.');
     botTimer = window.setTimeout(() => {
         botTimer = null;
-        if (!isBotTurn() || botsPaused) return;
+        if (botsPaused || finished || testMode) return;
+        if(doublePending){if(computerColor(-player))resolveDouble(BackgammonCubeBot.decide(cubeContext(-player),'response')==='take');return;}
+        if(!isBotTurn())return;
         if (!remaining.length) {
+            if(canDouble() && BackgammonCubeBot.decide(cubeContext(player),'offer')==='double'){offerDouble();return;}
             rollButton.click();
             return;
         }
@@ -610,8 +618,8 @@ function reset(autoOpening = true){
     botEnabled = true;
     bothBots = mode === 'both';
     botsPaused = false;
-    doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
-    document.querySelector('.cube-panel').hidden = !doublingEnabled;
+    
+    cubeToggle.checked = doublingEnabled;
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
     ({crawfordGame,cubeValue,cubeOwner,doublePending}=BackgammonMatch.startGame({matchEnabled,doublingEnabled,crawfordUsed,score,matchLength}));
@@ -680,29 +688,37 @@ document.getElementById('reset-score').addEventListener('click', () => {
     renderScore();
     reset();
 });
-// Angebot und Entscheidung des Gegners im lokalen Zweispielermodus.
-document.getElementById('double-offer').addEventListener('click', () => {
-    if (!canDouble()) return;
-    ({doublePending}=BackgammonMatch.offer({botsPaused,doublingEnabled,opening,awaitingFirstRoll,finished,doublePending,remaining,crawfordGame,cubeValue,cubeOwner,player}));
-    logEvent(name(player) + ' bietet Verdopplung auf ' + (cubeValue * 2) + ' an.');
-    render();
-    setMessage(status, name(-player) + ' muss über die Verdopplung entscheiden.');
-});
-document.getElementById('double-accept').addEventListener('click', () => {
-    if (botsPaused || !doublePending || finished) return;
-    ({cubeValue,cubeOwner,doublePending}=BackgammonMatch.accept({cubeValue,player}));
-    logEvent(name(cubeOwner) + ' nimmt an. Würfelwert: ' + cubeValue + '.');
-    render();
-    setMessage(status, name(player) + ' ist am Zug – bitte würfeln.');
-});
-document.getElementById('double-decline').addEventListener('click', () => {
-    if (botsPaused || !doublePending || finished) return;
-    logEvent(name(-player) + ' lehnt die Verdopplung ab.');
-    finishGame({ label: 'Verdopplung abgelehnt', points: 1 });
+// Verdopplungsangebote und Antworten für Menschen und Bots.
+function cubeContext(color){
+ return {state,player:color,score,matchLength,matchEnabled,cubeValue};
+}
+function offerDouble(){
+ if(!canDouble())return;
+ window.clearTimeout(autoRollTimer);autoRollTimer=null;
+ ({doublePending}=BackgammonMatch.offer({botsPaused,doublingEnabled,opening,awaitingFirstRoll,finished,doublePending,remaining,crawfordGame,cubeValue,cubeOwner,player}));
+ logEvent(name(player)+' bietet Verdopplung auf '+(cubeValue*2)+' an.');
+ render();setMessage(status,name(-player)+' muss über die Verdopplung entscheiden.');scheduleBot();
+}
+function resolveDouble(take){
+ if(botsPaused||!doublePending||finished)return;
+ if(!take){logEvent(name(-player)+' lehnt die Verdopplung ab.');finishGame({label:'Verdopplung abgelehnt',points:1});return;}
+ ({cubeValue,cubeOwner,doublePending}=BackgammonMatch.accept({cubeValue,player}));
+ logEvent(name(cubeOwner)+' nimmt an. Würfelwert: '+cubeValue+'.');
+ render();setMessage(status,name(player)+' ist am Zug – bitte würfeln.');scheduleBot();
+}
+document.getElementById('double-offer').addEventListener('click',()=>{if(!isBotTurn())offerDouble();});
+document.getElementById('double-accept').addEventListener('click',()=>{if(!computerColor(-player))resolveDouble(true);});
+document.getElementById('double-decline').addEventListener('click',()=>{if(!computerColor(-player))resolveDouble(false);});
+cubeToggle.addEventListener('change',()=>{
+ if(cubeToggle.disabled){cubeToggle.checked=doublingEnabled;return;}
+ doublingEnabled=cubeToggle.checked;
+ if(!finished)crawfordGame=BackgammonMatch.startGame({matchEnabled,doublingEnabled,crawfordUsed,score,matchLength}).crawfordGame;
+ render();saveGame();
 });
 document.getElementById('match-length').addEventListener('change', () => {
     matchLength = Number(document.getElementById('match-length').value);
-    renderMatch();
+    if(!finished&&cubeValue===1&&!doublePending)crawfordGame=BackgammonMatch.startGame({matchEnabled,doublingEnabled,crawfordUsed,score,matchLength}).crawfordGame;
+    render();
 });
 document.getElementById('reset').addEventListener('click', () => {
     reset();
@@ -731,7 +747,7 @@ function saveGame() {
             state, player, remaining, selected, finished, faces, opening,
             snapshots, turn, awaitingFirstRoll, score, testMode, cubeValue,
             cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
-            crawfordGame, botEnabled, language, botColor,
+            crawfordGame, doublingEnabled, botEnabled, language, botColor,
             bothBots, botsPaused,
             botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot'),
             autoRoll: autoRollTimer !== null,
@@ -770,8 +786,9 @@ function restoreGame() {
         language = language === 'en' ? 'en' : 'de';
         score[1] = saved.score[1];
         score[-1] = saved.score[-1];
-        doublingEnabled = settings.doublingEnabled === '1' && !botEnabled;
-        document.querySelector('.cube-panel').hidden = !doublingEnabled;
+        doublingEnabled=typeof saved.doublingEnabled==='boolean'?saved.doublingEnabled:settings.doublingEnabled==='1';
+        
+        cubeToggle.checked = doublingEnabled;
         bothBots = saved.bothBots === true;
         const restoredMode = saved.botSelected === 'both' ? 'both' : 'bot';
         document.querySelectorAll('input[name="game-mode"]').forEach(input => {
@@ -787,7 +804,7 @@ function restoreGame() {
         setMessage(rollButton, opening ? 'Eröffnungswurf' : 'Würfeln');
         setMessage(status, saved.status);
         if ((bothBots || saved.botsPaused) && !finished && !testMode) pauseBots();
-        else if (isBotTurn()) scheduleBot();
+        else if (doublePending || isBotTurn()) scheduleBot();
         else if (saved.autoRoll && !finished && !doublePending && !remaining.length) {
             autoRollTimer = window.setTimeout(() => {
                 autoRollTimer = null;
@@ -807,8 +824,8 @@ document.getElementById('bot-select').addEventListener('change', () => {
     if (botsPaused && !finished && !testMode && !doublePending) {
         bothBots = mode === 'both';
         botEnabled = true;
-        if (botEnabled) doublingEnabled = false;
-        document.querySelector('.cube-panel').hidden = !doublingEnabled;
+        
+        cubeToggle.checked = doublingEnabled;
         selected = null;
         render();
         setMessage(status, language === 'en' ? 'Game paused.' : 'Partie pausiert.');
