@@ -338,8 +338,8 @@ function renderMatch() {
         (crawfordGame ? 'Crawford-Partie – keine Verdopplung' : doublingEnabled && crawfordUsed ? 'Post-Crawford – Verdopplung wieder erlaubt' : 'Match bis ' + matchLength + ' Punkte');
     setMessage(document.getElementById('match-status'), message);
     const notice = document.getElementById('crawford-notice');
-    notice.hidden = !crawfordGame || finished || Boolean(matchWinner);
-    setMessage(notice, notice.hidden ? '' : 'Crawford-Partie – Verdopplung nicht erlaubt');
+    notice.hidden = true;
+    setMessage(notice, 'Crawford-Partie – Verdopplung nicht erlaubt');
     document.getElementById('reset').disabled = Boolean(matchWinner);
     document.getElementById('test-white').disabled = Boolean(matchWinner);
     document.getElementById('test-black').disabled = Boolean(matchWinner);
@@ -354,7 +354,10 @@ function renderCube() {
     if(track.parentNode!==slot)slot.append(track);
     track.dataset.owner=String(cubeOwner);
     document.getElementById('cube-track').hidden=!doublingEnabled;
-    document.getElementById('double-offer').disabled = !canDouble() || isBotTurn();
+    const cubeButton = document.getElementById('double-offer');
+    const explainCrawford = doublingEnabled && crawfordGame && !finished && !matchWinner;
+    cubeButton.disabled = !explainCrawford && (!canDouble() || isBotTurn());
+    cubeButton.classList.toggle('crawford-locked', Boolean(explainCrawford));
     setMessage(document.getElementById('double-title'), 'Verdopplung von ' + name(player));
     setMessage(document.getElementById('double-question'), doublePending ? 'Verdopplung auf ' + (cubeValue * 2) : '');
     document.getElementById('cube-dialog').hidden = !doublePending;
@@ -713,7 +716,14 @@ function resolveDouble(take){
  logEvent(name(cubeOwner)+' nimmt an. Würfelwert: '+cubeValue+'.');
  render();setMessage(status,name(player)+' ist am Zug – bitte würfeln.');scheduleBot();
 }
-document.getElementById('double-offer').addEventListener('click',()=>{if(!isBotTurn())offerDouble();});
+document.getElementById('double-offer').addEventListener('click',()=>{
+    if(doublingEnabled && crawfordGame && !finished && !matchWinner){
+        const notice=document.getElementById('crawford-notice');
+        notice.hidden=!notice.hidden;
+        return;
+    }
+    if(!isBotTurn())offerDouble();
+});
 document.getElementById('double-accept').addEventListener('click',()=>{if(!computerColor(-player))resolveDouble(true);});
 document.getElementById('double-decline').addEventListener('click',()=>{if(!computerColor(-player))resolveDouble(false);});
 document.getElementById('match-length').addEventListener('change', () => {
