@@ -1,7 +1,7 @@
 self.window = self;
-importScripts('engine.js?v=0.3.0-dev.1');
-importScripts('../core/rules.js?v=0.3.0-dev.1');
-importScripts('../core/engines.js?v=0.3.0-dev.1');
+importScripts('engine.js?v=0.3.0-dev.2');
+importScripts('../core/rules.js?v=0.3.0-dev.2');
+importScripts('../core/engines.js?v=0.3.0-dev.2');
 BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine,BackgammonRules));
 const {fresh,moves,apply,removeDie,sequences,resultOf,diceForRoll,legalSequences,legalMoves,rollDice,openingRoll}=BackgammonRules;
 

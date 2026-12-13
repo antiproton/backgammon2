@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.3.0-dev.1 (Entwicklung)
+**Version:** 0.3.0-dev.2 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines, Matchsystem und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
 
@@ -37,9 +37,9 @@ Ersteller: ChatGPT / Dr. R. Urban. [MIT-Lizenz](LICENSE).
 
 [Crawford-Tests](tests/crawford-tests.php): 64 Prüfungen des Matchverlaufs.
 
-Version 0.3.0-dev.1 aktiviert die experimentelle Pip-Count-Verdopplungsstrategie im Hauptspiel. Frühere Hinweise zur deaktivierten Bot-Verdopplung betreffen ältere Versionen.
+Version 0.3.0-dev.2 aktiviert die experimentelle Pip-Count-Verdopplungsstrategie im Hauptspiel. Frühere Hinweise zur deaktivierten Bot-Verdopplung betreffen ältere Versionen.
 
-Der lokale Modus Mensch gegen Mensch ist ab 0.3.0-dev.1 wieder verfügbar.
+Der lokale Modus Mensch gegen Mensch ist ab 0.3.0-dev.2 wieder verfügbar.
 
 Der Verdopplungswürfel wird ausschließlich über `doubling_enabled` in `config.php` konfiguriert. Eine Änderung verwirft den inkompatiblen lokalen Matchstand.
 

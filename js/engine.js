@@ -1,7 +1,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: js/engine.js
- * Version: 0.3.0-dev.1
+ * Version: 0.3.0-dev.2
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 12.12.2026

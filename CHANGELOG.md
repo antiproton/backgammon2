@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.3.0-dev.2
+
+- Select benchmark reference and seed; separate deterministic dice and engine random streams.
+- Report win types and points per game; retain historical benchmarks.
+
 ## 0.3.0-dev.1
 
 - Freeze the 0.2.0-dev.18 engine, cube heuristic, rules, match logic and registry as an exact reference snapshot.
