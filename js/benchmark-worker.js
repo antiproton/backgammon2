@@ -1,9 +1,9 @@
 self.window = self;
-importScripts('engine.js?v=0.3.0-dev.4');
+importScripts('engine.js?v=0.3.0-dev.5');
 const engines=['reference','heuristic'];
 let ms=[0,0],calls=[0,0];
-importScripts('../core/rules.js?v=0.3.0-dev.4');
-importScripts('../core/engines.js?v=0.3.0-dev.4');
+importScripts('../core/rules.js?v=0.3.0-dev.5');
+importScripts('../core/engines.js?v=0.3.0-dev.5');
 BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine,BackgammonRules));
 const activeEngine=BackgammonEngine;
 const references={phase2:'../reference/0.2.0-dev.18/engine.js',dev21:'../reference/engine-dev.21.js',v1:'../reference/engine-1.0.0.js'};
