@@ -568,17 +568,11 @@ function botMoveChecker(n,color){
 }
 function flashBotMove(m, color){
     clearTimeout(botFlashTimer);
-    document.querySelectorAll('.bot-move-from,.bot-move-to').forEach(e=>e.classList.remove('bot-move-from','bot-move-to'));
-    const field = n => n === 'off' ? document.getElementById('off-'+color) : board.querySelector('[data-point="'+n+'"]');
-    const from = field(m.from), to = field(m.to);
+    document.querySelectorAll('.bot-checker-end').forEach(e=>e.classList.remove('bot-checker-end'));
     const checker = botMoveChecker(m.to,color);
     if(checker) checker.classList.add('bot-checker-end');
-    if(from) from.classList.add('bot-move-from');
-    if(to) to.classList.add('bot-move-to');
     botFlashTimer = setTimeout(()=>{
         if(checker) checker.classList.remove('bot-checker-end');
-        if(from) from.classList.remove('bot-move-from');
-        if(to) to.classList.remove('bot-move-to');
     },1500);
 }
 function play(to, computer = false, die = null){
