@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.2.0-dev.14
+ * Version:           0.2.0-dev.15
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -519,14 +519,14 @@ function next(message){
         return;
     }
     // Bei möglicher Verdopplung bleibt die Entscheidung vor dem Wurf erhalten.
-    if (canDouble()) {
-        setMessage(status, originalTexts.get(status) + ' Bitte würfeln oder verdoppeln.');
+    if (doublingEnabled && !testMode) {
+        setMessage(status, originalTexts.get(status) + (canDouble() ? ' Bitte würfeln oder verdoppeln.' : ' Bitte würfeln.'));
         return;
     }
     // Asynchron, damit auch mehrere blockierte Züge keinen Rekursionsstapel erzeugen.
     autoRollTimer = window.setTimeout(() => {
         autoRollTimer = null;
-        if (!finished && !doublePending && !remaining.length) rollButton.click();
+        if (!finished && !doublePending && !remaining.length && !botsPaused && !isBotTurn() && (!doublingEnabled || testMode)) rollButton.click();
     }, 0);
 }
 function play(to, computer = false, die = null){
@@ -805,10 +805,10 @@ function restoreGame() {
         setMessage(status, saved.status);
         if ((bothBots || saved.botsPaused) && !finished && !testMode) pauseBots();
         else if (doublePending || isBotTurn()) scheduleBot();
-        else if (saved.autoRoll && !finished && !doublePending && !remaining.length) {
+        else if (saved.autoRoll && (!doublingEnabled || testMode) && !finished && !doublePending && !remaining.length) {
             autoRollTimer = window.setTimeout(() => {
                 autoRollTimer = null;
-                rollButton.click();
+                if (!finished && !doublePending && !remaining.length && !botsPaused && !isBotTurn() && (!doublingEnabled || testMode)) rollButton.click();
             }, 0);
         }
         return true;

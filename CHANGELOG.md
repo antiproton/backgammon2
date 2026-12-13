@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.15 — 2026-12-13
+
+- Require manual human rolls when doubling is configured, including Crawford and non-owner turns.
+- Prevent restored automatic roll timers from bypassing this rule.
+
 ## 0.2.0-dev.14 — 2026-12-12
 
 - Reserve five rows for borne-off checkers and a fixed cube slot in both trays.
