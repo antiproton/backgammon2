@@ -1,5 +1,13 @@
 # Changelog – Backgammon 2
 
+## 0.3.0-dev.6 — 2026-12-13
+
+- Add isolated engine profiling and doubles recursion analysis.
+- Stop doubles enumeration once all geometrically reachable blots have been proven hittable in legal four-move sequences.
+- Preserve dev.5 as a fixed regression baseline; 1,000 array comparisons and five integration checks passed (user-reported).
+- Benchmark: 1,000 games, level 3, seed 12345, 1.015 ms per selection; target 1.552 ms met.
+- Add central system test overview and color-specific computer status messages.
+
 ## 0.3.0-dev.5 — 2026-12-13
 
 - Batch benchmark turns in the worker.
