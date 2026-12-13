@@ -10,8 +10,21 @@
  * Beschreibung: Austauschbare heuristische Computer-Engine.
  */
 'use strict';
+// Begrenzter Cache: Schlagmöglichkeiten hängen nur von Brett, Bar und Angreifer ab.
+const hitCountsCache = new Map();
+const hitCountsCacheLimit = 4096;
 window.BackgammonEngine = {
     barHitCounts(state, attacker) {
+        const key = attacker + ':' + state.bar[attacker] + ':' + state.points.join(',');
+        if (hitCountsCache.has(key)) return hitCountsCache.get(key).slice();
+        const hits = this.computeBarHitCounts(state, attacker);
+        if (hitCountsCache.size >= hitCountsCacheLimit) {
+            hitCountsCache.delete(hitCountsCache.keys().next().value);
+        }
+        hitCountsCache.set(key, hits.slice());
+        return hits;
+    },
+    computeBarHitCounts(state, attacker) {
         const points=state.points.slice(), hits=Array(25).fill(0);
         let bar=state.bar[attacker];
         const targets=points.reduce((mask,v,i)=>v===-attacker?mask|(1<<i):mask,0);
