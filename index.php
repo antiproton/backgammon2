@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.6-flash3">
+        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.6-flash4">
         <script src="core/rules.js?v=0.3.0-dev.6" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.6" defer></script>
         <script src="core/engines.js?v=0.3.0-dev.6" defer></script>
         <script src="core/match.js?v=0.3.0-dev.6" defer></script>
         <script src="core/cube-bot.js?v=0.3.0-dev.6" defer></script>
-        <script src="js/backgammon.js?v=0.3.0-dev.6-flash3" defer>
+        <script src="js/backgammon.js?v=0.3.0-dev.6-flash4" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
