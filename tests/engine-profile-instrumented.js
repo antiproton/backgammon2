@@ -10,7 +10,7 @@
  * Beschreibung: Austauschbare heuristische Computer-Engine.
  */
 'use strict';
-const detail={steps:0,visits:0,maxDepth:0,rolls:0,skipped:0,searched:0};
+const detail={steps:0,visits:0,maxDepth:0,rolls:0,skipped:0,searched:0,doubleRolls:0,normalRolls:0,doubleSearched:0,normalSearched:0,doubleVisits:0,normalVisits:0};
 // Begrenzter Cache: Schlagmöglichkeiten hängen nur von Brett, Bar und Angreifer ab.
 const hitCountsCache = new Map();
 const hitCountsCacheLimit = 4096;
@@ -68,7 +68,7 @@ window.BackgammonEngine = {
             return moved;
         }
         function visit(na,nb,depth,first,seen){
-            detail.visits++; if(depth>detail.maxDepth)detail.maxDepth=depth;
+            detail.visits++; if(a===b)detail.doubleVisits++;else detail.normalVisits++; if(depth>detail.maxDepth)detail.maxDepth=depth;
             if(!na&&!nb){leaf(depth,first,seen);return;}
             let far=0;
             if(!bar)for(let dist=24;dist>=1;dist--){
@@ -79,7 +79,7 @@ window.BackgammonEngine = {
             if(!ma&&!mb)leaf(depth,first,seen);
         }
         for(a=1;a<=6;a++)for(b=a;b<=6;b++){
-            detail.rolls++;
+            detail.rolls++; if(a===b)detail.doubleRolls++;else detail.normalRolls++;
             // Necessary geometric condition: at least one original blot is reachable.
             let reachable=0;
             const distances=a===b?[a,2*a,3*a,4*a]:[a,b,a+b];
@@ -88,7 +88,7 @@ window.BackgammonEngine = {
                 for(let j=1;j<=24;j++)if(points[j]*attacker>0){const i=j-attacker*d;if(i>=1&&i<=24)reachable|=1<<i;}
             }
             if(!(reachable&targets)){detail.skipped++;continue;}
-            detail.searched++;
+            detail.searched++; if(a===b)detail.doubleSearched++;else detail.normalSearched++;
             best=-1;high=0;mask=0;
             visit(a===b?4:1,a===b?0:1,0,0,0);
             for(let i=1;i<=24;i++)if(mask&(1<<i))hits[i]+=a===b?1:2;
