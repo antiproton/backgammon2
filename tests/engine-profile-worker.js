@@ -1,5 +1,5 @@
 self.window=self;
-importScripts('engine-profile-instrumented.js?v=1','../core/rules.js?v=0.3.0-dev.5','../core/engines.js?v=0.3.0-dev.5');
+importScripts('engine-profile-instrumented.js?v=2','../core/rules.js?v=0.3.0-dev.5','../core/engines.js?v=0.3.0-dev.5');
 const engine=BackgammonEngine, rules=BackgammonRules;
 const names=['choose','evaluate','barHitCounts','computeBarHitCounts'];
 const stats=Object.fromEntries(names.map(n=>[n,{calls:0,ms:0}]));
