@@ -957,14 +957,6 @@ body.background-4 {
 /* Beveled wooden rails with a warm inset highlight. */
 .game-frame .scoreboard,.game-frame .wood-bottom{border:3px solid transparent;border-radius:8px;background:var(--wood-grain) padding-box,linear-gradient(145deg,#e1b17b,#a66b3e 25%,#51270f 75%,#9a6037) border-box;box-shadow:inset 0 0 0 1px #e6b77c,inset 0 0 0 3px #50271166,inset 0 3px 6px #0003,0 2px 3px #0005}
 
-/* Bot move feedback: no layout changes. */
-.bot-move-from { animation: bot-move-flash 1500ms ease-out; --bot-flash: #ffd740; }
-.bot-move-to { animation: bot-move-flash 1500ms ease-out; --bot-flash: #69f08a; }
-@keyframes bot-move-flash {
-  0%, 70% { outline: 4px solid var(--bot-flash); outline-offset: -4px; box-shadow: inset 0 0 22px var(--bot-flash); }
-  100% { outline: 4px solid transparent; outline-offset: -4px; box-shadow: inset 0 0 0 transparent; }
-}
-
 /* Highlight the actual checker, not just its point. */
 .stone.bot-checker-start { background: #ffd740 !important; box-shadow: inset 0 0 0 3px #a66c00, 0 0 12px #ffd740 !important; }
 .stone.bot-checker-end, .off-checker.bot-checker-end { background: #69f08a !important; box-shadow: inset 0 0 0 3px #187c36, 0 0 12px #69f08a !important; }
