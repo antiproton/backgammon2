@@ -29,7 +29,8 @@ window.BackgammonEngine = {
         let bar=state.bar[attacker];
         const targets=points.reduce((mask,v,i)=>v===-attacker?mask|(1<<i):mask,0);
         if(!targets)return hits;
-        let a,b,best,high,mask;
+        let a,b,best,high,mask,goal;
+        function complete(){return a===b && best===4 && (mask&goal)===goal;}
         function leaf(depth,first,seen){
             const h=depth===1?first:0;
             if(depth>best||(depth===best&&h>high)){best=depth;high=h;mask=seen;}
@@ -62,6 +63,7 @@ window.BackgammonEngine = {
                     step(i,0,d,ra,rb,depth,first,seen);
                 }
                 moved=true;
+                if(complete())break;
             }
             return moved;
         }
@@ -84,7 +86,7 @@ window.BackgammonEngine = {
                 for(let j=1;j<=24;j++)if(points[j]*attacker>0){const i=j-attacker*d;if(i>=1&&i<=24)reachable|=1<<i;}
             }
             if(!(reachable&targets))continue;
-            best=-1;high=0;mask=0;
+            best=-1;high=0;mask=0;goal=reachable&targets;
             visit(a===b?4:1,a===b?0:1,0,0,0);
             for(let i=1;i<=24;i++)if(mask&(1<<i))hits[i]+=a===b?1:2;
         }
