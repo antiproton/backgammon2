@@ -1,5 +1,5 @@
 <?php
-/** Backgammon 2 | Engine-Profiling | 0.3.0-dev.6 (in Entwicklung) | 2026-12-13 | ChatGPT / Dr. R. Urban */
+/** Backgammon 2 | Engine-Profiling | 0.3.0-dev.6 | 2026-12-13 | ChatGPT / Dr. R. Urban */
 ?>
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engine-Profiling</title><style>body{font:16px system-ui;max-width:900px;margin:2rem auto;padding:1rem;background:#f5eee4;color:#392619}table{border-collapse:collapse;width:100%;margin:1rem 0}td,th{padding:.6rem;border-bottom:1px solid #cbb59e;text-align:right}td:first-child,th:first-child{text-align:left}input,button{padding:.5rem;margin:.3rem}a{color:#75451f}</style></head><body>
 <a href="../systemtests.php">Zurück zu Systemtests</a><h1>Engine-Profiling</h1>
