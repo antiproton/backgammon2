@@ -964,3 +964,7 @@ body.background-4 {
   0%, 70% { outline: 4px solid var(--bot-flash); outline-offset: -4px; box-shadow: inset 0 0 22px var(--bot-flash); }
   100% { outline: 4px solid transparent; outline-offset: -4px; box-shadow: inset 0 0 0 transparent; }
 }
+
+/* Highlight the actual checker, not just its point. */
+.stone.bot-checker-start { background: #ffd740 !important; box-shadow: inset 0 0 0 3px #a66c00, 0 0 12px #ffd740 !important; }
+.stone.bot-checker-end, .off-checker.bot-checker-end { background: #69f08a !important; box-shadow: inset 0 0 0 3px #187c36, 0 0 12px #69f08a !important; }
