@@ -145,6 +145,7 @@ function renderBotPause() {
 function pauseBots() {
     botsPaused = true;
     window.clearTimeout(botTimer);
+    document.querySelectorAll('.bot-checker-start').forEach(e=>e.classList.remove('bot-checker-start'));
     botTimer = null;
     window.clearTimeout(autoRollTimer);
     autoRollTimer = null;
@@ -480,6 +481,7 @@ function isBotTurn() {
 }
 function scheduleBot() {
     window.clearTimeout(botTimer);
+    document.querySelectorAll('.bot-checker-start').forEach(e=>e.classList.remove('bot-checker-start'));
     if (botsPaused || finished || testMode || (doublePending ? !computerColor(-player) : !isBotTurn())) return;
     const calculatingColor = doublePending ? -player : player;
     setMessage(status, calculatingColor === 1 ? 'Computer (Weiß) berechnet …' : 'Computer (Schwarz) berechnet …');
@@ -497,9 +499,17 @@ function scheduleBot() {
         const candidates = legalSequences(state, player, remaining);
         const plan = BackgammonEngines.choose('heuristic', state, player, candidates, Math.max(1, Math.min(7, Number(player === 1 ? settings.botLevelWhite : settings.botLevelBlack) || botLevel)));
         if (!plan || !plan.length) return;
-        selected = plan[0].from;
-        play(plan[0].to, true, plan[0].d);
-    }, botDelay);
+        const move = plan[0], plannedState = state, color = player;
+        const checker = botMoveChecker(move.from, color);
+        if(checker) checker.classList.add('bot-checker-start');
+        botTimer = window.setTimeout(() => {
+            botTimer = null;
+            if(checker) checker.classList.remove('bot-checker-start');
+            if(botsPaused || finished || testMode || !isBotTurn() || state !== plannedState || player !== color) return;
+            selected = move.from;
+            play(move.to, true, move.d);
+        }, 1000);
+    }, Math.max(1500, botDelay));
 }
 function explainDiceRestriction(from, to = null){
     const allowed = legal();
@@ -551,14 +561,22 @@ function next(message){
     }, 0);
 }
 let botFlashTimer = null;
+function botMoveChecker(n,color){
+    const field = n === 'off' ? document.getElementById('off-'+color) : board.querySelector('[data-point="'+n+'"]');
+    const stones = field?.querySelectorAll((n === 'off' ? '.off-checker.' : '.stone.')+(color===1?'white':'black'));
+    return stones?.length ? stones[stones.length-1] : null;
+}
 function flashBotMove(m, color){
     clearTimeout(botFlashTimer);
     document.querySelectorAll('.bot-move-from,.bot-move-to').forEach(e=>e.classList.remove('bot-move-from','bot-move-to'));
     const field = n => n === 'off' ? document.getElementById('off-'+color) : board.querySelector('[data-point="'+n+'"]');
     const from = field(m.from), to = field(m.to);
+    const checker = botMoveChecker(m.to,color);
+    if(checker) checker.classList.add('bot-checker-end');
     if(from) from.classList.add('bot-move-from');
     if(to) to.classList.add('bot-move-to');
     botFlashTimer = setTimeout(()=>{
+        if(checker) checker.classList.remove('bot-checker-end');
         if(from) from.classList.remove('bot-move-from');
         if(to) to.classList.remove('bot-move-to');
     },1500);
@@ -657,6 +675,7 @@ undoButton.addEventListener('click', () => {
 function reset(autoOpening = true){
     if (matchWinner) return;
     window.clearTimeout(botTimer);
+    document.querySelectorAll('.bot-checker-start').forEach(e=>e.classList.remove('bot-checker-start'));
     const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot');
     botEnabled = mode !== 'human';
     bothBots = mode === 'both';
