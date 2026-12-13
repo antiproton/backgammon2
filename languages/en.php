@@ -82,6 +82,8 @@ return [
     ' lehnt die Verdopplung ab.' => ' declines the double.',
     'Verdopplung abgelehnt' => 'Double declined',
     'Computer berechnet den Zug.' => 'Computer is calculating its move.',
+    'Es müssen möglichst viele Würfelaugen genutzt werden.' => 'As many dice as possible must be played.',
+    'Wenn nur ein Würfel spielbar ist, muss der höhere genutzt werden, sofern möglich.' => 'If only one die can be played, the higher die must be used if possible.',
     'Computer (Weiß) berechnet …' => 'Computer (White) is calculating …',
     'Computer (Schwarz) berechnet …' => 'Computer (Black) is calculating …',
     'Gegen einen Computer spielen' => 'Play against computer',
