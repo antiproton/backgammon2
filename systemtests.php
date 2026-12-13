@@ -1,7 +1,7 @@
 <?php
 /**
  * Backgammon 2 – Systemtests
- * Version: 0.3.0-dev.5
+ * Version: 0.3.0-dev.6
  * Erstellt: 2026-12-13
  * Ersteller: ChatGPT / Dr. R. Urban
  */
@@ -49,5 +49,5 @@ a{color:#75451f} li{padding:.45rem 0} section{background:#fffaf3;border:1px soli
 <li><a href="matrix.php">Spielstärkematrix</a></li>
 <li><a href="turnier.php">Backgammon-Turnier</a></li>
 </ul></section>
-<footer>Version 0.3.0-dev.5 · Ersteller: ChatGPT / Dr. R. Urban</footer>
+<footer>Version 0.3.0-dev.6 · Ersteller: ChatGPT / Dr. R. Urban</footer>
 </main></body></html>
