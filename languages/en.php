@@ -82,6 +82,8 @@ return [
     ' lehnt die Verdopplung ab.' => ' declines the double.',
     'Verdopplung abgelehnt' => 'Double declined',
     'Computer berechnet den Zug.' => 'Computer is calculating its move.',
+    'Computer (Weiß) berechnet …' => 'Computer (White) is calculating …',
+    'Computer (Schwarz) berechnet …' => 'Computer (Black) is calculating …',
     'Gegen einen Computer spielen' => 'Play against computer',
     'Computer' => 'Computer',
     'Spieler' => 'Player',
