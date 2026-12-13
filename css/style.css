@@ -908,3 +908,6 @@ body.background-4 {
 
 /* Lift the doubling cube slightly within its reserved tray area. */
 .tray .cube-slot .cube-track{transform:translateY(-5px)}
+
+/* High-contrast game status, matching the doubling dialog. */
+#status{background:#18344e;color:#fff;border:2px solid #91b9da;border-radius:6px;box-sizing:border-box;padding:10px 12px;font-size:1.15rem;font-weight:700;text-align:center;line-height:1.4}
