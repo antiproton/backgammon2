@@ -1,5 +1,12 @@
 # Changelog – Backgammon 2
 
+## 0.3.0-dev.5 — 2026-12-13
+
+- Batch benchmark turns in the worker.
+- Cache exact hit counts and repeated position evaluations with bounded storage.
+- Revert recursive state deduplication after adverse timing results.
+- User-confirmed functional checks passed; the performance target remains open.
+
 ## 0.3.0-dev.4
 
 - Skip exact hit enumeration for rolls without geometrically reachable blots, including possible bar entry and subsequent board moves.
