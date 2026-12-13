@@ -2,7 +2,7 @@
 /** Backgammon 2 | Pasch-Regression | 0.3.0-dev.6 | 2026-12-13 | ChatGPT / Dr. R. Urban */
 ?>
 <!doctype html><html lang="de"><head><meta charset="utf-8"><title>Pasch-Regression</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px system-ui;max-width:850px;margin:2rem auto;padding:1rem;background:#f5eee4;color:#392619}button{padding:.6rem}pre{white-space:pre-wrap}</style></head><body><a href="../systemtests.php">Zurück zu Systemtests</a><h1>Pasch-Regression</h1><p>500 reproduzierbare Brettstellungen, beide Angreifer: 1.000 vollständige Arrays. Direkte Berechnung ohne Cache. Zeitmessung als Orientierung, nicht als Benchmark.</p><button id="run">Test starten</button><pre id="out" role="status">Bereit</pre>
-<script src="../core/rules.js?v=0.3.0-dev.5"></script><script>
+<script src="../core/rules.js?v=0.3.0-dev.6"></script><script>
 const run=document.getElementById('run'),out=document.getElementById('out');
 function positions(){let seed=12345;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const r=BackgammonRules;let s=r.fresh(),p=1;const list=[];while(list.length<500){const [a,b]=r.rollDice(random);const seq=r.legalSequences(s,p,r.diceForRoll(a,b));const plan=seq[Math.floor(random()*seq.length)]||[];for(const m of plan)s=r.apply(s,p,m);list.push(s);if(s.off[p]===15){s=r.fresh();p=1;}else p=-p;}return list;}
 function measure(file,positions){return new Promise((resolve,reject)=>{const w=new Worker(file);w.onerror=e=>{w.terminate();reject(Error(e.message));};w.onmessage=({data})=>{w.terminate();if(data.error)reject(Error(data.error));else resolve(data);};w.postMessage({type:'positions',positions});});}
