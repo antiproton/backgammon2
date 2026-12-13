@@ -561,7 +561,7 @@ function flashBotMove(m, color){
     botFlashTimer = setTimeout(()=>{
         if(from) from.classList.remove('bot-move-from');
         if(to) to.classList.remove('bot-move-to');
-    },600);
+    },1500);
 }
 function play(to, computer = false, die = null){
     if (botsPaused || (isBotTurn() && !computer)) return;
