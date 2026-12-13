@@ -118,7 +118,7 @@ $languages = [
                     </div>
                 </aside>
             </div>
-            <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a></p>
+            <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a> &nbsp;|&nbsp; <a href="systemtests.php" style="color:inherit">Systemtests</a></p>
             <footer>Version 0.3.0-dev.5 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
             </div>
             <section class="controls">
