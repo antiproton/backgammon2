@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.3.0-dev.4
+
+- Skip exact hit enumeration for rolls without geometrically reachable blots, including possible bar entry and subsequent board moves.
+- Compared 1,000 hit-count arrays against dev.3 on 500 generated positions.
+
 ## 0.3.0-dev.3
 
 - Use exact legal hit opportunities for all contact positions, not just bar entries.

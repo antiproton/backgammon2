@@ -1,7 +1,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: js/engine.js
- * Version: 0.3.0-dev.3
+ * Version: 0.3.0-dev.4
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 12.12.2026
@@ -63,6 +63,14 @@ window.BackgammonEngine = {
             if(!ma&&!mb)leaf(depth,first,seen);
         }
         for(a=1;a<=6;a++)for(b=a;b<=6;b++){
+            // Necessary geometric condition: at least one original blot is reachable.
+            let reachable=0;
+            const distances=a===b?[a,2*a,3*a,4*a]:[a,b,a+b];
+            for(const d of distances){
+                if(bar){const i=attacker===1?25-d:d;if(i>=1&&i<=24)reachable|=1<<i;}
+                for(let j=1;j<=24;j++)if(points[j]*attacker>0){const i=j-attacker*d;if(i>=1&&i<=24)reachable|=1<<i;}
+            }
+            if(!(reachable&targets))continue;
             best=-1;high=0;mask=0;
             visit(a===b?4:1,a===b?0:1,0,0,0);
             for(let i=1;i<=24;i++)if(mask&(1<<i))hits[i]+=a===b?1:2;
