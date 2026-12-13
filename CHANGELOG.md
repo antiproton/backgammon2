@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.3.0-dev.3
+
+- Use exact legal hit opportunities for all contact positions, not just bar entries.
+- Preserve evaluation weights and search algorithm; benchmark strength and cost separately.
+
 ## 0.3.0-dev.2
 
 - Select benchmark reference and seed; separate deterministic dice and engine random streams.

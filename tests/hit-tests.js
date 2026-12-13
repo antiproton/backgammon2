@@ -140,4 +140,4 @@ return hits;
 function run(){const body=document.getElementById('results');body.replaceChildren();let passed=0,total=0;for(const [name,s,t,expected] of cases){const actual=probability(s,1,t);const symmetric=probability(mirror(s),-1,25-t);for(const [label,value,want,h] of [[name,actual,expected,heuristic(s,1,t)],[name+' (gespiegelt)',symmetric,expected,heuristic(mirror(s),-1,25-t)]]){if(want!==null){total++;if(value===want)passed++;}const tr=document.createElement('tr');for(const v of [label,want===null?'–':want+'/36',value+'/36',want===null?'Vergleich':value===want?'OK':'FEHLER',h+'/36',((h-value)*100/36).toFixed(2)+' Pp.',(label.includes('(gespiegelt)')?corrected(mirror(s),-1,25-t):corrected(s,1,t))+'/36']){const td=document.createElement('td');td.textContent=v;tr.append(td);}body.append(tr);}}document.getElementById('status').textContent=passed+' / '+total+' Referenztests bestanden; zusätzliche Vergleichsfälle ohne Sollwert';}
 document.getElementById('run').onclick=run;
 
-function corrected(s,p,t){return s.bar[p]?BackgammonEngine.barHitCounts(s,p)[t]:heuristic(s,p,t);}
+function corrected(s,p,t){return BackgammonEngine.barHitCounts(s,p)[t];}

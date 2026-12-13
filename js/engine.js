@@ -1,7 +1,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: js/engine.js
- * Version: 0.3.0-dev.2
+ * Version: 0.3.0-dev.3
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 12.12.2026
@@ -91,7 +91,7 @@ window.BackgammonEngine = {
                 }
                 return -pip+state.off[p]*4-waste*0.3;
             }
-            const exact=state.bar[-p]&&(p===1?whiteBlot:blackBlot)?engine.barHitCounts(state,-p):null;
+            const exact=(p===1?whiteBlot:blackBlot)?engine.barHitCounts(state,-p):null;
             let pip = state.bar[p] * 25;
             let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0, anchors = 0;
             for (let d = 1; d <= 24; d++) {
@@ -112,44 +112,8 @@ window.BackgammonEngine = {
                     run = 0;
                 }
                 if (count === 1 && contact) {
-                    // Trefferwahrscheinlichkeit über 36 gleichwahrscheinliche Würfe.
-                    // Bar-Treffer werden exakt berechnet.
-                    if(exact){risk += exact[i]/36*(2+(25-d)/8);continue;}
-                    let direct = 0;
-                    const opponentBar = state.bar[-p];
-                    const open = j => j >= 1 && j <= 24 && state.points[j] * p < 2;
-                    if (opponentBar) {
-                        const distance = d;
-                        if (distance <= 6) direct |= 1 << distance;
-                    } else {
-                        for (let step = 1; step <= 6; step++) {
-                            const j = i - p * step;
-                            if (j >= 1 && j <= 24 && state.points[j] * p < 0) direct |= 1 << step;
-                        }
-                    }
-                    let hits = 0;
-                    for (let a = 1; a <= 6; a++) {
-                        for (let b = a; b <= 6; b++) {
-                            let hit = Boolean(direct & ((1 << a) | (1 << b)));
-                            if (!hit && !opponentBar) {
-                                const distance = a + b;
-                                const j = i - p * distance;
-                                hit = j >= 1 && j <= 24 && state.points[j] * p < 0 &&
-                                    (open(i - p * a) || open(i - p * b));
-                                if (!hit && a === b) {
-                                    for (let n = 3; n <= 4; n++) {
-                                        const origin = i - p * n * a;
-                                        if (origin < 1 || origin > 24 || state.points[origin] * p >= 0) continue;
-                                        let clear = true;
-                                        for (let k = 1; k < n; k++) if (!open(i - p * k * a)) clear = false;
-                                        if (clear) hit = true;
-                                    }
-                                }
-                            }
-                            if (hit) hits += a === b ? 1 : 2;
-                        }
-                    }
-                    risk += hits / 36 * (2 + (25 - d) / 8);
+                    // Exact legal hit opportunities, not a prediction of the chosen move.
+                    risk += exact[i]/36*(2+(25-d)/8);
                 }
             }
             return -pip + state.off[p] * 4 - state.bar[p] * (8 + level) +
