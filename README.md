@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.3.0-dev.4 (development)
+**Version:** 0.3.0-dev.5 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. Neural networks, self-play training, external engines, match play and online multiplayer are planned, not implemented yet.
 
@@ -46,3 +46,5 @@ The doubling cube is configured exclusively via `doubling_enabled` in `config.ph
 [Cube decision simulator](tests/cube-simulation.php)
 
 [Match integration tests](tests/match-integration.php)
+
+Version 0.3.0-dev.5 batches benchmark turns and caches exact hit counts and position evaluations. Recursive state deduplication was reverted. The performance target remains open.
