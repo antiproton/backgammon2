@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.16
+
+- Tactical cube heuristic using legal hit sequences, multiple-hit opportunities and home-board strength.
+- Added mirrored hit probability tests.
+
 ## 0.2.0-dev.15 — 2026-12-13
 
 - Require manual human rolls when doubling is configured, including Crawford and non-owner turns.
