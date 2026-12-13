@@ -81,6 +81,8 @@ return [
     ' lehnt die Verdopplung ab.' => ' lehnt die Verdopplung ab.',
     'Verdopplung abgelehnt' => 'Verdopplung abgelehnt',
     'Computer berechnet den Zug.' => 'Computer berechnet den Zug.',
+    'Es müssen möglichst viele Würfelaugen genutzt werden.' => 'Es müssen möglichst viele Würfelaugen genutzt werden.',
+    'Wenn nur ein Würfel spielbar ist, muss der höhere genutzt werden, sofern möglich.' => 'Wenn nur ein Würfel spielbar ist, muss der höhere genutzt werden, sofern möglich.',
     'Computer (Weiß) berechnet …' => 'Computer (Weiß) berechnet …',
     'Computer (Schwarz) berechnet …' => 'Computer (Schwarz) berechnet …',
     'Gegen einen Computer spielen' => 'Gegen einen Computer spielen',
