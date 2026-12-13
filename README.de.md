@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.3.0-dev.4 (Entwicklung)
+**Version:** 0.3.0-dev.5 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines, Matchsystem und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
 
@@ -46,3 +46,5 @@ Der Verdopplungswürfel wird ausschließlich über `doubling_enabled` in `config
 [Cube decision simulator](tests/cube-simulation.php)
 
 [Match integration tests](tests/match-integration.php)
+
+Version 0.3.0-dev.5 bündelt Benchmark-Züge und speichert exakte Schlagzahlen sowie Positionsbewertungen zwischen. Die rekursive Zustandsdeduplizierung wurde zurückgenommen. Das Performance-Ziel bleibt offen.
