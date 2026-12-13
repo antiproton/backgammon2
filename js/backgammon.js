@@ -243,9 +243,15 @@ const testEnabled = settings.testEnabled === '1';
 const historyEnabled = settings.historyEnabled === '1';
 document.querySelector('.test-controls').hidden = !testEnabled;
 document.querySelector('.history').hidden = !historyEnabled;
-const matchEnabled = settings.matchEnabled === '1';
+const matchAvailable = settings.matchEnabled === '1';
+let sessionMode = matchAvailable ? 'match' : 'single';
+let matchEnabled = sessionMode === 'match';
+let endlessTimer = null;
+const sessionSelect = document.getElementById('session-mode');
+sessionSelect.value = sessionMode;
+sessionSelect.querySelector('[value="match"]').disabled = !matchAvailable;
 const doublingEnabled = settings.doublingEnabled === '1';
-document.querySelector('.scoreboard').hidden = !matchEnabled;
+document.querySelector('.scoreboard').hidden = false;
 
 const board=document.getElementById('board'), diceBox=document.getElementById('dice'), dice=document.querySelectorAll('.die'), status=document.getElementById('status'), rollButton=document.getElementById('roll');
 let state, player, remaining, selected, finished, faces;
@@ -335,7 +341,8 @@ function logEvent(message) {
 }
 
 function renderMatch() {
-    const message = matchWinner ? name(matchWinner) + ' gewinnt das Match!' :
+    for(const el of document.querySelectorAll('.match-only')) el.hidden = !matchEnabled;
+    const message = !matchEnabled ? '' : matchWinner ? name(matchWinner) + ' gewinnt das Match!' :
         (crawfordGame ? 'Crawford-Partie – keine Verdopplung' : doublingEnabled && crawfordUsed ? 'Post-Crawford – Verdopplung wieder erlaubt' : 'Match bis ' + matchLength + ' Punkte');
     setMessage(document.getElementById('match-status'), message);
     const notice = document.getElementById('crawford-notice');
@@ -382,6 +389,7 @@ function finishGame(result) {
     setMessage(status, name(player) + ' gewinnt: ' + result.label + ' (' + points + ' Punkte' + (doublingEnabled ? ', Würfelwert ' + cubeValue : '') + ')' + (testMode ? ' – Test, nicht gewertet.' : '.'));
     logEvent(originalTexts.get(status));
     if (matchWinner) logEvent(name(matchWinner) + ' gewinnt das Match!');
+    if(sessionMode === 'endless' && bothBots && !testMode) scheduleEndless();
 }
 
 function render(){
@@ -666,7 +674,16 @@ undoButton.addEventListener('click', () => {
     setMessage(status, name(player) + ' – verbleibende Augen: ' + remaining.join(', '));
 });
 
+function scheduleEndless(){
+    clearTimeout(endlessTimer);
+    endlessTimer = setTimeout(()=>{
+        endlessTimer = null;
+        if(sessionMode === 'endless' && bothBots && finished && !testMode && !botsPaused) reset();
+    },5000);
+}
 function reset(autoOpening = true){
+    clearTimeout(endlessTimer);
+    endlessTimer = null;
     if (matchWinner) return;
     window.clearTimeout(botTimer);
     document.querySelectorAll('.bot-checker-start').forEach(e=>e.classList.remove('bot-checker-start'));
@@ -735,8 +752,18 @@ function testHome(color) {
 
 document.getElementById('test-white').addEventListener('click', () => testHome(1));
 document.getElementById('test-black').addEventListener('click', () => testHome(-1));
+sessionSelect.addEventListener('change',()=>{
+    if(!finished && !opening && !window.confirm(translate('Laufende Partie ohne Wertung abbrechen?'))){sessionSelect.value=sessionMode;return;}
+    sessionMode=sessionSelect.value;
+    matchEnabled=sessionMode==='match';
+    const next=BackgammonMatch.newMatch(Number(document.getElementById('match-length').value));
+    Object.assign(score,next.score);
+    ({matchWinner,crawfordUsed,matchLength}=next);
+    renderScore();
+    reset();
+});
 document.getElementById('reset-score').addEventListener('click', () => {
-    if (!window.confirm(translate('Neues Match beginnen? Der bisherige Punktestand geht verloren.'))) return;
+    if (!matchWinner && !window.confirm(translate('Neues Match beginnen? Der bisherige Punktestand geht verloren.'))) return;
     const next=BackgammonMatch.newMatch(Number(document.getElementById('match-length').value));
     Object.assign(score,next.score);
     ({matchWinner,crawfordUsed,matchLength}=next);
@@ -804,7 +831,7 @@ function saveGame() {
             snapshots, turn, awaitingFirstRoll, score, testMode, cubeValue,
             cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
             crawfordGame, doublingEnabled, botEnabled, language, botColor,
-            bothBots, botsPaused,
+            bothBots, botsPaused, sessionMode,
             botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot'),
             autoRoll: autoRollTimer !== null,
             status: originalTexts.get(status) || status.textContent,
@@ -841,6 +868,10 @@ function restoreGame() {
             snapshots, turn, awaitingFirstRoll, testMode, cubeValue, cubeOwner,
             doublePending, matchLength, matchWinner, crawfordUsed, crawfordGame,
             botEnabled, language} = saved);
+        sessionMode = ['single','endless','match'].includes(saved.sessionMode) ? saved.sessionMode : (matchAvailable?'match':'single');
+        if(!matchAvailable && sessionMode==='match') return false;
+        matchEnabled=sessionMode==='match';
+        sessionSelect.value=sessionMode;
         language = language === 'en' ? 'en' : 'de';
         score[1] = saved.score[1];
         score[-1] = saved.score[-1];
@@ -861,6 +892,7 @@ function restoreGame() {
         render();
         setMessage(rollButton, opening ? 'Eröffnungswurf' : 'Würfeln');
         setMessage(status, saved.status);
+        if(finished && sessionMode==='endless' && bothBots && !testMode) scheduleEndless();
         if ((bothBots || saved.botsPaused) && !finished && !testMode) pauseBots();
         else if (doublePending || isBotTurn()) scheduleBot();
         else if (saved.autoRoll && (!doublingEnabled || testMode) && !finished && !doublePending && !remaining.length) {
