@@ -934,8 +934,8 @@ body.background-4 {
 #crawford-notice{bottom:auto;top:calc(100% + 10px);width:max-content;max-width:230px;font-size:clamp(.7rem,1.5cqw,1rem);line-height:1.25;padding:5px 10px}
 #crawford-notice::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#91b9da}
 
-/* Match scoreboard uses the same visual language as game notices. */
-.scoreboard{background:#18344e;color:#fff;border:2px solid #91b9da;border-radius:6px;font-weight:400}
+/* Match scoreboard shares the board frame's wood grain. */
+.scoreboard{background:var(--wood-grain) padding-box,linear-gradient(90deg,#51270f,#a76b3e 25%,#75401f 65%,#d29a63 82%,#48230f) border-box;color:#fff;border:2px solid transparent;border-radius:6px;font-weight:400}
 .scoreboard #match-status{font-weight:400}
-.scoreboard button,.scoreboard select{background:#18344e;color:#fff;border:1px solid #91b9da;border-radius:5px}
-.scoreboard select option{background:#18344e;color:#fff}
+.scoreboard button,.scoreboard select{background:#a76b3e;color:#fff;border:1px solid #d29a63;border-radius:5px}
+.scoreboard select option{background:#814626;color:#fff}
