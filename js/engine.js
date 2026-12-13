@@ -30,6 +30,7 @@ window.BackgammonEngine = {
         const targets=points.reduce((mask,v,i)=>v===-attacker?mask|(1<<i):mask,0);
         if(!targets)return hits;
         let a,b,best,high,mask;
+        const visited = new Set();
         function leaf(depth,first,seen){
             const h=depth===1?first:0;
             if(depth>best||(depth===best&&h>high)){best=depth;high=h;mask=seen;}
@@ -67,6 +68,10 @@ window.BackgammonEngine = {
         }
         function visit(na,nb,depth,first,seen){
             if(!na&&!nb){leaf(depth,first,seen);return;}
+            // Identische Rekursionszustände liefern identische weitere Schlagmöglichkeiten.
+            const key = [na,nb,depth,first,seen,bar,...points].join(',');
+            if (visited.has(key)) return;
+            if (visited.size < 4096) visited.add(key);
             let far=0;
             if(!bar)for(let dist=24;dist>=1;dist--){
                 if(points[attacker===1?dist:25-dist]*attacker>0){far=dist;break;}
@@ -85,6 +90,7 @@ window.BackgammonEngine = {
             }
             if(!(reachable&targets))continue;
             best=-1;high=0;mask=0;
+            visited.clear();
             visit(a===b?4:1,a===b?0:1,0,0,0);
             for(let i=1;i<=24;i++)if(mask&(1<<i))hits[i]+=a===b?1:2;
         }
