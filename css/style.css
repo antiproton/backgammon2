@@ -953,3 +953,6 @@ body.background-4 {
 .game-frame .scoreboard,.game-frame .wood-bottom{border-radius:6px}
 .game-frame .wood-bottom{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:8px;color:#fff;text-align:center}
 .wood-bottom p,.wood-bottom footer{margin:0;color:inherit}
+
+/* Beveled wooden rails with a warm inset highlight. */
+.game-frame .scoreboard,.game-frame .wood-bottom{border:3px solid transparent;border-radius:8px;background:var(--wood-grain) padding-box,linear-gradient(145deg,#e1b17b,#a66b3e 25%,#51270f 75%,#9a6037) border-box;box-shadow:inset 0 0 0 1px #e6b77c,inset 0 0 0 3px #50271166,inset 0 3px 6px #0003,0 2px 3px #0005}
