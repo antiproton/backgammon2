@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.2.0-dev.16 (development)
+**Version:** 0.2.0-dev.17 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. Neural networks, self-play training, external engines, match play and online multiplayer are planned, not implemented yet.
 
@@ -37,8 +37,10 @@ Authors: ChatGPT / Dr. R. Urban. [MIT license](LICENSE).
 
 [Crawford tests](tests/crawford-tests.php): 64 lifecycle checks.
 
-Version 0.2.0-dev.16 enables the experimental pip-count cube heuristic in regular games. Earlier statements about disabled bot doubling refer to older versions.
+Version 0.2.0-dev.17 enables the experimental pip-count cube heuristic in regular games. Earlier statements about disabled bot doubling refer to older versions.
 
-Local human versus human mode is available again in 0.2.0-dev.16.
+Local human versus human mode is available again in 0.2.0-dev.17.
 
 The doubling cube is configured exclusively via `doubling_enabled` in `config.php`. Changing it resets incompatible saved matches.
+
+[Cube decision simulator](tests/cube-simulation.php)

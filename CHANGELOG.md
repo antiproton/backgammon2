@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.17
+
+- Isolated cube decision simulator with mirrored fixtures and tactical diagnostics.
+
 ## 0.2.0-dev.16
 
 - Tactical cube heuristic using legal hit sequences, multiple-hit opportunities and home-board strength.
