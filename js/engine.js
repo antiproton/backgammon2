@@ -146,12 +146,20 @@ window.BackgammonEngine = {
     choose(state, player, candidates, apply, level, sequences) {
         // Identische Endstellungen nur einmal bewerten.
         const unique = new Map();
+        // Lokaler Bewertungscache: Spieler und Stufe bleiben pro Zugauswahl konstant.
+        const evaluations = new Map();
+        const evaluateOnce = (position, key) => {
+            if (evaluations.has(key)) return evaluations.get(key);
+            const score = this.evaluate(position, player, level);
+            if (evaluations.size < 8192) evaluations.set(key, score);
+            return score;
+        };
         for (const sequence of candidates) {
             let position = state;
             for (const move of sequence) position = apply(position, player, move);
             const key = JSON.stringify(position);
             if (!unique.has(key)) {
-                unique.set(key, {sequence, position, score: this.evaluate(position, player, level)});
+                unique.set(key, {sequence, position, score: evaluateOnce(position, key)});
             }
         }
         const ranked = Array.from(unique.values()).sort((a, b) => b.score - a.score);
@@ -195,7 +203,7 @@ window.BackgammonEngine = {
                     const key = JSON.stringify(pos);
                     if (seen.has(key)) continue;
                     seen.add(key);
-                    worst = Math.min(worst, this.evaluate(pos, player, level));
+                    worst = Math.min(worst, evaluateOnce(pos, key));
                 }
                 if (!replies.length) worst = item.score;
                 total += worst * roll.weight;
