@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.6-flash5">
+        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.6-modes1">
         <script src="core/rules.js?v=0.3.0-dev.6" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.6" defer></script>
         <script src="core/engines.js?v=0.3.0-dev.6" defer></script>
         <script src="core/match.js?v=0.3.0-dev.6" defer></script>
         <script src="core/cube-bot.js?v=0.3.0-dev.6" defer></script>
-        <script src="js/backgammon.js?v=0.3.0-dev.6-flash5" defer>
+        <script src="js/backgammon.js?v=0.3.0-dev.6-modes1" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -60,10 +60,16 @@ $languages = [
             <?php endif; ?>
             <div class="game-frame">
             <section class="scoreboard" aria-label="Punktestand">
-                <span>Weiß: <strong id="score-white">0</strong></span>
-                <span>Schwarz: <strong id="score-black">0</strong></span>
-                <label for="match-length">Matchziel:</label>
-                <select id="match-length">
+                <label for="session-mode">Spielmodus:</label>
+                <select id="session-mode">
+                    <option value="single">Einzelpartie</option>
+                    <option value="match" selected>Match</option>
+                    <option value="endless">Endlosspiel (Bot vs. Bot)</option>
+                </select>
+                <span class="match-only">Weiß: <strong id="score-white">0</strong></span>
+                <span class="match-only">Schwarz: <strong id="score-black">0</strong></span>
+                <label class="match-only" for="match-length">Matchziel:</label>
+                <select class="match-only" id="match-length">
                     <option>3</option>
                     <option selected>5</option>
                     <option>7</option>
@@ -71,7 +77,7 @@ $languages = [
                     <option>11</option>
                     <option>15</option>
                 </select>
-                <button id="reset-score">Neues Match</button>
+                <button class="match-only" id="reset-score">Neues Match</button>
                 <span id="match-status" aria-live="polite"></span>
                 
             </section>
