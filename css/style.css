@@ -915,3 +915,8 @@ body.background-4 {
 /* Center status in the board's free band, above the dice and cube. */
 .board #status{position:absolute;left:50%;top:calc(50% - 30px);transform:translate(-50%,-100%);z-index:9;margin:0;width:max-content;max-width:92%;padding:5px 10px;font-size:clamp(.75rem,1.65cqw,1.1rem);line-height:1.25;pointer-events:none;overflow-wrap:anywhere}
 .board:has(.cube-dialog:not([hidden])) #status{visibility:hidden}
+
+/* Place status on the active player's board half. */
+.board #status{left:75%;max-width:45%;top:calc(50% - 30px)}
+.board:has(#dice.left) #status{left:25%}
+.board:has(#dice.opening) #status{left:50%}
