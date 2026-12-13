@@ -58,6 +58,7 @@ $languages = [
             <?php if ($config['language_switch_enabled'] ?? false): ?>
                 <div class="language-switch"><label for="language-select">Deutsch / English</label> <select id="language-select"><option value="de">Deutsch</option><option value="en">English</option></select></div>
             <?php endif; ?>
+            <div class="game-frame">
             <section class="scoreboard" aria-label="Punktestand">
                 <span>Weiß: <strong id="score-white">0</strong></span>
                 <span>Schwarz: <strong id="score-black">0</strong></span>
@@ -116,6 +117,8 @@ $languages = [
                         <p id="opening-hint" hidden>Bitte auf die Würfel klicken.</p>
                     </div>
                 </aside>
+            </div>
+            <div class="wood-bottom" aria-hidden="true"></div>
             </div>
             <section class="controls">
                 <button id="roll">Würfeln</button>

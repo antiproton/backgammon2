@@ -939,3 +939,11 @@ body.background-4 {
 .scoreboard #match-status{font-weight:400}
 .scoreboard button,.scoreboard select{background:#a76b3e;color:#fff;border:1px solid #d29a63;border-radius:5px}
 .scoreboard select option{background:#814626;color:#fff}
+
+/* Continuous wooden surround with symmetric top and bottom rails. */
+.game-frame{display:grid;grid-template-rows:1fr auto 1fr;background:var(--wood-grain);border-radius:6px;overflow:hidden;gap:0}
+.game-frame .scoreboard{margin:0;border-radius:0;align-content:center;min-height:64px;box-sizing:border-box}
+.game-frame .game{gap:4px}
+.game-frame .wood-bottom{background:var(--wood-grain);min-height:64px;border-top:1px solid #48230f;box-sizing:border-box}
+.game-frame:has(.scoreboard[hidden]){grid-template-rows:auto auto}
+.game-frame:has(.scoreboard[hidden]) .wood-bottom{min-height:12px}
