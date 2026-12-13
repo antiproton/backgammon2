@@ -929,3 +929,7 @@ body.background-4 {
 .cube-track{position:relative}
 #crawford-notice{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:260px;z-index:20;padding:7px 10px;font-size:.85rem;pointer-events:none}
 #crawford-notice::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#91b9da}
+
+/* Separate Crawford notice from the turn status above the dice. */
+#crawford-notice{bottom:auto;top:calc(100% + 10px);width:max-content;max-width:230px;font-size:clamp(.7rem,1.5cqw,1rem);line-height:1.25;padding:5px 10px}
+#crawford-notice::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#91b9da}
