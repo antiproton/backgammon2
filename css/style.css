@@ -920,3 +920,7 @@ body.background-4 {
 .board #status{left:75%;max-width:45%;top:calc(50% - 30px)}
 .board:has(#dice.left) #status{left:25%}
 .board:has(#dice.opening) #status{left:50%}
+
+/* Persistent Crawford notice on a separate scoreboard row. */
+#crawford-notice{flex:0 0 100%;box-sizing:border-box;background:#18344e;color:#fff;border:2px solid #91b9da;border-radius:6px;padding:7px 12px;text-align:center;font-weight:400;font-size:.95rem}
+#crawford-notice[hidden]{display:none!important}

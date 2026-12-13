@@ -44,6 +44,7 @@ return [
     'Gammon' => 'Gammon',
     ' gewinnt das Match!' => ' wins the match!',
     'Crawford-Partie – keine Verdopplung' => 'Crawford game – no doubling',
+    'Crawford-Partie – Verdopplung nicht erlaubt' => 'Crawford game – doubling not allowed',
     'Post-Crawford – Verdopplung wieder erlaubt' => 'Post-Crawford – doubling allowed again',
     'Match bis ' => 'Match to ',
     ' Punkte' => ' points',

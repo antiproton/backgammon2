@@ -72,6 +72,7 @@ $languages = [
                 </select>
                 <button id="reset-score">Neues Match</button>
                 <span id="match-status" aria-live="polite"></span>
+                <div id="crawford-notice" role="status" hidden></div>
             </section>
             
             <div class="game">

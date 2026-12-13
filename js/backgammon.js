@@ -337,6 +337,9 @@ function renderMatch() {
     const message = matchWinner ? name(matchWinner) + ' gewinnt das Match!' :
         (crawfordGame ? 'Crawford-Partie – keine Verdopplung' : doublingEnabled && crawfordUsed ? 'Post-Crawford – Verdopplung wieder erlaubt' : 'Match bis ' + matchLength + ' Punkte');
     setMessage(document.getElementById('match-status'), message);
+    const notice = document.getElementById('crawford-notice');
+    notice.hidden = !crawfordGame || finished || Boolean(matchWinner);
+    setMessage(notice, notice.hidden ? '' : 'Crawford-Partie – Verdopplung nicht erlaubt');
     document.getElementById('reset').disabled = Boolean(matchWinner);
     document.getElementById('test-white').disabled = Boolean(matchWinner);
     document.getElementById('test-black').disabled = Boolean(matchWinner);
