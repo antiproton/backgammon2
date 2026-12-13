@@ -755,6 +755,7 @@ document.getElementById('test-black').addEventListener('click', () => testHome(-
 sessionSelect.addEventListener('change',()=>{
     if(!finished && !opening && !window.confirm(translate('Laufende Partie ohne Wertung abbrechen?'))){sessionSelect.value=sessionMode;return;}
     sessionMode=sessionSelect.value;
+    if(sessionMode==='endless') document.querySelector('input[name="game-mode"][value="both"]').checked=true;
     matchEnabled=sessionMode==='match';
     const next=BackgammonMatch.newMatch(Number(document.getElementById('match-length').value));
     Object.assign(score,next.score);
@@ -822,9 +823,10 @@ function syncActiveStoneSize() {
     activeStone.style.height = diameter + 'px';
 }
 // Spielstand lokal speichern, ohne eine Serverdatenbank zu benötigen.
+const isolatedTest = window.parent !== window && new URLSearchParams(location.search).get('systemtest') === 'session';
 const storageKey = 'backgammon:game:1:' + location.pathname;
 function saveGame() {
-    if (!state) return;
+    if (!state || isolatedTest) return;
     try {
         localStorage.setItem(storageKey, JSON.stringify({
             state, player, remaining, selected, finished, faces, opening,
@@ -851,6 +853,7 @@ function validPosition(position) {
                 sum + Math.max(0, n * p), 0) + position.bar[p] + position.off[p] === 15);
 }
 function restoreGame() {
+    if(isolatedTest) return false;
     try {
         const saved = JSON.parse(localStorage.getItem(storageKey));
         const validDice = a => Array.isArray(a) && a.every(n => Number.isInteger(n) && n >= 1 && n <= 6);
