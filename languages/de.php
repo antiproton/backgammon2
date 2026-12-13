@@ -81,6 +81,8 @@ return [
     ' lehnt die Verdopplung ab.' => ' lehnt die Verdopplung ab.',
     'Verdopplung abgelehnt' => 'Verdopplung abgelehnt',
     'Computer berechnet den Zug.' => 'Computer berechnet den Zug.',
+    'Computer (Weiß) berechnet …' => 'Computer (Weiß) berechnet …',
+    'Computer (Schwarz) berechnet …' => 'Computer (Schwarz) berechnet …',
     'Gegen einen Computer spielen' => 'Gegen einen Computer spielen',
     'Computer' => 'Computer',
     'Spieler' => 'Spieler',
