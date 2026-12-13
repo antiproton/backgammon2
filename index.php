@@ -118,7 +118,8 @@ $languages = [
                     </div>
                 </aside>
             </div>
-            <div class="wood-bottom" aria-hidden="true"></div>
+            <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a></p>
+            <footer>Version 0.2.0-dev.15 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
             </div>
             <section class="controls">
                 <button id="roll">Würfeln</button>
@@ -133,8 +134,7 @@ $languages = [
                 <h2>Spielzugprotokoll</h2>
                 <ol id="history"></ol>
             </section>
-            <p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a></p>
-            <footer>Version 0.2.0-dev.15 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer>
+            
         </main>
         <script id="language-data" type="application/json"><?= json_encode($languages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     </body>

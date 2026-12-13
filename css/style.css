@@ -947,3 +947,9 @@ body.background-4 {
 .game-frame .wood-bottom{background:var(--wood-grain);min-height:64px;border-top:1px solid #48230f;box-sizing:border-box}
 .game-frame:has(.scoreboard[hidden]){grid-template-rows:auto auto}
 .game-frame:has(.scoreboard[hidden]) .wood-bottom{min-height:12px}
+
+/* Small gaps around wooden rails; footer lives inside lower rail. */
+.game-frame{background:transparent;gap:4px;overflow:visible}
+.game-frame .scoreboard,.game-frame .wood-bottom{border-radius:6px}
+.game-frame .wood-bottom{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:8px;color:#fff;text-align:center}
+.wood-bottom p,.wood-bottom footer{margin:0;color:inherit}
