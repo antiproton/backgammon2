@@ -911,3 +911,7 @@ body.background-4 {
 
 /* High-contrast game status, matching the doubling dialog. */
 #status{background:#18344e;color:#fff;border:2px solid #91b9da;border-radius:6px;box-sizing:border-box;padding:10px 12px;font-size:1.15rem;font-weight:700;text-align:center;line-height:1.4}
+
+/* Center status in the board's free band, above the dice and cube. */
+.board #status{position:absolute;left:50%;top:calc(50% - 30px);transform:translate(-50%,-100%);z-index:9;margin:0;width:max-content;max-width:92%;padding:5px 10px;font-size:clamp(.75rem,1.65cqw,1.1rem);line-height:1.25;pointer-events:none;overflow-wrap:anywhere}
+.board:has(.cube-dialog:not([hidden])) #status{visibility:hidden}

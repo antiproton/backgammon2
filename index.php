@@ -73,7 +73,7 @@ $languages = [
                 <button id="reset-score">Neues Match</button>
                 <span id="match-status" aria-live="polite"></span>
             </section>
-            <p id="status" aria-live="polite">Bitte Eröffnungswurf durchführen.</p>
+            
             <div class="game">
                 <aside class="tray">
                     <div class="off-zone" id="off--1">
@@ -93,7 +93,7 @@ $languages = [
                         <div class="cube-slot" id="cube-white"></div>
                     </div>
                 </aside>
-                <div id="board" class="board" aria-label="Backgammon-Spielfeld"><div id="cube-center" class="cube-center"></div><div id="cube-dialog" class="cube-dialog" role="group" aria-label="Verdopplungsangebot" hidden><strong id="double-title">Verdopplungsangebot</strong><span id="double-question" aria-live="polite"></span><div class="cube-dialog-actions"><button id="double-accept" hidden>Annehmen</button><button id="double-decline" hidden>Ablehnen</button></div></div>
+                <div id="board" class="board" aria-label="Backgammon-Spielfeld"><div id="cube-center" class="cube-center"></div><p id="status" aria-live="polite">Bitte Eröffnungswurf durchführen.</p><div id="cube-dialog" class="cube-dialog" role="group" aria-label="Verdopplungsangebot" hidden><strong id="double-title">Verdopplungsangebot</strong><span id="double-question" aria-live="polite"></span><div class="cube-dialog-actions"><button id="double-accept" hidden>Annehmen</button><button id="double-decline" hidden>Ablehnen</button></div></div>
                     <div class="cube-track" id="cube-track" data-owner="0"><button type="button" id="double-offer" class="cube-value" aria-label="Verdoppeln" disabled><span id="cube-value">1</span></button></div>
                     <div id="dice" hidden aria-live="polite">
                         <span class="die">–</span>

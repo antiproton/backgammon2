@@ -400,7 +400,7 @@ function render(){
     const centerSlot=document.getElementById('cube-center');
     const cubeTrack=document.getElementById('cube-track');
     if(cubeTrack.parentNode===board)centerSlot.append(cubeTrack);
-    board.replaceChildren(diceBox,centerSlot,document.getElementById('cube-dialog'));
+    board.replaceChildren(diceBox,centerSlot,status,document.getElementById('cube-dialog'));
     const bar=document.createElement('div');
     bar.className='bar';
     bar.dataset.point='bar';
