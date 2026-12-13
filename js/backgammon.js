@@ -481,7 +481,8 @@ function isBotTurn() {
 function scheduleBot() {
     window.clearTimeout(botTimer);
     if (botsPaused || finished || testMode || (doublePending ? !computerColor(-player) : !isBotTurn())) return;
-    setMessage(status, 'Computer berechnet den Zug.');
+    const calculatingColor = doublePending ? -player : player;
+    setMessage(status, calculatingColor === 1 ? 'Computer (Weiß) berechnet …' : 'Computer (Schwarz) berechnet …');
     botTimer = window.setTimeout(() => {
         botTimer = null;
         if (botsPaused || finished || testMode) return;
