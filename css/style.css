@@ -924,3 +924,8 @@ body.background-4 {
 /* Persistent Crawford notice on a separate scoreboard row. */
 #crawford-notice{flex:0 0 100%;box-sizing:border-box;background:#18344e;color:#fff;border:2px solid #91b9da;border-radius:6px;padding:7px 12px;text-align:center;font-weight:400;font-size:.95rem}
 #crawford-notice[hidden]{display:none!important}
+
+/* Crawford explanation anchored to the doubling cube. */
+.cube-track{position:relative}
+#crawford-notice{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:260px;z-index:20;padding:7px 10px;font-size:.85rem;pointer-events:none}
+#crawford-notice::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#91b9da}
