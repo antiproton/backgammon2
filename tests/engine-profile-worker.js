@@ -1,5 +1,5 @@
 self.window=self;
-importScripts('../js/engine.js?v=0.3.0-dev.5','../core/rules.js?v=0.3.0-dev.5','../core/engines.js?v=0.3.0-dev.5');
+importScripts('engine-profile-instrumented.js?v=1','../core/rules.js?v=0.3.0-dev.5','../core/engines.js?v=0.3.0-dev.5');
 const engine=BackgammonEngine, rules=BackgammonRules;
 const names=['choose','evaluate','barHitCounts','computeBarHitCounts'];
 const stats=Object.fromEntries(names.map(n=>[n,{calls:0,ms:0}]));
@@ -16,7 +16,7 @@ const [a,b]=first||rules.rollDice(random);first=null;
 const candidates=rules.legalSequences(state,player,rules.diceForRoll(a,b));
 const plan=BackgammonEngines.choose('profile',state,player,candidates,data.level);
 for(const m of plan||[])state=rules.apply(state,player,m);
-if(state.off[player]===15){games++;postMessage({games,stats,done:games>=data.games});if(games>=data.games)return;fresh();}
+if(state.off[player]===15){games++;postMessage({games,stats,detail,done:games>=data.games});if(games>=data.games)return;fresh();}
 else{player=-player;if(++turns>10000)throw Error('Zuglimit erreicht');}
 }while(performance.now()<deadline);setTimeout(tick,0);}catch(e){postMessage({error:String(e)});}}
 tick();}catch(e){postMessage({error:String(e)});}};
