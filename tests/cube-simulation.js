@@ -1,4 +1,4 @@
-/* Backgammon 2 – cube simulator, 0.2.0-dev.17, MIT */
+/* Backgammon 2 – cube simulator, 0.2.0-dev.18, MIT */
 (function(root){
 'use strict';
 const B=root.BackgammonCubeBot;

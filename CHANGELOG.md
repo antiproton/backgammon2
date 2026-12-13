@@ -1,5 +1,9 @@
 # Changelog – Backgammon 2
 
+## 0.2.0-dev.18
+
+- Combined match, cube, Crawford and integration tests (151 checks).
+
 ## 0.2.0-dev.17
 
 - Isolated cube decision simulator with mirrored fixtures and tactical diagnostics.
