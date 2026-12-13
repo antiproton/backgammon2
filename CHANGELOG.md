@@ -1,5 +1,10 @@
 # Changelog – Backgammon 2
 
+## 0.3.0-dev.1
+
+- Freeze the 0.2.0-dev.18 engine, cube heuristic, rules, match logic and registry as an exact reference snapshot.
+- No intended change to engine strength or benchmark selection.
+
 ## 0.2.0-dev.18
 
 - Combined match, cube, Crawford and integration tests (151 checks).
