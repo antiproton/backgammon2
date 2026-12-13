@@ -501,6 +501,17 @@ function scheduleBot() {
         play(plan[0].to, true, plan[0].d);
     }, botDelay);
 }
+function explainDiceRestriction(from, to = null){
+    const allowed = legal();
+    const raw = [...new Set(remaining)].flatMap(d => moves(state, player, d));
+    const matches = m => m.from === from && (to === null || m.to === to);
+    if (!raw.some(matches) || allowed.some(matches)) return false;
+    const seq = legalSequences(state, player, remaining);
+    setMessage(status, seq.length && seq[0].length === 1 && new Set(remaining).size > 1
+        ? 'Wenn nur ein Würfel spielbar ist, muss der höhere genutzt werden, sofern möglich.'
+        : 'Es müssen möglichst viele Würfelaugen genutzt werden.');
+    return true;
+}
 function choose(n){
     if (botsPaused || isBotTurn()) return;
     if(finished||!remaining.length)return;
@@ -508,7 +519,10 @@ function choose(n){
         play(n);
         return;
     }
+    if (selected !== null && explainDiceRestriction(selected, n)) return;
+    if (explainDiceRestriction(n)) { selected=null; highlight(); return; }
     selected=legal().some(m=>m.from===n)?n:null;
+    setMessage(status, name(player)+' – verbleibende Augen: '+remaining.join(', '));
     highlight();
 }
 // Spielerwechsel: Rücknahme des vorherigen Zuges ist danach gesperrt.
