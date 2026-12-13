@@ -550,10 +550,24 @@ function next(message){
         if (!finished && !doublePending && !remaining.length && !botsPaused && !isBotTurn() && (!doublingEnabled || testMode)) rollButton.click();
     }, 0);
 }
+let botFlashTimer = null;
+function flashBotMove(m, color){
+    clearTimeout(botFlashTimer);
+    document.querySelectorAll('.bot-move-from,.bot-move-to').forEach(e=>e.classList.remove('bot-move-from','bot-move-to'));
+    const field = n => n === 'off' ? document.getElementById('off-'+color) : board.querySelector('[data-point="'+n+'"]');
+    const from = field(m.from), to = field(m.to);
+    if(from) from.classList.add('bot-move-from');
+    if(to) to.classList.add('bot-move-to');
+    botFlashTimer = setTimeout(()=>{
+        if(from) from.classList.remove('bot-move-from');
+        if(to) to.classList.remove('bot-move-to');
+    },600);
+}
 function play(to, computer = false, die = null){
     if (botsPaused || (isBotTurn() && !computer)) return;
     const m=legal().find(m=>m.from===selected&&m.to===to&&(die === null || m.d === die));
     if(!m)return;
+    const movingColor = player;
     playSound('move');
     snapshots.push({ state, remaining: remaining.slice() });
     logEvent('Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to));
@@ -562,13 +576,16 @@ function play(to, computer = false, die = null){
     selected=null;
     if(state.off[player]===15){
         finishGame(resultOf(state, player));
+        if(computer) flashBotMove(m, movingColor);
         return;
     }
     if(!remaining.length||!legal().length){
         next('Zug beendet.');
+        if(computer) flashBotMove(m, movingColor);
         return;
     }
     render();
+    if(computer) flashBotMove(m, movingColor);
     setMessage(status, name(player)+' – verbleibende Augen: '+remaining.join(', '));
     scheduleBot();
 }
