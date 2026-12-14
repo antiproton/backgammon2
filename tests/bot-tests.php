@@ -8,7 +8,7 @@ run.onclick=async()=>{
  const w=frame.contentWindow,ev=code=>w.eval(code);
  if(!ev('isolatedTest'))throw Error('Testumgebung nicht isoliert');
  // Virtual clock for bot callbacks only; no waiting for real animation delays.
- ev(`clearTimeout(botTimer);clearTimeout(autoRollTimer);const testTimers=new Map();let testTimerId=0;window.setTimeout=(fn,delay)=>{testTimers.set(++testTimerId,fn);return testTimerId;};window.clearTimeout=id=>testTimers.delete(id);function fireBot(){const id=botTimer,fn=testTimers.get(id);if(!fn)throw Error('Kein Bot-Timer');testTimers.delete(id);fn();}function prepareBot(){sessionMode='single';matchEnabled=false;matchWinner=0;document.querySelector('input[name="game-mode"][value="both"]').checked=true;reset(false);opening=false;player=1;faces=[3,1];remaining=[3,1];render();}`);
+ ev(`clearTimeout(botTimer);clearTimeout(autoRollTimer);window.testTimers=new Map();window.testTimerId=0;window.setTimeout=(fn,delay)=>{testTimers.set(++testTimerId,fn);return testTimerId;};window.clearTimeout=id=>testTimers.delete(id);function fireBot(){const id=botTimer,fn=testTimers.get(id);if(!fn)throw Error('Kein Bot-Timer');testTimers.delete(id);fn();}function prepareBot(){sessionMode='single';matchEnabled=false;matchWinner=0;document.querySelector('input[name="game-mode"][value="both"]').checked=true;reset(false);opening=false;player=1;faces=[3,1];remaining=[3,1];render();}`);
  check('Bot gegen Bot aktiviert',()=>{ev('prepareBot()');return ev('bothBots && isBotTurn()');});
  check('Bot plant Zug',()=>{ev('scheduleBot()');return ev('testTimers.has(botTimer)');});
  check('Mehrfachplanung ersetzt alten Timer',()=>ev('(()=>{const old=botTimer;scheduleBot();return old!==botTimer&&!testTimers.has(old)&&testTimers.has(botTimer)})()'));
