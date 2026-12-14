@@ -1,7 +1,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: js/engine.js
- * Version: 0.3.0-dev.7 (experiment C)
+ * Version: 0.3.0-dev.7 (experiment D)
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 12.12.2026
@@ -142,7 +142,8 @@ window.BackgammonEngine = {
                 }
                 if (count === 1 && contact) {
                     // Exact legal hit opportunities, not a prediction of the chosen move.
-                    risk += exact[i]/36*(2+(25-d)/8);
+                    // Experiment D: increase the weight of the pip loss on a hit.
+                    risk += exact[i]/36*(2+(25-d)/5);
                 }
             }
             return -pip + state.off[p] * 4 - state.bar[p] * (8 + level) +
