@@ -6,6 +6,7 @@
  * Ersteller: ChatGPT / Dr. R. Urban
  */
 $labels = [
+    'bot-tests.php' => 'Automatische Bot-Steuerungsprüfung',
     'persistence-tests.php' => 'Automatische Spielstandprüfung',
     'session-tests.php' => 'Automatische Spielmodusprüfung',
     'rules-tests.php' => 'Spielregeln',
