@@ -824,7 +824,10 @@ function syncActiveStoneSize() {
 }
 // Spielstand lokal speichern, ohne eine Serverdatenbank zu benötigen.
 const isolatedTest = window.parent !== window && new URLSearchParams(location.search).get('systemtest') === 'session';
-const storageKey = 'backgammon:game:1:' + location.pathname;
+const persistenceTestId = window.parent !== window ? new URLSearchParams(location.search).get('persistence-test') : null;
+const storageKey = persistenceTestId && /^[a-z0-9-]{1,80}$/.test(persistenceTestId)
+    ? 'backgammon:test:persistence:' + persistenceTestId
+    : 'backgammon:game:1:' + location.pathname;
 function saveGame() {
     if (!state || isolatedTest) return;
     try {
