@@ -2,7 +2,7 @@
 
 **Version:** 0.3.0-dev.6 (Entwicklung)
 
-Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines, Matchsystem und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
+Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
 
 ## Lokale Installation
 
@@ -50,3 +50,9 @@ Der Verdopplungswürfel wird ausschließlich über `doubling_enabled` in `config
 Version 0.3.0-dev.5 bündelt Benchmark-Züge und speichert exakte Schlagzahlen sowie Positionsbewertungen zwischen. Die rekursive Zustandsdeduplizierung wurde zurückgenommen. Das Performance-Ziel bleibt offen.
 
 Version 0.3.0-dev.6 ergänzt den exakten Pasch-Frühabbruch, [Systemtests](systemtests.php), Profiling und eine feste dev.5-Regressionsreferenz. Der Benchmark mit 1.000 Partien (Stufe 3, Seed 12345) ergab 1,015 ms je Zugauswahl.
+
+## Automatisierte Qualitätssicherung
+
+[Systemtests](systemtests.php) öffnen und **Alle Prüfmodule starten** wählen. Zwölf Module laufen nacheinander mit Fortschrittsanzeige, Prüfzeiten, Einzelberichten und CSV-Export. Erwartet: 364 Prüfergebnisse einschließlich 34 Engine-Schnelltestgruppen. Der Engine-Volltest bleibt separat. Geprüft werden Spielmodi, Speicherung, Bot-Steuerung, rote Steinmarkierung, Oberfläche, Regeln, Würfel, Match, Verdopplung, Crawford und Treffer-Referenzfälle.
+
+Berichtete Abnahme am 14.12.2026: XAMPP und IONOS jeweils 364/364 bestanden. Die Tests laufen im Browser, nicht auf der Server-CPU. Dies ist ein Entwicklungsmeilenstein, keine Produktivfreigabe.
