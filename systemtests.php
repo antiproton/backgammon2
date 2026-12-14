@@ -8,6 +8,7 @@
 $labels = [
     'engine-weights-tests.php' => 'Engine-Parameter und D/F1-Regression',
     'rng-tests.php' => 'F6.2 Zufallszahlentests',
+    'trace-tests.php' => 'F6.3 Partieverlaufsprüfung',
     'ui-tests.php' => 'Automatische Oberflächenprüfung',
     'checker-tests.php' => 'Automatische Zuganzeigeprüfung',
     'bot-tests.php' => 'Automatische Bot-Steuerungsprüfung',
@@ -49,12 +50,12 @@ a{color:#75451f} li{padding:.45rem 0} section{background:#fffaf3;border:1px soli
 <section><h2>Automatische Gesamtprüfung</h2>
 <p>Browserfunktionen, Spielregeln, Würfel, Matchsystem, Verdopplung, Crawford-Regel und Engine-Schnelltest und Engine-Parameter.</p>
 <button id="run-all">Alle Prüfmodule starten</button> <button id="export-all" disabled>CSV exportieren</button>
-<p><progress id="progress-all" max="14" value="0" style="width:100%"></progress></p>
+<p><progress id="progress-all" max="15" value="0" style="width:100%"></progress></p>
 <p id="total-all" aria-live="polite">Bereit</p><ol id="results-all"></ol>
 </section>
 <script>
 (()=>{
-const modules=[['session-tests.php','Spielmodi',11],['persistence-tests.php','Spielstandspeicherung',13],['bot-tests.php','Bot-Steuerung',11],['checker-tests.php','Optische Zuganzeige',11],['ui-tests.php','Benutzeroberfläche',18],['rules-tests.php','Spielregeln',17,'auto'],['dice-tests.php','Würfel',110,'auto'],['match-tests.php','Matchsystem',28,'auto'],['cube-tests.php','Verdopplungswürfel',33,'auto'],['crawford-tests.php','Crawford-Regel',64,'auto'],['hit-tests.php','Treffer-Referenztests',14,'hit'],['engine-tests.php','Engine-Schnelltest',34,'engine'],['engine-weights-tests.php','Engine-Parameter',35],['rng-tests.php','Zufallszahlentests',7]];
+const modules=[['session-tests.php','Spielmodi',11],['persistence-tests.php','Spielstandspeicherung',13],['bot-tests.php','Bot-Steuerung',11],['checker-tests.php','Optische Zuganzeige',11],['ui-tests.php','Benutzeroberfläche',18],['rules-tests.php','Spielregeln',17,'auto'],['dice-tests.php','Würfel',110,'auto'],['match-tests.php','Matchsystem',28,'auto'],['cube-tests.php','Verdopplungswürfel',33,'auto'],['crawford-tests.php','Crawford-Regel',64,'auto'],['hit-tests.php','Treffer-Referenztests',14,'hit'],['engine-tests.php','Engine-Schnelltest',34,'engine'],['engine-weights-tests.php','Engine-Parameter',35],['rng-tests.php','Zufallszahlentests',7],['trace-tests.php','Partieverlaufsprüfung',8]];
 const run=document.getElementById('run-all'),exp=document.getElementById('export-all'),progress=document.getElementById('progress-all'),total=document.getElementById('total-all'),results=document.getElementById('results-all');
 let report=[];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
