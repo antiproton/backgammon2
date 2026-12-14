@@ -145,6 +145,7 @@ function renderBotPause() {
 function pauseBots() {
     botsPaused = true;
     window.clearTimeout(botTimer);
+    botTimer = null;
     document.querySelectorAll('.bot-checker-start').forEach(e=>e.classList.remove('bot-checker-start'));
     botTimer = null;
     window.clearTimeout(autoRollTimer);
@@ -375,6 +376,9 @@ function renderCube() {
 }
 
 function finishGame(result) {
+    clearTimeout(botTimer);
+    botTimer = null;
+    document.querySelectorAll('.bot-checker-start').forEach(e=>e.classList.remove('bot-checker-start'));
     finished = true;
     doublePending = false;
     remaining = [];
@@ -489,6 +493,7 @@ function isBotTurn() {
 }
 function scheduleBot() {
     window.clearTimeout(botTimer);
+    botTimer = null;
     document.querySelectorAll('.bot-checker-start').forEach(e=>e.classList.remove('bot-checker-start'));
     if (botsPaused || finished || testMode || (doublePending ? !computerColor(-player) : !isBotTurn())) return;
     const calculatingColor = doublePending ? -player : player;
@@ -686,6 +691,7 @@ function reset(autoOpening = true){
     endlessTimer = null;
     if (matchWinner) return;
     window.clearTimeout(botTimer);
+    botTimer = null;
     document.querySelectorAll('.bot-checker-start').forEach(e=>e.classList.remove('bot-checker-start'));
     const mode = (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot');
     botEnabled = mode !== 'human';
