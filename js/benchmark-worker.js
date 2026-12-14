@@ -1,5 +1,5 @@
 self.window = self;
-importScripts('engine.js?v=0.3.0-dev.7-b');
+importScripts('engine.js?v=0.3.0-dev.7-c');
 const engines=['reference','heuristic'];
 let ms=[0,0],calls=[0,0];
 importScripts('../core/rules.js?v=0.3.0-dev.6');
