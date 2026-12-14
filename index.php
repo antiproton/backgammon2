@@ -41,7 +41,7 @@ $languages = [
         <title>Backgammon 2</title>
         <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.6-bot-tests1">
         <script src="core/rules.js?v=0.3.0-dev.6" defer></script>
-        <script src="js/engine.js?v=0.3.0-dev.7-a" defer></script>
+        <script src="js/engine.js?v=0.3.0-dev.7-b" defer></script>
         <script src="core/engines.js?v=0.3.0-dev.6" defer></script>
         <script src="core/match.js?v=0.3.0-dev.6" defer></script>
         <script src="core/cube-bot.js?v=0.3.0-dev.6" defer></script>
