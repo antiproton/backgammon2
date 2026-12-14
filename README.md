@@ -2,7 +2,7 @@
 
 **Version:** 0.3.0-dev.6 (development)
 
-Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. Neural networks, self-play training, external engines, match play and online multiplayer are planned, not implemented yet.
+Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. Neural networks, self-play training, external engines and online multiplayer are planned, not implemented yet.
 
 ## Local installation
 
@@ -50,3 +50,9 @@ The doubling cube is configured exclusively via `doubling_enabled` in `config.ph
 Version 0.3.0-dev.5 batches benchmark turns and caches exact hit counts and position evaluations. Recursive state deduplication was reverted. The performance target remains open.
 
 Version 0.3.0-dev.6 adds exact doubles early termination, [system tests](systemtests.php), profiling and a fixed dev.5 regression baseline. The 1,000-game benchmark (level 3, seed 12345) measured 1.015 ms per selection.
+
+## Automated quality assurance
+
+Open [System tests](systemtests.php), then select **Alle Prüfmodule starten**. Twelve modules run sequentially with progress, timings, detailed results and CSV export. Expected: 364 results including 34 engine quick-test groups. The full engine test remains separate. Coverage includes session modes, persistence, bot scheduling, red checker highlighting, UI, rules, dice, match, cube, Crawford and hit-reference tests.
+
+Reported acceptance on 2026-12-14: XAMPP and IONOS each 364/364 passed. Tests execute in the browser, not on the server CPU. This is a development milestone, not a production release.
