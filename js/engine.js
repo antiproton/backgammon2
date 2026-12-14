@@ -1,7 +1,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: js/engine.js
- * Version: 0.3.0-dev.6
+ * Version: 0.3.0-dev.7 (experiment A)
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 12.12.2026
@@ -116,7 +116,7 @@ window.BackgammonEngine = {
             }
             const exact=(p===1?whiteBlot:blackBlot)?engine.barHitCounts(state,-p):null;
             let pip = state.bar[p] * 25;
-            let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0, anchors = 0;
+            let made = 0, home = 0, prime = 0, run = 0, risk = 0, back = 0, waste = 0, anchors = 0, stackPenalty = 0;
             for (let d = 1; d <= 24; d++) {
                 const i = p === 1 ? d : 25 - d;
                 const count = state.points[i] * p;
@@ -125,6 +125,7 @@ window.BackgammonEngine = {
                     back = d;
                     if (d <= 6) waste += count * (6 - d);
                 }
+                if (count >= 4) stackPenalty += (count - 3) * (count - 3);
                 if (count >= 2) {
                     made++;
                     if (d >= 19) anchors += d <= 21 ? 2 : 1;
@@ -141,7 +142,7 @@ window.BackgammonEngine = {
             }
             return -pip + state.off[p] * 4 - state.bar[p] * (8 + level) +
                 made * level * 1.5 + home * level * 2.5 +
-                prime * prime * level * 0.5 + anchors * level * 0.8 - risk * level * 1.8 - back * 0.5;
+                prime * prime * level * 0.5 + anchors * level * 0.8 - risk * level * 1.8 - back * 0.5 - stackPenalty * level * 0.25;
         }
         return value(player) - value(-player);
     },
