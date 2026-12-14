@@ -43,32 +43,32 @@ a{color:#75451f} li{padding:.45rem 0} section{background:#fffaf3;border:1px soli
 <body><main>
 <a href="index.php">Zurück zum Spiel</a>
 <h1>Backgammon 2 – Systemtests</h1>
-<p>Die fünf automatisierten Browser-Prüfmodule können gemeinsam gestartet werden. Weitere Testprogramme stehen einzeln zur Verfügung.</p>
+<p>Die automatisierten Browser- und Fachprüfmodule können gemeinsam gestartet werden. Weitere Testprogramme stehen einzeln zur Verfügung.</p>
 <section><h2>Automatische Gesamtprüfung</h2>
-<p>Spielmodi, Speicherung, Bot-Steuerung, Zuganzeige und Benutzeroberfläche.</p>
+<p>Browserfunktionen, Spielregeln, Würfel, Matchsystem, Verdopplung, Crawford-Regel und Engine-Schnelltest.</p>
 <button id="run-all">Alle Prüfmodule starten</button> <button id="export-all" disabled>CSV exportieren</button>
-<p><progress id="progress-all" max="5" value="0" style="width:100%"></progress></p>
+<p><progress id="progress-all" max="12" value="0" style="width:100%"></progress></p>
 <p id="total-all" aria-live="polite">Bereit</p><ol id="results-all"></ol>
 </section>
 <script>
 (()=>{
-const modules=[['session-tests.php','Spielmodi',11],['persistence-tests.php','Spielstandspeicherung',13],['bot-tests.php','Bot-Steuerung',11],['checker-tests.php','Optische Zuganzeige',11],['ui-tests.php','Benutzeroberfläche',18]];
+const modules=[['session-tests.php','Spielmodi',11],['persistence-tests.php','Spielstandspeicherung',13],['bot-tests.php','Bot-Steuerung',11],['checker-tests.php','Optische Zuganzeige',11],['ui-tests.php','Benutzeroberfläche',18],['rules-tests.php','Spielregeln',17,'auto'],['dice-tests.php','Würfel',110,'auto'],['match-tests.php','Matchsystem',28,'auto'],['cube-tests.php','Verdopplungswürfel',33,'auto'],['crawford-tests.php','Crawford-Regel',64,'auto'],['hit-tests.php','Treffer-Referenztests',14,'hit'],['engine-tests.php','Engine-Schnelltest',34,'engine']];
 const run=document.getElementById('run-all'),exp=document.getElementById('export-all'),progress=document.getElementById('progress-all'),total=document.getElementById('total-all'),results=document.getElementById('results-all');
 let report=[];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function execute(file){
+async function execute(file,kind){
  const frame=document.createElement('iframe');frame.style.cssText='position:absolute;left:-12000px;width:1000px;height:700px';frame.title='Isoliertes Prüfmodul';
  try{
  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Ladezeit überschritten')),15000);frame.onload=()=>{clearTimeout(timer);resolve();};frame.src='tests/'+file;document.body.append(frame);});
- const d=frame.contentDocument,button=d.getElementById('run'),summary=d.getElementById('summary');
- if(!button||!summary)throw Error('Prüfschnittstelle fehlt');
- button.click();
- const deadline=performance.now()+60000;
- while(button.disabled&&performance.now()<deadline)await sleep(100);
- if(button.disabled)throw Error('Prüfzeit überschritten');
- const match=summary.textContent.match(/(\d+)\s*\/\s*(\d+)\s*Prüfungen bestanden/);
+ const d=frame.contentDocument,button=d.getElementById(kind==='engine'?'quick':'run'),summary=d.getElementById(kind?'status':'summary');
+ if(!summary||(!button&&kind!=='auto'))throw Error('Prüfschnittstelle fehlt');
+ if(kind!=='auto')button.click();
+ const deadline=performance.now()+(kind==='engine'?300000:60000);
+ while(button?.disabled&&performance.now()<deadline)await sleep(100);
+ if(button?.disabled)throw Error('Prüfzeit überschritten');
+ const match=summary.textContent.match(kind?/^(\d+)\s*\/\s*(\d+)\s*(?:Referenztests )?bestanden/:/^(\d+)\s*\/\s*(\d+)\s*Prüfungen bestanden/);
  if(!match)throw Error('Kein gültiges Prüfergebnis');
- return {pass:Number(match[1]),count:Number(match[2]),details:[...d.querySelectorAll('#results li')].map(e=>e.textContent)};
+ return {pass:Number(match[1]),count:Number(match[2]),details:[...d.querySelectorAll(kind?'#results tr':'#results li')].map(e=>kind?[...e.cells].map(c=>c.textContent).join(' | '):e.textContent)};
  }finally{frame.remove();}
 }
 run.onclick=async()=>{
@@ -76,10 +76,10 @@ run.onclick=async()=>{
  let passed=0,executed=0,failedModules=0;
  const started=performance.now();
  try{
- for(const [file,name,expected] of modules){
+ for(const [file,name,expected,kind] of modules){
  const li=document.createElement('li');li.textContent=name+' – läuft …';results.append(li);total.textContent='Prüfe '+name+' …';
  const start=performance.now();let result;
- try{result=await execute(file);}catch(e){result={pass:0,count:0,details:['FEHLER – '+e.message]};}
+ try{result=await execute(file,kind);}catch(e){result={pass:0,count:0,details:['FEHLER – '+e.message]};}
  const seconds=((performance.now()-start)/1000).toFixed(2);
  const ok=result.pass===expected&&result.count===expected;
  if(!ok)failedModules++;
@@ -91,7 +91,7 @@ run.onclick=async()=>{
  const ul=document.createElement('ul');for(const line of result.details){const item=document.createElement('li');item.textContent=line;ul.append(item);}details.append(ul);li.append(details);if(!ok)details.open=true;
  progress.value++;
  }
- total.textContent=passed+' / '+executed+' ausgeführte Prüfungen bestanden · 64 erwartet · '+failedModules+' fehlerhafte Module · '+((performance.now()-started)/1000).toFixed(2)+' s';
+ total.textContent=passed+' / '+executed+' ausgeführte Prüfungen bestanden · '+modules.reduce((n,m)=>n+m[2],0)+' erwartet · '+failedModules+' fehlerhafte Module · '+((performance.now()-started)/1000).toFixed(2)+' s';
  total.style.color=failedModules?'#b02020':'#176b35';
  }finally{run.disabled=false;exp.disabled=!report.length;}
 };
