@@ -8,6 +8,10 @@
 - Benchmark: 1,000 games, level 3, seed 12345, 1.015 ms per selection; target 1.552 ms met.
 - Add central system test overview and color-specific computer status messages.
 
+- Add single-game, match and continuous bot-vs-bot modes, red checker highlighting and dice restriction explanations.
+- Add sequential automated system tests with progress, timings and CSV export: 12 modules, 364 results including 34 engine quick-test groups.
+- Acceptance reported on 2026-12-14: XAMPP and IONOS each 364/364 passed. Full engine test remains separate.
+
 ## 0.3.0-dev.5 — 2026-12-13
 
 - Batch benchmark turns in the worker.
