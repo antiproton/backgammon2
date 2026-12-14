@@ -240,7 +240,7 @@ if (languageSelect) {
 }
 applyLanguage();
 const testEnabled = settings.testEnabled === '1';
-const historyEnabled = settings.historyEnabled === '1';
+const historyEnabled = settings.historyEnabled === '1' || (window.parent !== window && /^[a-z0-9-]{1,80}$/.test(new URLSearchParams(location.search).get('persistence-test') || ''));
 document.querySelector('.test-controls').hidden = !testEnabled;
 document.querySelector('.history').hidden = !historyEnabled;
 const matchAvailable = settings.matchEnabled === '1';
