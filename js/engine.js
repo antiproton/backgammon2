@@ -1,7 +1,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: js/engine.js
- * Version: 0.3.0-dev.7 (experiment D)
+ * Version: 0.3.0-dev.7 (experiment E)
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 12.12.2026
@@ -107,12 +107,25 @@ window.BackgammonEngine = {
         const engine=this;
         function value(p) {
             if(!contact){
-                let pip=state.bar[p]*25,waste=0;
+                let pip=state.bar[p]*25,waste=0,highest=0,homeMask=0;
                 for(let d=1;d<=24;d++){
                     const count=points[p===1?d:25-d]*p;
-                    if(count>0){pip+=count*d;if(d<=6)waste+=count*(6-d);}
+                    if(count>0){
+                        pip+=count*d;
+                        highest=d;
+                        if(d<=6){waste+=count*(6-d);homeMask|=1<<d;}
+                    }
                 }
-                return -pip+state.off[p]*4-waste*0.3;
+                let bearoffPenalty=0;
+                if(highest>0 && highest<=6 && !state.bar[p]){
+                    // Single-die proxy: overshoot and missing exact bear-off opportunities.
+                    const excess=6-highest;
+                    const overshoot=excess*(excess+1)/12;
+                    let gaps=0;
+                    for(let d=1;d<=highest;d++)if(!(homeMask&(1<<d)))gaps++;
+                    bearoffPenalty=2*overshoot+0.5*gaps;
+                }
+                return -pip+state.off[p]*4-waste*0.3-bearoffPenalty;
             }
             const exact=(p===1?whiteBlot:blackBlot)?engine.barHitCounts(state,-p):null;
             let pip = state.bar[p] * 25;
