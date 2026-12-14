@@ -111,6 +111,7 @@ exp.onclick=()=>{
 </ul></section>
 <section><h2>Weitere Prüfwerkzeuge</h2><ul>
 <li><a href="benchmark.php">Benchmark</a></li>
+<li><a href="optimizer.php">Engine-Optimierung (F3)</a></li>
 <li><a href="matrix.php">Spielstärkematrix</a></li>
 <li><a href="turnier.php">Backgammon-Turnier</a></li>
 </ul></section>
