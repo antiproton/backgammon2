@@ -6,6 +6,7 @@
  * Ersteller: ChatGPT / Dr. R. Urban
  */
 $labels = [
+    'persistence-tests.php' => 'Automatische Spielstandprüfung',
     'session-tests.php' => 'Automatische Spielmodusprüfung',
     'rules-tests.php' => 'Spielregeln',
     'dice-tests.php' => 'Würfel',
