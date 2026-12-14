@@ -1,7 +1,7 @@
 /**
  * Projekt: Backgammon 2
  * Datei: js/engine.js
- * Version: 0.3.0-dev.7 (experiment E)
+ * Version: 0.3.0-dev.7 (experiment F1)
  * Ersteller: ChatGPT / Dr. R. Urban
  * Erstellt am: 11.12.2026
  * Letzte Änderung: 12.12.2026
@@ -13,7 +13,23 @@
 // Begrenzter Cache: Schlagmöglichkeiten hängen nur von Brett, Bar und Angreifer ab.
 const hitCountsCache = new Map();
 const hitCountsCacheLimit = 4096;
+const defaultEvaluationWeights = Object.freeze({
+    off:4, waste:0.3, bar:8, made:1.5, home:2.5, prime:0.5,
+    anchors:0.8, risk:1.8, back:0.5, stack:0.25, blockade:0.25,
+    hitBase:2, hitDistance:5
+});
 window.BackgammonEngine = {
+    evaluationWeights: defaultEvaluationWeights,
+    setEvaluationWeights(overrides = {}) {
+        if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) throw new TypeError('Invalid weights');
+        const next = {...defaultEvaluationWeights};
+        for (const [key,value] of Object.entries(overrides)) {
+            if (!Object.prototype.hasOwnProperty.call(next,key) || !Number.isFinite(value) || value < 0 || value > 100 || (key === 'hitDistance' && value < 0.1)) throw new RangeError('Invalid weight: '+key);
+            next[key]=value;
+        }
+        this.evaluationWeights=Object.freeze(next);
+        return this.evaluationWeights;
+    },
     barHitCounts(state, attacker) {
         const key = attacker + ':' + state.bar[attacker] + ':' + state.points.join(',');
         if (hitCountsCache.has(key)) return hitCountsCache.get(key).slice();
@@ -105,27 +121,15 @@ window.BackgammonEngine = {
         }
         const contact=state.bar[1]||state.bar[-1]||whiteMax>blackMin;
         const engine=this;
+        const weights=this.evaluationWeights;
         function value(p) {
             if(!contact){
-                let pip=state.bar[p]*25,waste=0,highest=0,homeMask=0;
+                let pip=state.bar[p]*25,waste=0;
                 for(let d=1;d<=24;d++){
                     const count=points[p===1?d:25-d]*p;
-                    if(count>0){
-                        pip+=count*d;
-                        highest=d;
-                        if(d<=6){waste+=count*(6-d);homeMask|=1<<d;}
-                    }
+                    if(count>0){pip+=count*d;if(d<=6)waste+=count*(6-d);}
                 }
-                let bearoffPenalty=0;
-                if(highest>0 && highest<=6 && !state.bar[p]){
-                    // Single-die proxy: overshoot and missing exact bear-off opportunities.
-                    const excess=6-highest;
-                    const overshoot=excess*(excess+1)/12;
-                    let gaps=0;
-                    for(let d=1;d<=highest;d++)if(!(homeMask&(1<<d)))gaps++;
-                    bearoffPenalty=2*overshoot+0.5*gaps;
-                }
-                return -pip+state.off[p]*4-waste*0.3-bearoffPenalty;
+                return -pip+state.off[p]*weights.off-waste*weights.waste;
             }
             const exact=(p===1?whiteBlot:blackBlot)?engine.barHitCounts(state,-p):null;
             let pip = state.bar[p] * 25;
@@ -156,12 +160,12 @@ window.BackgammonEngine = {
                 if (count === 1 && contact) {
                     // Exact legal hit opportunities, not a prediction of the chosen move.
                     // Experiment D: increase the weight of the pip loss on a hit.
-                    risk += exact[i]/36*(2+(25-d)/5);
+                    risk += exact[i]/36*(weights.hitBase+(25-d)/weights.hitDistance);
                 }
             }
-            return -pip + state.off[p] * 4 - state.bar[p] * (8 + level) +
-                made * level * 1.5 + home * level * 2.5 +
-                prime * prime * level * 0.5 + anchors * level * 0.8 - risk * level * 1.8 - back * 0.5 - stackPenalty * level * 0.25 + blockade * level * 0.25;
+            return -pip + state.off[p] * weights.off - state.bar[p] * (weights.bar + level) +
+                made * level * weights.made + home * level * weights.home +
+                prime * prime * level * weights.prime + anchors * level * weights.anchors - risk * level * weights.risk - back * weights.back - stackPenalty * level * weights.stack + blockade * level * weights.blockade;
         }
         return value(player) - value(-player);
     },
