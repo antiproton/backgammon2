@@ -588,11 +588,53 @@ function flashBotMove(m, color){
         if(checker) checker.classList.remove('bot-checker-end');
     },1500);
 }
+// Zugpfeil / Move arrow
+let arrowTimer;
+function clearMoveArrow() {
+    clearTimeout(arrowTimer);
+    document.getElementById('move-arrow')?.remove();
+}
+window.addEventListener('resize', clearMoveArrow);
+window.addEventListener('scroll', clearMoveArrow, true);
+
+function showMoveArrow(from, to, p) {
+    clearMoveArrow();
+    if (!from?.width || !to?.width) return;
+    const x = from.left + from.width / 2, y = from.top + from.height / 2;
+    const dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
+    const length = Math.hypot(dx, dy);
+    if (length < 8) return;
+    const tip = length - Math.min(5, length * 0.1);
+    const size = Math.min(14, length * 0.36);
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.id = 'move-arrow';
+    svg.setAttribute('aria-hidden', 'true');
+    Object.assign(svg.style, {position:'fixed', inset:'0', width:'100%', height:'100%',
+        pointerEvents:'none', zIndex:'15'});
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + Math.atan2(dy, dx)*180/Math.PI + ')');
+    path.setAttribute('d', `M0 -2 H${tip-size} V${-size/2} L${tip} 0 l${-size} ${size/2} V2 H0 Z`);
+    path.setAttribute('fill', p === 1 ? '#80d4ff' : '#ffb56c');
+    path.setAttribute('stroke', '#25202a');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.append(path);
+    document.body.append(svg);
+    arrowTimer = setTimeout(clearMoveArrow, 750);
+}
+
 function play(to, computer = false, die = null){
     if (botsPaused || (isBotTurn() && !computer)) return;
     const m=legal().find(m=>m.from===selected&&m.to===to&&(die === null || m.d === die));
     if(!m)return;
     const movingColor = player;
+    const source = botMoveChecker(m.from, movingColor)?.getBoundingClientRect();
+    commitMove(m);
+    if(computer) flashBotMove(m, movingColor);
+    showMoveArrow(source, botMoveChecker(m.to, movingColor)?.getBoundingClientRect(), movingColor);
+}
+
+function commitMove(m) {
     playSound('move');
     snapshots.push({ state, remaining: remaining.slice() });
     logEvent('Zug ' + turn + ' · ' + name(player) + ' · ' + m.d + ' Augen · ' + m.from + ' → ' + (m.to === 'off' ? 'Ablage' : m.to));
@@ -601,16 +643,13 @@ function play(to, computer = false, die = null){
     selected=null;
     if(state.off[player]===15){
         finishGame(resultOf(state, player));
-        if(computer) flashBotMove(m, movingColor);
         return;
     }
     if(!remaining.length||!legal().length){
         next('Zug beendet.');
-        if(computer) flashBotMove(m, movingColor);
         return;
     }
     render();
-    if(computer) flashBotMove(m, movingColor);
     setMessage(status, name(player)+' – verbleibende Augen: '+remaining.join(', '));
     scheduleBot();
 }
@@ -670,6 +709,7 @@ rollButton.addEventListener('click', () => {
 // Einzelzug innerhalb des laufenden Spielzuges zurücknehmen.
 undoButton.addEventListener('click', () => {
     if (isBotTurn() || !undoButtonEnabled || !snapshots.length || finished) return;
+    clearMoveArrow();
     const previous = snapshots.pop();
     state = previous.state;
     remaining = previous.remaining;
@@ -687,6 +727,7 @@ function scheduleEndless(){
     },5000);
 }
 function reset(autoOpening = true){
+    clearMoveArrow();
     clearTimeout(endlessTimer);
     endlessTimer = null;
     if (matchWinner) return;
