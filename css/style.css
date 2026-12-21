@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             css/style.css
- * Version:           0.3.0-dev.9
+ * Version:           0.3.0-dev.10
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -962,3 +962,15 @@ body.background-4 {
 /* Highlight the actual checker, not just its point. */
 .stone.bot-checker-start { background: #ef3333 !important; box-shadow: inset 0 0 0 3px #a00000, 0 0 12px #ef3333 !important; }
 .stone.bot-checker-end, .off-checker.bot-checker-end { background: #ef3333 !important; box-shadow: inset 0 0 0 3px #a00000, 0 0 12px #ef3333 !important; }
+
+.tray .computer-label:not([hidden]):has(.bot-elo){display:grid;justify-items:center;gap:2px;line-height:1.15;font-size:clamp(10px,15cqw,14px)}
+.bot-elo{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tray .computer-label svg{height:clamp(15px,9cqh,25px);width:auto;color:#ffe4ad}
+.tray .cube-slot:empty{height:0}
+.tray .off-zone{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+.bar-stack{height:40%;overflow:visible}
+.bar-stack:last-child{flex-direction:column-reverse}
+.bar-stack .stone{position:relative}
+.bar-stack .stone[data-total]::after{content:attr(data-total);position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;font:bold 13px system-ui;pointer-events:none}
+.bot-icon{display:flex;align-items:center;gap:3px}
+.bot-level{font-size:1em}
