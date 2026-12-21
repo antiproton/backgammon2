@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.3.0-dev.8
+ * Version:           0.3.0-dev.9
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -454,6 +454,7 @@ function render(){
     for(const p of [-1,1]){
         const e=document.getElementById('off-'+p);
         e.querySelector('.off-count').textContent = state.off[p] + ' / 15';
+        e.querySelector('.pip-count').textContent = 'Pips ' + BackgammonCubeBot.pip(state, p);
         // Herausgewürfelte Steine in der Ablage darstellen.
         const stack = e.querySelector('.off-stones');
         stack.replaceChildren();
@@ -607,7 +608,7 @@ function showMoveArrow(from, to, p) {
     const length = Math.hypot(dx, dy);
     if (length < 8) return;
     const tip = length - Math.min(5, length * 0.1);
-    const size = Math.min(30, length * 0.46);
+    const size = Math.min(26, length * 0.44);
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.id = 'move-arrow';
@@ -616,7 +617,7 @@ function showMoveArrow(from, to, p) {
         pointerEvents:'none', zIndex:'15'});
     const path = document.createElementNS(ns, 'path');
     path.setAttribute('transform', 'translate(' + (x-origin.left-game.clientLeft) + ' ' + (y-origin.top-game.clientTop) + ') rotate(' + Math.atan2(dy, dx)*180/Math.PI + ')');
-    path.setAttribute('d', `M0 -5 H${tip-size} V${-size/2} L${tip} 0 l${-size} ${size/2} V5 H0 Z`);
+    path.setAttribute('d', `M0 -4 H${tip-size} V${-size/2} L${tip} 0 l${-size} ${size/2} V4 H0 Z`);
     path.setAttribute('fill', p === 1 ? '#80d4ff' : '#ffb56c');
     path.setAttribute('stroke', '#191521');
     path.setAttribute('stroke-width', '2');
