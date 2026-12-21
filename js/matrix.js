@@ -31,7 +31,7 @@ function next(){
  if(index===pairs.length){
  const ratings=ranking().sort((a,b)=>a.level-b.level).map(row=>row.elo);
  if(ratings.every(Number.isFinite)){
-  try{localStorage.setItem('bg2:elo:v1:'+new URL('.',location.href).pathname,JSON.stringify({ratings, calibrated:true}));}catch{}
+  try{localStorage.setItem('bg2:elo:v1:'+new URL('.',location.href).pathname,JSON.stringify({ratings, calibrated:true}));window.BotEloStore?.autoSave();}catch{}
  }
  finish('Matrix abgeschlossen: '+(21*n)+' Partien');return;}
  const [a,b]=pairs[index];const r={a,b,count:0,wins:[0,0],stats:[[0,0,0],[0,0,0]]};results.push(r);
