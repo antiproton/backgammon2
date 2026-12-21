@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.3.0-dev.7
+ * Version:           0.3.0-dev.8
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -595,32 +595,35 @@ function clearMoveArrow() {
     document.getElementById('move-arrow')?.remove();
 }
 window.addEventListener('resize', clearMoveArrow);
-window.addEventListener('scroll', clearMoveArrow, true);
+
 
 function showMoveArrow(from, to, p) {
     clearMoveArrow();
     if (!from?.width || !to?.width) return;
+    const game = board.parentElement;
+    const origin = game.getBoundingClientRect();
     const x = from.left + from.width / 2, y = from.top + from.height / 2;
     const dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
     const length = Math.hypot(dx, dy);
     if (length < 8) return;
     const tip = length - Math.min(5, length * 0.1);
-    const size = Math.min(14, length * 0.36);
+    const size = Math.min(30, length * 0.46);
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.id = 'move-arrow';
     svg.setAttribute('aria-hidden', 'true');
-    Object.assign(svg.style, {position:'fixed', inset:'0', width:'100%', height:'100%',
+    Object.assign(svg.style, {position:'absolute', inset:'0', width:'100%', height:'100%',
         pointerEvents:'none', zIndex:'15'});
     const path = document.createElementNS(ns, 'path');
-    path.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + Math.atan2(dy, dx)*180/Math.PI + ')');
-    path.setAttribute('d', `M0 -2 H${tip-size} V${-size/2} L${tip} 0 l${-size} ${size/2} V2 H0 Z`);
+    path.setAttribute('transform', 'translate(' + (x-origin.left-game.clientLeft) + ' ' + (y-origin.top-game.clientTop) + ') rotate(' + Math.atan2(dy, dx)*180/Math.PI + ')');
+    path.setAttribute('d', `M0 -5 H${tip-size} V${-size/2} L${tip} 0 l${-size} ${size/2} V5 H0 Z`);
     path.setAttribute('fill', p === 1 ? '#80d4ff' : '#ffb56c');
-    path.setAttribute('stroke', '#25202a');
+    path.setAttribute('stroke', '#191521');
+    path.setAttribute('stroke-width', '2');
     path.setAttribute('stroke-linejoin', 'round');
     svg.append(path);
-    document.body.append(svg);
-    arrowTimer = setTimeout(clearMoveArrow, 750);
+    game.append(svg);
+    arrowTimer = setTimeout(clearMoveArrow, 2000);
 }
 
 function play(to, computer = false, die = null){
