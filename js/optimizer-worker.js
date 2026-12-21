@@ -6,6 +6,18 @@ importScripts('optimizer-rng.js?v=f64');
 const rng=BackgammonRNG.rng;
 let cfg,weights,dice,random,state,player,first,turns,count,stats,calls,ms,running=false,paused=false,timer=null;
 function game(){state=r.fresh();const start=r.openingRoll(dice);player=start.player;first=start.faces;turns=0;}
+// A dedicated worker waits for the write before starting the next game.
+function saveGame(side,type){
+ if(!cfg.persist)return;
+ const request=new XMLHttpRequest();
+ request.open('POST','../bot-store.php',false);
+ request.setRequestHeader('Content-Type','application/json');
+ request.setRequestHeader('X-BG2-Store','1');
+ request.send(JSON.stringify({action:'game',level:cfg.level,side,type,
+  run:{seed:cfg.seed,games:cfg.games,weights:weights[1],count,stats}}));
+ const result=JSON.parse(request.responseText);
+ if(request.status!==200||!result.ok)throw Error(result.error||'Speichern fehlgeschlagen');
+}
 function report(done=false){postMessage({count,stats,calls,ms,done});}
 function tick(){timer=null;if(!running||paused)return;try{
  const deadline=performance.now()+20;let batch=0;
@@ -18,7 +30,7 @@ function tick(){timer=null;if(!running||paused)return;try{
  try{Math.random=random[side];plan=e.choose(state,player,candidates,r.apply,cfg.level,r.sequences);}finally{Math.random=old;}
  ms[side]+=performance.now()-start;calls[side]++;
  for(const m of plan||[])state=r.apply(state,player,m);
- if(state.off[player]===15){stats[side][r.resultOf(state,player).points-1]++;count++;if(count>=cfg.games){running=false;report(true);return;}report();game();}
+ if(state.off[player]===15){const type=r.resultOf(state,player).points-1;stats[side][type]++;count++;saveGame(side,type);if(count>=cfg.games){running=false;report(true);return;}report();game();}
  else{player=-player;if(++turns>10000)throw Error('Zuglimit erreicht');}
  }while(++batch<64&&performance.now()<deadline);
  timer=setTimeout(tick,0);
