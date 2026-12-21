@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.3.0-dev.11
+ * Version:           0.3.0-dev.12
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -132,7 +132,7 @@ function rateBotDuel(winner) {
     const delta = 16 * ((winner === 1 ? 1 : 0) - 1 / (1 + 10 ** ((b - a) / 400)));
     ratings[white] = a + delta;
     ratings[black] = b - delta;
-    try { localStorage.setItem(eloKey, JSON.stringify({ratings, calibrated})); } catch {}
+    try { localStorage.setItem(eloKey, JSON.stringify({ratings, calibrated})); window.BotEloStore?.autoSave(); } catch {}
 }
 
 function renderStrength() {
