@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.3.0-dev.10 (development)
+**Version:** 0.3.0-dev.11 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. Neural networks, self-play training, external engines and online multiplayer are planned, not implemented yet.
 
@@ -49,7 +49,7 @@ The doubling cube is configured exclusively via `doubling_enabled` in `config.ph
 
 Version 0.3.0-dev.5 batches benchmark turns and caches exact hit counts and position evaluations. Recursive state deduplication was reverted. The performance target remains open.
 
-Version 0.3.0-dev.10 shows the bot icon, level and local Elo. 1500* is the initial rating. Bot games between different levels update ratings (K = 16). A completed [matrix](matrix.php) replaces them in this browser. Hit checkers stack on the bar.
+Version 0.3.0-dev.11 uses provisional Elo ratings from `config.php` (1000–2200 in steps of 200). Existing ratings are retained. Bot duels between different levels adjust Elo (K = 16). The asterisk remains until a complete [matrix](matrix.php) replaces the local ratings.
 
 Version 0.3.0-dev.9 adds live pip counts below the borne-off totals and slimmer arrows.
 
