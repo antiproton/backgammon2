@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.3.0-dev.10
+ * Version:           0.3.0-dev.11
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -61,6 +61,8 @@ return [
     // Optionaler Name des menschlichen Spielers.
     'player_name' => '',
     // Bot-Stufen 1 bis 7; 6 und 7 benötigen mehr Rechenzeit.
+    // Vorläufige Elo je Stufe / Provisional Elo by level (1–7)
+    'bot_elo' => [1000, 1200, 1400, 1600, 1800, 2000, 2200],
     'bot_level' => 3,
     // Spielstärke je Farbe: 1 bis 7.
     'bot_level_black' => 6,
