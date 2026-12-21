@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.3.0-dev.10
+ * Version:           0.3.0-dev.11
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -84,10 +84,24 @@ for (const color of ['Black', 'White']) {
 soundLabel.after(strengthFrame);
 // Local Elo by bot level / Lokale Elo je Botstufe
 const eloKey = 'bg2:elo:v1:' + new URL('.', location.href).pathname;
+const initialElo = Array.from({length:7}, (_, i) => 1000 + 200 * i);
+try {
+    const configured = JSON.parse(settings.botElo);
+    if (Array.isArray(configured) && configured.length === 7 && configured.every(Number.isFinite)) {
+        initialElo.splice(0, 7, ...configured);
+    }
+} catch {}
+let calibrated = false;
 function readRatings() {
+    calibrated = false;
     try {
         const saved = JSON.parse(localStorage.getItem(eloKey));
-        if (Array.isArray(saved) && saved.length === 7 && saved.every(v => v === null || Number.isFinite(v))) return saved;
+        // Earlier versions stored an array without a calibration flag.
+        const values = Array.isArray(saved) ? saved : saved?.ratings;
+        if (Array.isArray(values) && values.length === 7 && values.every(v => v === null || Number.isFinite(v))) {
+            calibrated = saved.calibrated === true && values.every(Number.isFinite);
+            return values;
+        }
     } catch {}
     return Array(7).fill(null);
 }
@@ -95,13 +109,14 @@ let ratings = readRatings();
 function updateBotLabels() {
     for (const {color, select} of strengthControls) {
         const label = document.getElementById('computer-' + color.toLowerCase());
-        const rating = ratings[Number(select.value) - 1];
+        const index = Number(select.value) - 1;
+        const rating = ratings[index] ?? initialElo[index];
         const level = (language === 'en' ? 'Level ' : 'Stufe ') + select.value;
-        const text = 'Elo ' + (rating == null ? '1500*' : Math.round(rating));
+        const text = 'Elo ' + Math.round(rating) + (calibrated ? '' : '*');
         label.querySelector('.bot-level').textContent = select.value;
         label.querySelector('.bot-elo').textContent = text;
-        label.title = 'Bot · ' + level + ' · ' + text + (rating == null ?
-            (language === 'en' ? ' (* starting value)' : ' (* Startwert)') : '');
+        label.title = 'Bot · ' + level + ' · ' + text + (!calibrated ?
+            (language === 'en' ? ' (* provisional)' : ' (* vorläufig)') : '');
         label.setAttribute('aria-label', label.title);
     }
 }
@@ -113,11 +128,11 @@ function rateBotDuel(winner) {
     const white = Number(settings.botLevelWhite) - 1;
     const black = Number(settings.botLevelBlack) - 1;
     if (white === black) return;
-    const a = ratings[white] ?? 1500, b = ratings[black] ?? 1500;
+    const a = ratings[white] ?? initialElo[white], b = ratings[black] ?? initialElo[black];
     const delta = 16 * ((winner === 1 ? 1 : 0) - 1 / (1 + 10 ** ((b - a) / 400)));
     ratings[white] = a + delta;
     ratings[black] = b - delta;
-    try { localStorage.setItem(eloKey, JSON.stringify(ratings)); } catch {}
+    try { localStorage.setItem(eloKey, JSON.stringify({ratings, calibrated})); } catch {}
 }
 
 function renderStrength() {
