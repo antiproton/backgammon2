@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.3.0-dev.9
+ * Version:           0.3.0-dev.10
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
