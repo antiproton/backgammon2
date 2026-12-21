@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.3.0-dev.10 (Entwicklung)
+**Version:** 0.3.0-dev.11 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
 
@@ -49,7 +49,7 @@ Der Verdopplungswürfel wird ausschließlich über `doubling_enabled` in `config
 
 Version 0.3.0-dev.5 bündelt Benchmark-Züge und speichert exakte Schlagzahlen sowie Positionsbewertungen zwischen. Die rekursive Zustandsdeduplizierung wurde zurückgenommen. Das Performance-Ziel bleibt offen.
 
-Version 0.3.0-dev.10 zeigt Bot-Symbol, Stufe und lokale Elo. 1500* ist der Startwert. Botduelle unterschiedlicher Stufen ändern die Wertung (K = 16). Eine vollständige [Matrix](matrix.php) ersetzt die Werte in diesem Browser. Geschlagene Steine stapeln sich auf der Bar.
+Version 0.3.0-dev.11 nutzt vorläufige Elo-Werte aus `config.php` (1000–2200 in 200er-Schritten). Gespeicherte Werte bleiben erhalten. Botduelle unterschiedlicher Stufen ändern die Wertung (K = 16). Das Sternchen bleibt, bis eine vollständige [Matrix](matrix.php) die lokalen Werte ersetzt.
 
 Version 0.3.0-dev.9 zeigt die übrigen Pips unter der Anzahl ausgespielter Steine und verwendet dünnere Zugpfeile.
 
