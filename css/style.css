@@ -2,7 +2,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             css/style.css
- * Version:           0.3.0-dev.7
+ * Version:           0.3.0-dev.8
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -45,6 +45,7 @@ header p,footer {
     color:#c6ad94;
 }
 .game {
+    position:relative;
     display:flex;
     gap:8px;
     align-items:stretch;
