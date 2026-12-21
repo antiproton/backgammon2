@@ -28,7 +28,12 @@ function draw(){
 function finish(msg){
  if(clockRunning&&!paused)active+=performance.now()-since;clockRunning=false;clearInterval(clock);timing();if(worker)worker.terminate();worker=null;paused=false;$('status').textContent=msg;$('start').disabled=$('games').disabled=false;$('pause').disabled=$('stop').disabled=true;$('pause').textContent='Pause';}
 function next(){
- if(index===pairs.length){finish('Matrix abgeschlossen: '+(21*n)+' Partien');return;}
+ if(index===pairs.length){
+ const ratings=ranking().sort((a,b)=>a.level-b.level).map(row=>row.elo);
+ if(ratings.every(Number.isFinite)){
+  try{localStorage.setItem('bg2:elo:v1:'+new URL('.',location.href).pathname,JSON.stringify(ratings));}catch{}
+ }
+ finish('Matrix abgeschlossen: '+(21*n)+' Partien');return;}
  const [a,b]=pairs[index];const r={a,b,count:0,wins:[0,0],stats:[[0,0,0],[0,0,0]]};results.push(r);
  try{worker=new Worker('js/turnier-worker.js?v=0.3.0-dev.6');}catch(e){finish(String(e));return;}
  $('status').textContent='Paarung '+(index+1)+'/21: Stufe '+a+' gegen '+b;
