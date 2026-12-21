@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             index.php
- * Version:           0.3.0-dev.9
+ * Version:           0.3.0-dev.10
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.9">
-        <script src="core/rules.js?v=0.3.0-dev.9" defer></script>
+        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.10">
+        <script src="core/rules.js?v=0.3.0-dev.10" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.7-f1" defer></script>
-        <script src="core/engines.js?v=0.3.0-dev.9" defer></script>
-        <script src="core/match.js?v=0.3.0-dev.9" defer></script>
-        <script src="core/cube-bot.js?v=0.3.0-dev.9" defer></script>
-        <script src="js/backgammon.js?v=0.3.0-dev.9" defer>
+        <script src="core/engines.js?v=0.3.0-dev.10" defer></script>
+        <script src="core/match.js?v=0.3.0-dev.10" defer></script>
+        <script src="core/cube-bot.js?v=0.3.0-dev.10" defer></script>
+        <script src="js/backgammon.js?v=0.3.0-dev.10" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -86,7 +86,14 @@ $languages = [
                 <aside class="tray">
                     <div class="off-zone" id="off--1">
                         <span>Schwarz</span>
-                        <span class="computer-label" id="computer-black" hidden>Computer</span>
+                        <span class="computer-label" id="computer-black" hidden>
+                            <span class="bot-icon"><svg aria-hidden="true" viewBox="0 0 32 26" width="30" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 3v5M3 13v6m26-6v6"/><circle cx="16" cy="3" r="2" fill="currentColor"/>
+                                <rect x="6" y="8" width="20" height="16" rx="5" fill="#263544"/>
+                                <path d="M12 13v3m8-3v3m-7 4h6" stroke-linecap="round"/>
+                            </svg><span class="bot-level"></span></span>
+                            <span class="bot-elo"></span>
+                        </span>
                         <span class="computer-label" id="human-black">Spieler</span>
                         <div class="off-stones" aria-hidden="true"></div>
                         <div class="tray-counts">
@@ -97,7 +104,14 @@ $languages = [
                     </div>
                     <div class="off-zone" id="off-1">
                         <span>Weiß</span>
-                        <span class="computer-label" id="computer-white" hidden>Computer</span>
+                        <span class="computer-label" id="computer-white" hidden>
+                            <span class="bot-icon"><svg aria-hidden="true" viewBox="0 0 32 26" width="30" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 3v5M3 13v6m26-6v6"/><circle cx="16" cy="3" r="2" fill="currentColor"/>
+                                <rect x="6" y="8" width="20" height="16" rx="5" fill="#263544"/>
+                                <path d="M12 13v3m8-3v3m-7 4h6" stroke-linecap="round"/>
+                            </svg><span class="bot-level"></span></span>
+                            <span class="bot-elo"></span>
+                        </span>
                         <span class="computer-label" id="human-white">Spieler</span>
                         <div class="off-stones" aria-hidden="true"></div>
                         <div class="tray-counts">
@@ -131,7 +145,7 @@ $languages = [
                 </aside>
             </div>
             <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a> &nbsp;|&nbsp; <a href="systemtests.php" style="color:inherit">Systemtests</a></p>
-            <footer>Version 0.3.0-dev.9 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
+            <footer>Version 0.3.0-dev.10 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
             </div>
             <section class="controls">
                 <button id="roll">Würfeln</button>
