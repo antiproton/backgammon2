@@ -1,8 +1,16 @@
 # Backgammon 2
 
-**Version:** 0.3.0-dev.11 (Entwicklung)
+**Version:** 0.3.0-dev.12 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. Neuronale Netze, Selbstlernen, externe Engines und Online-Mehrspielerbetrieb sind geplant, noch nicht implementiert.
+
+## [Bot-Speicher](adaptive.php#memory)
+
+Einzelvergleich und Evolution speichern jede beendete Partie in `bot-1.json` bis `bot-7.json`. Jede Stufe enthält Gesamtstatistik, letzten Lauf und besten abgeschlossenen Lauf nach Nettopunkten je Partie und Seed. Unterschiedliche Stichproben sind nur eingeschränkt vergleichbar. Gewichte, Seed und Partienzahl können als Kandidat geladen werden. Die Engine bleibt unverändert. Für den vollständigen Generationsverlauf weiterhin den Evolutionsexport verwenden.
+
+JSON je Stufe exportieren, importieren oder den letzten Stand aus `.bak` wiederherstellen. Dateisperren schützen parallele Schreibvorgänge. Lokal sichern Botduelle und die abgeschlossene Matrix Elo zusätzlich in `bot-elo.json`. Über „Elo aus JSON laden“ in den Browser zurückholen.
+
+XAMPP speichert standardmäßig unter `C:\xampp\bg2-private-<Kennung>\` neben `htdocs`. Vor Umzug oder Umbenennung sichern. Alternativ `BG2_STORE_DIR` als absoluten, für PHP beschreibbaren Ordner außerhalb aller Webverzeichnisse setzen. Nur localhost oder HTTPS mit serverseitig authentifiziertem `REMOTE_USER`. Auf gemeinsamem Hosting den Zugang auf den Betreiber beschränken. Ohne Speicher das Häkchen entfernen.
 
 ## Lokale Installation
 
