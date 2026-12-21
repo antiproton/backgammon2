@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             index.php
- * Version:           0.3.0-dev.10
+ * Version:           0.3.0-dev.11
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,17 +39,17 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.10">
-        <script src="core/rules.js?v=0.3.0-dev.10" defer></script>
+        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.11">
+        <script src="core/rules.js?v=0.3.0-dev.11" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.7-f1" defer></script>
-        <script src="core/engines.js?v=0.3.0-dev.10" defer></script>
-        <script src="core/match.js?v=0.3.0-dev.10" defer></script>
-        <script src="core/cube-bot.js?v=0.3.0-dev.10" defer></script>
-        <script src="js/backgammon.js?v=0.3.0-dev.10" defer>
+        <script src="core/engines.js?v=0.3.0-dev.11" defer></script>
+        <script src="core/match.js?v=0.3.0-dev.11" defer></script>
+        <script src="core/cube-bot.js?v=0.3.0-dev.11" defer></script>
+        <script src="js/backgammon.js?v=0.3.0-dev.11" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
-        <main data-bot-level-black="<?= (int) ($config['bot_level_black'] ?? $config['bot_level'] ?? 3) ?>" data-bot-level-white="<?= (int) ($config['bot_level_white'] ?? $config['bot_level'] ?? 3) ?>" data-player-name="<?= htmlspecialchars((string) ($config['player_name'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-bot-color="<?= ($config['bot_color'] ?? 'black') === 'white' ? 'white' : 'black' ?>" data-bot-level="<?= (int) ($config['bot_level'] ?? 3) ?>" data-bot-delay="<?= (int) ($config['bot_delay'] ?? 2500) ?>" data-language="<?= $language ?>" data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
+        <main data-bot-elo="<?= htmlspecialchars(json_encode($config['bot_elo'] ?? []), ENT_QUOTES, 'UTF-8') ?>" data-bot-level-black="<?= (int) ($config['bot_level_black'] ?? $config['bot_level'] ?? 3) ?>" data-bot-level-white="<?= (int) ($config['bot_level_white'] ?? $config['bot_level'] ?? 3) ?>" data-player-name="<?= htmlspecialchars((string) ($config['player_name'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-bot-color="<?= ($config['bot_color'] ?? 'black') === 'white' ? 'white' : 'black' ?>" data-bot-level="<?= (int) ($config['bot_level'] ?? 3) ?>" data-bot-delay="<?= (int) ($config['bot_delay'] ?? 2500) ?>" data-language="<?= $language ?>" data-roll-button-enabled="<?= ($config['roll_button_enabled'] ?? true) ? '1' : '0' ?>" data-undo-button-enabled="<?= ($config['undo_button_enabled'] ?? true) ? '1' : '0' ?>" data-test-enabled="<?= $config['test_enabled'] ? '1' : '0' ?>" data-history-enabled="<?= $config['history_enabled'] ? '1' : '0' ?>" data-match-enabled="<?= $config['match_enabled'] ? '1' : '0' ?>" data-doubling-enabled="<?= $config['doubling_enabled'] ? '1' : '0' ?>">
             <?php if ($config['title_enabled'] ?? true): ?>
                 <header>
                     <h1>Backgammon 2</h1>
@@ -145,7 +145,7 @@ $languages = [
                 </aside>
             </div>
             <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a> &nbsp;|&nbsp; <a href="systemtests.php" style="color:inherit">Systemtests</a></p>
-            <footer>Version 0.3.0-dev.10 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
+            <footer>Version 0.3.0-dev.11 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
             </div>
             <section class="controls">
                 <button id="roll">Würfeln</button>
