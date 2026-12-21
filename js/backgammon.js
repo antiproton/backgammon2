@@ -3,7 +3,7 @@ BackgammonEngines.register('heuristic',BackgammonEngines.legacy(BackgammonEngine
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             js/backgammon.js
- * Version:           0.3.0-dev.9
+ * Version:           0.3.0-dev.10
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -74,6 +74,7 @@ for (const color of ['Black', 'White']) {
     select.value = String(level);
     select.addEventListener('change', () => {
         settings[key] = select.value;
+        updateBotLabels();
         try { localStorage.setItem(storageKey, select.value); } catch (_) {}
     });
     label.append(caption, select);
@@ -81,7 +82,46 @@ for (const color of ['Black', 'White']) {
     strengthControls.push({color, caption, select});
 }
 soundLabel.after(strengthFrame);
+// Local Elo by bot level / Lokale Elo je Botstufe
+const eloKey = 'bg2:elo:v1:' + new URL('.', location.href).pathname;
+function readRatings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(eloKey));
+        if (Array.isArray(saved) && saved.length === 7 && saved.every(v => v === null || Number.isFinite(v))) return saved;
+    } catch {}
+    return Array(7).fill(null);
+}
+let ratings = readRatings();
+function updateBotLabels() {
+    for (const {color, select} of strengthControls) {
+        const label = document.getElementById('computer-' + color.toLowerCase());
+        const rating = ratings[Number(select.value) - 1];
+        const level = (language === 'en' ? 'Level ' : 'Stufe ') + select.value;
+        const text = 'Elo ' + (rating == null ? '1500*' : Math.round(rating));
+        label.querySelector('.bot-level').textContent = select.value;
+        label.querySelector('.bot-elo').textContent = text;
+        label.title = 'Bot · ' + level + ' · ' + text + (rating == null ?
+            (language === 'en' ? ' (* starting value)' : ' (* Startwert)') : '');
+        label.setAttribute('aria-label', label.title);
+    }
+}
+window.addEventListener('storage', event => {
+    if (event.key === eloKey) { ratings = readRatings(); updateBotLabels(); }
+});
+function rateBotDuel(winner) {
+    if (testMode || !bothBots || !botEnabled || window !== window.top) return;
+    const white = Number(settings.botLevelWhite) - 1;
+    const black = Number(settings.botLevelBlack) - 1;
+    if (white === black) return;
+    const a = ratings[white] ?? 1500, b = ratings[black] ?? 1500;
+    const delta = 16 * ((winner === 1 ? 1 : 0) - 1 / (1 + 10 ** ((b - a) / 400)));
+    ratings[white] = a + delta;
+    ratings[black] = b - delta;
+    try { localStorage.setItem(eloKey, JSON.stringify(ratings)); } catch {}
+}
+
 function renderStrength() {
+    updateBotLabels();
     const en = language === 'en';
     strengthTitle.textContent = en ? 'Bot strength' : 'Spielstärke';
     const names = en ? ['Beginner','Easy','Medium','Advanced','Strong','Expert','Maximum'] :
@@ -384,6 +424,7 @@ function finishGame(result) {
     remaining = [];
     selected = null;
     diceBox.hidden = true;
+    rateBotDuel(player);
     const outcome = BackgammonMatch.finish({score,player,cubeValue,basePoints:result.points,testMode,matchEnabled,crawfordGame,crawfordUsed,matchLength,matchWinner});
     const points = outcome.points;
     Object.assign(score,outcome.score);
@@ -865,11 +906,19 @@ function syncActiveStoneSize() {
     const activeStone = document.getElementById('active-stone');
     if (!point) return;
     const diameter = stone ? stone.getBoundingClientRect().width : Math.min(58, point.clientWidth * 0.85);
-    // Bar-Steine übernehmen die tatsächliche Größe der Spielfeldsteine.
-    document.querySelectorAll('#board .bar-stack .stone').forEach(checker => {
-        checker.style.width = diameter + 'px';
-        checker.style.height = diameter + 'px';
-    });
+    // Keep both stacks clear of the cube, including a full bar.
+    for (const stack of board.querySelectorAll('.bar-stack')) {
+        const count = stack.childElementCount;
+        const size = Math.min(diameter, stack.clientWidth);
+        const overlap = Math.min(0, (stack.clientHeight - count * size) / Math.max(1, count - 1));
+        for (const checker of stack.children) {
+            checker.style.width = checker.style.height = size + 'px';
+            if (checker.previousElementSibling) {
+                checker.style[stack === stack.parentElement.lastElementChild ? 'marginBottom' : 'marginTop'] = overlap + 'px';
+            }
+        }
+        if (count > 1) stack.lastElementChild.dataset.total = count;
+    }
     activeStone.style.width = diameter + 'px';
     activeStone.style.height = diameter + 'px';
 }
