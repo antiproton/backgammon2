@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             index.php
- * Version:           0.3.0-dev.8
+ * Version:           0.3.0-dev.9
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.8">
-        <script src="core/rules.js?v=0.3.0-dev.8" defer></script>
+        <link rel="stylesheet" href="css/style.css?v=0.3.0-dev.9">
+        <script src="core/rules.js?v=0.3.0-dev.9" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.7-f1" defer></script>
-        <script src="core/engines.js?v=0.3.0-dev.8" defer></script>
-        <script src="core/match.js?v=0.3.0-dev.8" defer></script>
-        <script src="core/cube-bot.js?v=0.3.0-dev.8" defer></script>
-        <script src="js/backgammon.js?v=0.3.0-dev.8" defer>
+        <script src="core/engines.js?v=0.3.0-dev.9" defer></script>
+        <script src="core/match.js?v=0.3.0-dev.9" defer></script>
+        <script src="core/cube-bot.js?v=0.3.0-dev.9" defer></script>
+        <script src="js/backgammon.js?v=0.3.0-dev.9" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -89,7 +89,10 @@ $languages = [
                         <span class="computer-label" id="computer-black" hidden>Computer</span>
                         <span class="computer-label" id="human-black">Spieler</span>
                         <div class="off-stones" aria-hidden="true"></div>
-                        <span class="off-count">0 / 15</span>
+                        <div class="tray-counts">
+                            <span class="off-count">0 / 15</span>
+                            <span class="pip-count"></span>
+                        </div>
                         <div class="cube-slot" id="cube-black"></div>
                     </div>
                     <div class="off-zone" id="off-1">
@@ -97,7 +100,10 @@ $languages = [
                         <span class="computer-label" id="computer-white" hidden>Computer</span>
                         <span class="computer-label" id="human-white">Spieler</span>
                         <div class="off-stones" aria-hidden="true"></div>
-                        <span class="off-count">0 / 15</span>
+                        <div class="tray-counts">
+                            <span class="off-count">0 / 15</span>
+                            <span class="pip-count"></span>
+                        </div>
                         <div class="cube-slot" id="cube-white"></div>
                     </div>
                 </aside>
@@ -125,7 +131,7 @@ $languages = [
                 </aside>
             </div>
             <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a> &nbsp;|&nbsp; <a href="systemtests.php" style="color:inherit">Systemtests</a></p>
-            <footer>Version 0.3.0-dev.8 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
+            <footer>Version 0.3.0-dev.9 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
             </div>
             <section class="controls">
                 <button id="roll">Würfeln</button>
