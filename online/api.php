@@ -23,7 +23,8 @@ $visitor=hash('sha256',$browser);
 try {
     [$dir,$lock]=storage();
     $index=sweep($dir);
-    $now=time(); $live=$now-30;
+    $settings=lobbySettings();
+    $now=time(); $live=$now-$settings['offline_seconds'];
     if (count($index['users'])>=500 && !isset($index['users'][$visitor])) fail('full',503);
     $index['users'][$visitor]=$now;
     $rooms=&$index['rooms'];
@@ -41,18 +42,20 @@ try {
             if ($row['ended']) continue;
             $players=$row['keys'];
             if (($row['seen'][1]??0)<=$live) continue;
-            if (!isset($players[-1])) $offers[]=['id'=>$rid,'target'=>$row['target'],'mine'=>$players[1]===$key];
+            if (!isset($players[-1])) $offers[]=['id'=>$rid,'created'=>$row['at'],'target'=>$row['target'],'mine'=>$players[1]===$key];
             elseif (($row['seen'][1]??0)>$live && ($row['seen'][-1]??0)>$live) $active++;
         }
         saveJson($dir.'/lobby.json',$index);
+        usort($offers,static fn($a,$b)=>$a['created']<=>$b['created']);
+        if ($settings['order']==='newest') $offers=array_reverse($offers);
         if ($action==='presence') reply(['users'=>count($index['users']),'active'=>$active,'waiting'=>count($offers)]);
-        reply(['users'=>count($index['users']),'active'=>$active,'offers'=>$offers,'current'=>$current]);
+        reply(['now'=>$now,'users'=>count($index['users']),'active'=>$active,'offers'=>$offers,'current'=>$current]);
     }
     if ($action==='create') {
         if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
         if (count($rooms)>=150) fail('full',503);
         $target=$input['target']??0;
-        if (!in_array($target,[1,3,5,7,9,11],true)) fail('invalid');
+        if (!in_array($target,$settings['targets'],true)) fail('invalid');
         $id=bin2hex(random_bytes(16));
         $g=['keys'=>[1=>$key],'target'=>$target,'rev'=>0,'chat'=>[],'end'=>null,
             'score'=>[1=>0,-1=>0],'used'=>false,'closed'=>false];
@@ -106,6 +109,6 @@ try {
     $ready=isset($g['keys'][-1]);
     $present=$ready && ($rooms[$id]['seen'][-$me]??0)>$live;
     unset($g['keys']);
-    reply($g+['id'=>$id,'ready'=>$ready,'me'=>$me,'present'=>$present,'offer'=>$ready&&!$g['end']&&canOffer($g)]);
+    reply($g+['now'=>$now,'created'=>$rooms[$id]['at'],'id'=>$id,'ready'=>$ready,'me'=>$me,'present'=>$present,'offer'=>$ready&&!$g['end']&&canOffer($g)]);
 } catch (DomainException $e) { fail('invalid',409); }
 catch (Throwable $e) { fail('storage',503); }
