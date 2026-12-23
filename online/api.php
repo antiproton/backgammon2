@@ -37,6 +37,10 @@ try {
         }
     }
     if ($action==='list'||$action==='presence') {
+        // The home page now keeps the host's pending offer online.
+        if ($action==='list' && $current!==null && !isset($rooms[$current]['keys'][-1])) {
+            $rooms[$current]['seen'][1]=$now;
+        }
         $offers=[]; $active=0;
         foreach ($rooms as $rid=>$row) {
             if ($row['ended']) continue;
