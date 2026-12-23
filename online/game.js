@@ -7,6 +7,44 @@ const colour=p=>p===1?t('Weiß','White'):t('Schwarz','Black');
 const label=n=>n===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+n;
 let audioContext;
 let soundEnabled=localStorage.getItem(key+'.sound')!=='off';
+let speechTimer, activeSpeech;
+function stopAnnouncement(){
+    clearTimeout(speechTimer);
+    if(activeSpeech){
+        activeSpeech=null;
+        window.speechSynthesis?.cancel();
+    }
+}
+function rollWords([a,b]){
+    const numbers=en?['','one','two','three','four','five','six']:['','eins','zwei','drei','vier','fünf','sechs'];
+    return a===b?t('Pasch ','Double ')+numbers[a]:numbers[a]+t(' und ',' and ')+numbers[b];
+}
+function announceRoll(faces){
+    stopAnnouncement();
+    if(!soundEnabled)return;
+    const words=rollWords(faces);
+    // Let the last dice hit finish before speaking.
+    speechTimer=setTimeout(()=>{
+        if(!soundEnabled)return;
+        const unavailable=()=>message(words+' · '+t('Sprachausgabe nicht verfügbar','Speech unavailable'));
+        try{
+            const synth=window.speechSynthesis;
+            if(!synth||!window.SpeechSynthesisUtterance){unavailable();return;}
+            const utterance=new SpeechSynthesisUtterance(words);
+            utterance.lang=en?'en-US':'de-DE';
+            const local=synth.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(en?'en':'de'));
+            if(local)utterance.voice=local;
+            utterance.onend=()=>{if(activeSpeech===utterance)activeSpeech=null;};
+            utterance.onerror=()=>{
+                if(activeSpeech!==utterance)return;
+                activeSpeech=null;
+                unavailable();
+            };
+            activeSpeech=utterance;
+            synth.speak(utterance);
+        }catch{activeSpeech=null;unavailable();}
+    },320);
+}
 function soundLabel(){
     $('sound').textContent=soundEnabled?t('Ton an','Sound on'):t('Ton aus','Sound off');
     $('sound').setAttribute('aria-pressed',String(soundEnabled));
@@ -22,6 +60,7 @@ document.addEventListener('pointerdown',unlock,true);
 document.addEventListener('keydown',unlock,true);
 $('sound').onclick=async()=>{
     soundEnabled=!soundEnabled;
+    if(!soundEnabled)stopAnnouncement();
     localStorage.setItem(key+'.sound',soundEnabled?'on':'off');
     soundLabel();
     if(soundEnabled){await unlock();playSound('dice');}
@@ -108,6 +147,7 @@ function report(code){
     message(labels[code]||t('Verbindung unterbrochen. Neuer Versuch …','Connection lost. Retrying …'));
 }
 function setRoom(value){
+    stopAnnouncement();
     id=value; game=null; selected=null;
     localStorage.setItem(key+'.room',id);
 }
@@ -141,7 +181,7 @@ async function request(action=id?'state':'list',extra={}){
         const changed=!game||game.rev!==data.rev;
         const moved=changed&&data.last&&(action==='move'||JSON.stringify(data.last)!==JSON.stringify(game?.last));
         const rolled=data.ready && (action==='join'||(game&&data.rollId!==game.rollId));
-        if(changed&&rolled)playSound('dice');
+        if(changed&&rolled){playSound('dice');announceRoll(data.faces);}
         else if(moved&&game)playSound('move');
         else if(changed&&game?.ready&&data.cube!==game.cube)playSound('move');
         game=data;
@@ -287,5 +327,5 @@ function language(){
     $('target').value=value;
     if(game){render();updateChat();}else showLobby();
 }
-$('lang').onclick=()=>{en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
+$('lang').onclick=()=>{stopAnnouncement();en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
 language();request();setInterval(()=>request(),1250);
