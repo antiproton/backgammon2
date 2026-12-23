@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backgammon 2 · Online</title><link rel="stylesheet" href="online/game.css?v=4001">
+<script src="online/game.js?v=4001" defer></script></head>
+<body><main>
+<header><a href="index.php" id="home"></a><strong>Backgammon 2 · Online</strong><button id="lang">EN</button></header>
+<p id="error" role="alert"></p>
+<section id="lobby">
+<h1 data-t="Lobby|Lobby"></h1><p id="presence"></p>
+<div class="row"><select id="target" aria-label="Match"></select><button class="gold" id="create" data-t="Partie anbieten|Create public game"></button><button id="resume" hidden data-t="Letzte Partie öffnen|Resume last game"></button></div>
+<h2 data-t="Offene Partien|Open games"></h2><div id="offers"></div>
+<p class="muted" data-t="Die erste Person spielt Weiß. Öffne die Lobby im selben Browser, um zurückzukehren. Nach einer Stunde ohne Spielzug oder Nachricht verfallen Partie und Chat.|The host plays White. Return with the same browser to resume. Games and chat expire after one hour without a game action or message."></p>
+</section>
+<section id="waiting" hidden><h1 data-t="Warte auf Mitspieler …|Waiting for another player …"></h1><p id="waitingInfo"></p><button id="cancel" data-t="Angebot zurückziehen|Withdraw offer"></button></section>
+<div id="room" hidden>
+<section class="table">
+<div class="row"><strong id="identity"></strong><span id="score"></span><span id="cube"></span></div>
+<div id="board"></div>
+<div class="row"><strong id="status" aria-live="polite"></strong><span id="dice"></span></div>
+<div id="controls" class="row"></div>
+<div id="result" hidden role="status"><h2 id="outcome"></h2><p id="summary"></p><div class="row" id="choices"></div></div>
+</section>
+<section class="side"><h2 data-t="Spielchat|Game chat"></h2><p id="connection"></p>
+<div id="chat" role="log"></div><div id="smiles"></div>
+<form id="send"><input id="message" aria-label="Chat" maxlength="240" autocomplete="off" required><button data-t="Senden|Send"></button></form>
+<p class="muted" data-t="Stein und Ziel anklicken. Zum Ausspielen die eigene Ablage wählen. Wer höher würfelt, zieht mit beiden Würfeln.|Click a checker, then its destination. Click your tray to bear off. The higher die starts using the opening roll."></p>
+<button id="back">Lobby</button></section>
+</div><footer>Backgammon 2 · 0.4.0-dev.1</footer></main></body></html>
