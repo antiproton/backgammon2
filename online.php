@@ -1,8 +1,9 @@
+<?php $config=require __DIR__.'/config.php'; ?>
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Backgammon 2 · Online</title><link rel="stylesheet" href="online/game.css?v=4012">
-<script src="online/presence.js?v=4017" defer></script>
-<script src="online/game.js?v=4017" defer></script></head>
+<script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4018" defer></script>
+<script src="online/game.js?v=4018" defer></script></head>
 <body><main>
 <header><a href="index.php" id="home"></a><strong>Backgammon 2 · Online</strong><div class="row"><button id="sound" aria-pressed="true"></button><button id="lang">EN</button></div></header>
 <p id="error" role="alert"></p>
@@ -10,7 +11,7 @@
 <h1 data-t="Lobby|Lobby"></h1><p id="presence"></p>
 <div class="row"><select id="target" aria-label="Match"></select><button class="gold" id="create" data-t="Partie anbieten|Create public game"></button><button id="resume" hidden data-t="Letzte Partie öffnen|Resume last game"></button></div>
 <h2 data-t="Offene Partien|Open games"></h2><div id="offers"></div>
-<p class="muted" data-t="Die erste Person spielt Weiß. Öffne die Lobby im selben Browser, um zurückzukehren. Nach einer Stunde ohne Spielzug oder Nachricht verfallen Partie und Chat.|The host plays White. Return with the same browser to resume. Games and chat expire after one hour without a game action or message."></p>
+<p class="muted" data-t="Die erste Person spielt Weiß. Öffne die Lobby im selben Browser, um zurückzukehren. Angebotsdauer <?= $config['online_lobby']['offer_seconds']/60 ?> Min. Partie und Chat verfallen nach <?= $config['online_lobby']['idle_seconds']/60 ?> Min. Inaktivität.|The host plays White. Return with the same browser to resume. Offers expire after <?= $config['online_lobby']['offer_seconds']/60 ?> min. Games and chat expire after <?= $config['online_lobby']['idle_seconds']/60 ?> min of inactivity."></p>
 </section>
 <section id="waiting" hidden><h1 data-t="Warte auf Mitspieler …|Waiting for another player …"></h1><p id="waitingInfo"></p><button id="cancel" data-t="Angebot zurückziehen|Withdraw offer"></button></section>
 <div id="room" hidden>
@@ -33,4 +34,4 @@
 <form id="send"><input id="message" aria-label="Chat" maxlength="240" autocomplete="off" required><button data-t="Senden|Send"></button></form>
 <p class="muted" data-t="Stein und Ziel anklicken. Zum Ausspielen den Stein doppelt anklicken oder die eigene Ablage wählen. Wer höher würfelt, zieht mit beiden Würfeln.|Click a checker, then its destination. Double-click a checker or select your tray to bear off. The higher die starts using the opening roll."></p>
 <button id="back">Lobby</button></section>
-</div><footer>Backgammon 2 · 0.4.0-dev.17</footer></main></body></html>
+</div><footer>Backgammon 2 · 0.4.0-dev.18</footer></main></body></html>
