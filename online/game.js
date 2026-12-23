@@ -192,8 +192,11 @@ async function request(action=id?'state':'list',extra={}){
         }
         else if(moved&&game)playSound('move');
         else if(changed&&game?.ready&&data.cube!==game.cube)playSound('move');
+        // Keep the actual button under the pointer while the other player votes.
+        const otherVoted=game?.end && data.end && !data.closed &&
+            !data.votes.includes(data.me) && data.votes.length===1 && game.votes.length===0;
         game=data;
-        if(changed){
+        if(changed && !otherVoted){
             resignPrompt=submitting=false;
             selected=null;render(moved);
         }
@@ -201,6 +204,10 @@ async function request(action=id?'state':'list',extra={}){
     }catch{report('network');}
     finally{
         clearTimeout(timeout);busy=false;
+        if(action==='again' && game?.end && !game.closed && !game.votes.includes(game.me)){
+            const retry=$('choices').querySelector('.gold');
+            if(retry)retry.disabled=false;
+        }
         if(action==='resign'&&submitting){submitting=false;render();}
         if(pending){const args=pending;pending=null;request(...args);}
     }
@@ -326,8 +333,16 @@ function render(moved=false){
         $('summary').textContent=(end.reason==='drop'?t('Verdopplung abgelehnt','Double declined'):end.reason==='resign'?t('Aufgabe','Resignation'):['',t('Einfach','Single'),'Gammon','Backgammon'][end.factor])+' · +'+end.points+' · '+g.score[1]+' – '+g.score[-1];
         const choices=$('choices');choices.replaceChildren();
         if(g.closed)choices.textContent=t('Spiel beendet','Game closed');
-        else if(g.votes.includes(g.me))choices.textContent=t('Warte auf Zustimmung …','Waiting for confirmation …');
-        else button(choices,end.match?t('Revanche','Rematch'):t('Nächste Partie','Next game'),()=>request('again'),true);
+        else {
+            const voted=g.votes.includes(g.me);
+            const again=button(choices,end.match?t('Revanche','Rematch'):t('Nächste Partie','Next game'),()=>{
+                if(again.disabled||pending)return;
+                again.disabled=true;
+                request('again');
+            },true);
+            again.disabled=voted;
+            if(voted)$('outcome').textContent=t('Warte auf Zustimmung …','Waiting for confirmation …');
+        }
         button(choices,t('Beenden','Exit'),()=>g.closed?back():request('leave'));
         choices.querySelector('button')?.focus({preventScroll:true});
     }else if(resignPrompt){
