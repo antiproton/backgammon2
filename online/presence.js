@@ -36,6 +36,74 @@
     const list=document.getElementById('offer-list');
     const t=(de,en)=>document.documentElement.lang==='en'?en:de;
     let busy=false, joining=false, offers=[], signature='';
+    const dialog=document.getElementById('offer-dialog');
+    const target=document.getElementById('offer-target');
+    const resume=document.getElementById('resume-online');
+    const error=document.getElementById('offer-error');
+    const publish=document.getElementById('publish-offer');
+    const cancel=document.getElementById('cancel-offer');
+    function openOffer(){
+        target.replaceChildren(...settings.targets.map(n=>new Option(
+            n===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+n,n)));
+        const minutes=Number((settings.offer_seconds/60).toFixed(2));
+        document.getElementById('offer-info').textContent=t(
+            'Du spielst Weiß. Dein Angebot ist bis zu '+minutes+' Minuten öffentlich sichtbar. Sobald jemand beitritt, beginnt die Partie.',
+            'You play White. Your offer is public for up to '+minutes+' minutes. Play starts when someone joins.');
+        error.textContent='';
+        dialog.showModal();
+    }
+    document.getElementById('make-offer').onclick=openOffer;
+    cancel.onclick=()=>dialog.close();
+    dialog.oncancel=e=>{if(publish.disabled)e.preventDefault();};
+    function saveLanguage(){
+        localStorage.setItem(seatKey+'.lang',document.documentElement.lang);
+    }
+    function resumeGame(id){
+        saveLanguage();
+        localStorage.setItem(seatKey+'.room',id);
+        location.assign('online.php');
+    }
+    document.getElementById('offer-form').onsubmit=async event=>{
+        event.preventDefault();
+        if(publish.disabled)return;
+        publish.disabled=cancel.disabled=target.disabled=true;
+        try{
+            let token=localStorage.getItem(seatKey);
+            if(!token){
+                token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+                localStorage.setItem(seatKey,token);
+            }
+            const response=await fetch('online/api.php',{method:'POST',
+                headers:{'Content-Type':'application/json','X-BG2-Online':'1'},
+                body:JSON.stringify({action:'create',token,presence:window.bg2Presence,target:Number(target.value)}),
+                signal:AbortSignal.timeout(9000)});
+            const data=await response.json();
+            if(data.id){resumeGame(data.id);return;}
+            if(data.error!=='occupied')throw Error();
+            error.textContent=t('Du hast bereits eine offene Partie. Öffne sie auf der Startseite.','You already have an open game. Resume it from the home page.');
+        }catch{
+            error.textContent=t('Angebot konnte nicht bestätigt werden. Bitte Verbindung und Spielspeicher prüfen.','Could not confirm the offer. Check connection and game storage.');
+        }
+        publish.disabled=cancel.disabled=target.disabled=false;
+        refresh();
+    };
+    const notice=sessionStorage.getItem(seatKey+'.notice');
+    if(notice){
+        sessionStorage.removeItem(seatKey+'.notice');
+        const info=document.createElement('span');
+        info.setAttribute('role','status');
+        info.textContent=notice==='occupied'?t('Bitte laufende Partie öffnen.','Resume your current game.'):t('Angebot nicht mehr verfügbar.','Offer no longer available.');
+        bar.after(info);
+        setTimeout(()=>info.remove(),6500);
+    }
+    window.addEventListener('pageshow',e=>{
+        if(e.persisted){
+            joining=false;
+            publish.disabled=cancel.disabled=target.disabled=false;
+            dialog.close();
+            refresh();
+        }
+    });
     function toggle(open){
         list.hidden=!open;
         trigger.setAttribute('aria-expanded',String(open));
@@ -46,6 +114,8 @@
     }
     function choose(row){
         if(joining)return;
+        if(row.mine){resumeGame(row.id);return;}
+        saveLanguage();
         joining=true;
         toggle(false);
         sessionStorage.setItem(seatKey+'.offer',row.id);
@@ -89,6 +159,8 @@
             if(response.ok)counts=await response.json();
         }catch{}finally{busy=false;}
         syncLobbyTime(counts?.now);
+        resume.hidden=!counts?.current;
+        resume.onclick=e=>{e.preventDefault();if(counts?.current)resumeGame(counts.current);};
         offers=counts?.offers||[];
         if(counts)counts.waiting=offers.length;
         paintOffers();
