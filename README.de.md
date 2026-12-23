@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.17 (Entwicklung)
+**Version:** 0.4.0-dev.18 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. [Online-Lobby öffnen](online.php).
 
@@ -8,11 +8,11 @@ Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.c
 
 Ein Klick auf „Wartende Spieler“ öffnet ein einzelnes Angebot direkt oder zeigt die Auswahl bei mehreren Angeboten.
 
-Die Startseite zählt Browserprofile der letzten 30 Sekunden, Partien mit beiden Spielern und offene Angebote.
+In `config.php` steuert `$lobby` die Reihenfolge (`oldest` oder `newest`), Wartezeitanzeige (mm:ss), Direktbeitritt, Matchziele, Angebotsdauer, Offline- und Spielzeitlimits (Sekunden) und Aktualisierung (Millisekunden). Die Intervalle müssen kürzer als das Offline-Limit sein.
 
 Partie anbieten und mit einem zweiten Browserprofil beitreten. Weiß eröffnet das Angebot. Der höhere Eröffnungswurf beginnt. Für die Rückkehr dasselbe Browserprofil verwenden. Die Spielschlüssel bleiben im Browser. Beide Spieler müssen der nächsten Partie zustimmen.
 
-PHP 8.1+, HTTPS beim Hosting. `BG2_ONLINE_DIR` auf einen privaten, beschreibbaren Ordner außerhalb aller Webverzeichnisse setzen. Standard unter XAMPP ist `C:\xampp\bg2-online-<Kennung>`. Nach einer Stunde ohne Spielaktion oder Chat löscht die nächste Anfrage die Daten. Ohne Besucher optional `php online/cleanup.php` mit demselben expliziten Pfad ausführen. Regelvergleich mit `node online/rules-test.cjs`.
+PHP 8.1+, HTTPS beim Hosting. `BG2_ONLINE_DIR` auf einen privaten, beschreibbaren Ordner außerhalb aller Webverzeichnisse setzen. Standard unter XAMPP ist `C:\xampp\bg2-online-<Kennung>`. Standardmäßig nach einer Stunde ohne Spielaktion oder Chat löscht die nächste Anfrage die Daten. Ohne Besucher optional `php online/cleanup.php` mit demselben expliziten Pfad ausführen. Regelvergleich mit `node online/rules-test.cjs`.
 
 Bei eingeschaltetem Ton liest der Browser Online-Würfe in der gewählten Sprache vor, sofern eine Stimme verfügbar ist.
 
