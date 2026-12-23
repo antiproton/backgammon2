@@ -5,6 +5,82 @@ let en=localStorage.getItem(key+'.lang')==='en';
 const t=(de,english)=>en?english:de;
 const colour=p=>p===1?t('Weiß','White'):t('Schwarz','Black');
 const label=n=>n===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+n;
+let audioContext;
+let soundEnabled=localStorage.getItem(key+'.sound')!=='off';
+function soundLabel(){
+    $('sound').textContent=soundEnabled?t('Ton an','Sound on'):t('Ton aus','Sound off');
+    $('sound').setAttribute('aria-pressed',String(soundEnabled));
+}
+async function unlock(){
+    if(!soundEnabled)return;
+    try{
+        audioContext??=new (window.AudioContext||window.webkitAudioContext)();
+        if(audioContext.state!=='running')await audioContext.resume();
+    }catch{soundEnabled=false;soundLabel();}
+}
+document.addEventListener('pointerdown',unlock,true);
+document.addEventListener('keydown',unlock,true);
+$('sound').onclick=async()=>{
+    soundEnabled=!soundEnabled;
+    localStorage.setItem(key+'.sound',soundEnabled?'on':'off');
+    soundLabel();
+    if(soundEnabled){await unlock();playSound('dice');}
+};
+function playSound(kind) {
+    if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+    try {
+        const ctx = audioContext;
+        const start = ctx.currentTime;
+        const hits = kind === 'dice' ? [0, .045, .095, .16, .23] : [0];
+        hits.forEach((offset, i) => {
+            const t = start + offset;
+            const duration = kind === 'dice' ? .045 : .075;
+            const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-7 * j / data.length);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = kind === 'dice' ? 1400 + i * 230 : 650;
+            filter.Q.value = 0.8;
+            const gain = ctx.createGain();
+            gain.gain.value = kind === 'dice' ? .32 : .38;
+            source.connect(filter).connect(gain).connect(ctx.destination);
+            source.start(t);
+        });
+    } catch (_) {}
+}
+
+function drawDice(g){
+    const live=!g.end&&!g.pending&&g.turn===g.me;
+    const rolling=live&&!g.dice.length;
+    const pair=button($('board'),'',()=>request('roll'));
+    pair.className='roll-pair'+(g.turn===-1?' left':'');
+    pair.disabled=!rolling;
+    pair.setAttribute('aria-label',g.faces.join(' + ')+(rolling?t(' · Würfeln',' · Roll'):''));
+    const layout=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,7,8,9]];
+    const available=g.dice.slice();
+    if(g.faces[0]===g.faces[1])available.splice(Math.ceil(available.length/2));
+    for(const n of g.faces){
+        const die=document.createElement('span');
+        die.className='die';
+        const index=available.indexOf(n);
+        if(index!==-1)available.splice(index,1);
+        else if(!rolling)die.classList.add('used');
+        for(const pos of layout[n]){
+            const pip=document.createElement('i');
+            pip.style.gridArea=(1+Math.floor((pos-1)/3))+' / '+(1+(pos-1)%3);
+            die.append(pip);
+        }
+        pair.append(die);
+    }
+    const cube=button($('board'),String(g.cube),()=>request('double'));
+    cube.className='doubling';
+    cube.disabled=!(live&&g.offer);
+    cube.title=g.crawford?'Crawford':t('Verdopplungswürfel','Doubling cube')+' ×'+g.cube;
+}
+
 let token=localStorage.getItem(key);
 if(!token){
     token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -64,6 +140,10 @@ async function request(action=id?'state':'list',extra={}){
         if(data.id!==id)setRoom(data.id);
         const changed=!game||game.rev!==data.rev;
         const moved=changed&&data.last&&(action==='move'||JSON.stringify(data.last)!==JSON.stringify(game?.last));
+        const rolled=data.ready && (action==='join'||(game&&data.rollId!==game.rollId));
+        if(changed&&rolled)playSound('dice');
+        else if(moved&&game)playSound('move');
+        else if(changed&&game?.ready&&data.cube!==game.cube)playSound('move');
         game=data;
         if(changed){selected=null;render(moved);}
         updateChat();
@@ -164,12 +244,12 @@ function drawBoard(){
 function render(moved=false){
     const g=game;
     if(!g.ready){view('waiting');$('waitingInfo').textContent=label(g.target)+' · #'+id.slice(0,5);return;}
-    view('room');drawBoard();
+    view('room');drawBoard();drawDice(g);
     if(moved)drawArrow(g.last);
     $('identity').textContent=t('Du spielst ','You play ')+colour(g.me);
     $('score').textContent=label(g.target)+' · '+colour(1)+' '+g.score[1]+' – '+g.score[-1]+' '+colour(-1);
     $('cube').textContent=g.crawford?'Crawford':'×'+g.cube+' · '+(g.owner?colour(g.owner):t('Mitte','Center'));
-    $('dice').textContent=g.faces.map(n=>'⚀⚁⚂⚃⚄⚅'[n-1]).join(' ')+(g.dice.length?' · '+g.dice.join(' / '):'');
+    $('dice').textContent=g.dice.length?t('Übrig: ','Left: ')+g.dice.join(' / '):t('Letzter Wurf: ','Last roll: ')+g.faces.join(' + ');
     const mine=g.turn===g.me,controls=$('controls');
     controls.replaceChildren();$('result').hidden=!g.end;
     $('status').textContent=g.end?t('Beendet','Finished'):g.pending?colour(g.turn)+t(' bietet Verdopplung an',' offers a double'):
@@ -198,6 +278,7 @@ $('resume').onclick=()=>request('state',{id:lobby.current});
 $('send').onsubmit=e=>{e.preventDefault();const text=$('message').value.trim();if(text)request('chat',{text});};
 for(const face of ['🙂','👏','🎲','👍','😉'])button($('smiles'),face,()=>{$('message').value+=face;$('message').focus();});
 function language(){
+    soundLabel();
     document.documentElement.lang=en?'en':'de';$('lang').textContent=en?'DE':'EN';
     $('home').textContent=t('← Lokales Spiel','← Local game');
     for(const el of document.querySelectorAll('[data-t]'))el.textContent=el.dataset.t.split('|')[+en];
