@@ -23,11 +23,11 @@ let lastTurnKey;
 function canRoll(g){
     return g?.ready && !g.end && !g.pending && g.turn===g.me && !g.dice.length;
 }
-function turnWords(){return t('Du bist am Zug.','Your turn.');}
+function turnWords(player){return colour(player)+t(' ist am Zug.',' to move.');}
 function announceTurn(g,rollKey,withDice=false){
     if(!soundEnabled||!canRoll(g)||lastTurnKey===rollKey||document.hidden)return false;
     lastTurnKey=rollKey;
-    speak((withDice?rollWords(g.faces)+t('. Kein Zug möglich. ','. No legal move. '):'')+turnWords(),true);
+    speak((withDice?rollWords(g.faces)+t('. Kein Zug möglich. ','. No legal move. '):'')+turnWords(g.turn),true,withDice?320:0);
     return true;
 }
 function checkTurn(){
@@ -38,7 +38,7 @@ document.addEventListener('visibilitychange',checkTurn);
 function announceRoll(faces,blocked=false){
     speak(rollWords(faces)+(blocked?t('. Kein Zug möglich.','. No legal move.'):''));
 }
-function speak(words,turnOnly=false){
+function speak(words,turnOnly=false,delay=320){
     stopAnnouncement();
     if(!soundEnabled)return;
     const turnKey=turnOnly?lastTurnKey:null;
@@ -66,7 +66,7 @@ function speak(words,turnOnly=false){
             activeSpeech=utterance;
             synth.speak(utterance);
         }catch{activeSpeech=null;unavailable();}
-    },turnOnly&&words===turnWords()?0:320);
+    },delay);
 }
 function soundLabel(){
     $('sound').textContent=soundEnabled?t('Ton an','Sound on'):t('Ton aus','Sound off');
