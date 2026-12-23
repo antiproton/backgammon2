@@ -60,8 +60,8 @@
         pending=id;
         if(id)sessionStorage.setItem(pendingKey,id);
         else sessionStorage.removeItem(pendingKey);
-        button.querySelector('[lang="de"]').textContent=id?'Spielangebot abbrechen':'Spielangebot machen';
-        button.querySelector('[lang="en"]').textContent=id?'Cancel game offer':'Create game offer';
+        button.querySelector('[lang="de"]').textContent=id?'Spielangebot abbrechen':'Online-Spielangebot machen';
+        button.querySelector('[lang="en"]').textContent=id?'Cancel game offer':'Create online game offer';
         if(id){
             button.removeAttribute('aria-haspopup');
             resume.hidden=true;
