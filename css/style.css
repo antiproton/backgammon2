@@ -991,3 +991,13 @@ html { scrollbar-gutter: stable; }
 .turn-status-frame .turn-stone { flex: none; }
 /* The dice instruction is already included in the live board message. */
 .turn-status-frame #opening-hint { display: none; }
+
+.lobby-strip,#online-counts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.lobby-strip{margin-bottom:10px}
+.lobby-strip a{color:#ffdc95;font-weight:bold;text-decoration:none;border:1px solid #d5a477;padding:6px 12px;border-radius:6px;background:#23160c55}
+.lobby-strip a:hover{background:#61331e}
+.lobby-strip .language-switch{margin:0 0 0 auto}
+html[lang=de] .lobby-strip [lang=en],html[lang=en] .lobby-strip [lang=de]{display:none}
+#online-counts{font-size:14px;gap:5px 14px}
+#online-counts b{display:inline-block;color:#ffdc95;font-variant-numeric:tabular-nums;min-width:2ch}
+#online-counts.live:before{content:'';width:8px;height:8px;border-radius:50%;background:#90e8a9;margin-right:-7px}
