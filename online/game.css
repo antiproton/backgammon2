@@ -36,3 +36,24 @@ button:hover,.gold{background:#ffda91;color:#321b11}button:disabled{opacity:.6}
 #chat p{margin:4px 0}#connection{font-size:.88rem}#smiles button{padding:4px;margin:6px 2px}input{min-width:0;flex:1;cursor:text}
 footer{text-align:center;margin:15px}
 @media(max-width:900px){#room{grid-template-columns:100%}main{padding:7px}.table{padding:6px}body{font-size:14px}#board{border-width:3px}#board button{font-size:2cqw}#board .tray,#board .bar{font-size:1.9cqw}#board .target:after{border-width:1px}#chat{height:130px}}
+
+#board .roll-pair,#board .doubling {
+    position:absolute;top:50%;transform:translate(-50%,-50%);z-index:2;
+    display:flex;flex-direction:row;gap:1cqw;width:auto;cursor:default;
+}
+#board .roll-pair {left:70%;color:#25190e}
+#board .roll-pair.left {left:21%}
+#board .roll-pair:hover {background:transparent}
+#board .die,#board .doubling {
+    width:5.6cqw;height:5.6cqw;border-radius:1cqw;
+    background:linear-gradient(145deg,#fffef8,#eedaba);
+    border:1px solid #875b36;box-shadow:0 .35cqw .65cqw #35150080;
+}
+#board .die {display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:.65cqw;place-items:center}
+#board .die i {width:1.04cqw;height:1.04cqw;border-radius:50%;background:#281910}
+#board .die.used {opacity:.62}
+#board .roll-pair:not(:disabled),#board .doubling:not(:disabled){cursor:pointer;outline:.36cqw solid #206a4b;outline-offset:.25cqw;border-radius:1cqw}
+#board .roll-pair:disabled,#board .doubling:disabled{opacity:1;pointer-events:none}
+#board .doubling {left:45.64%;justify-content:center;align-items:center;font-size:2.55cqw;font-weight:800;background:#fff2cf;color:#432712}
+#board svg{z-index:3}
+#sound[aria-pressed=true]{color:#ffdc91}
