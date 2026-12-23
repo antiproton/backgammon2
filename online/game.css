@@ -30,7 +30,7 @@ button:hover,.gold{background:#ffda91;color:#321b11}button:disabled{opacity:.6}
 #board .target:after{content:"";position:absolute;top:48%;width:2cqw;height:2cqw;border-radius:50%;background:#11613a;border:2px solid white}
 #board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #controls{margin-top:12px;min-height:48px}
-#result{position:absolute;z-index:4;top:45%;left:50%;transform:translate(-50%,-50%);width:min(94%,420px);text-align:center;padding:20px;background:#153e32;border:2px solid #f5ce85;border-radius:12px;box-shadow:0 8px 40px #0007}
+#result,#doubleOffer{position:absolute;z-index:4;top:45%;left:50%;transform:translate(-50%,-50%);width:min(94%,420px);text-align:center;padding:20px;background:#153e32;border:2px solid #f5ce85;border-radius:12px;box-shadow:0 8px 40px #0007}
 #choices{justify-content:center}
 #chat{height:clamp(145px,28vh,330px);overflow:auto;background:#321c1680;padding:8px;overflow-wrap:anywhere;border-radius:6px}
 #chat p{margin:4px 0}#connection{font-size:.88rem}#smiles button{padding:4px;margin:6px 2px}input{min-width:0;flex:1;cursor:text}
@@ -57,3 +57,10 @@ footer{text-align:center;margin:15px}
 #board .doubling {left:45.64%;justify-content:center;align-items:center;font-size:2.55cqw;font-weight:800;background:#fff2cf;color:#432712}
 #board svg{z-index:3}
 #sound[aria-pressed=true]{color:#ffdc91}
+
+.board-wrap{position:relative}
+#doubleOffer{top:50%}
+#doubleChoices{justify-content:center}
+#doubleInfo{color:#ffdc91;margin:8px 0 14px}
+#doubleChoices:empty{display:none}
+@media(max-width:540px){#doubleOffer{padding:10px}#doubleTitle{font-size:1rem;margin:0}}
