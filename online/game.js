@@ -1,0 +1,210 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const key='bg2.online.'+location.pathname;
+let en=localStorage.getItem(key+'.lang')==='en';
+const t=(de,english)=>en?english:de;
+const colour=p=>p===1?t('Weiß','White'):t('Schwarz','Black');
+const label=n=>n===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+n;
+let token=localStorage.getItem(key);
+if(!token){
+    token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+    localStorage.setItem(key,token);
+}
+let game=null, lobby=null, selected=null, busy=false, pending=null, arrowTimer, errorTimer;
+let id=localStorage.getItem(key+'.room')||'';
+function message(s){
+    $('error').textContent=s;
+    clearTimeout(errorTimer);
+    errorTimer=setTimeout(()=>$('error').textContent='',5000);
+}
+function report(code){
+    const labels={
+        access:t('Kein Zugriff auf diese Partie.','Access denied.'),
+        gone:t('Partie abgelaufen oder zurückgezogen.','Game expired or withdrawn.'),
+        occupied:t('Bitte zuerst die laufende Partie öffnen.','Resume your current game first.'),
+        taken:t('Angebot nicht mehr verfügbar.','Offer no longer available.'),
+        stale:t('Spielstand geändert. Bitte erneut wählen.','Position changed. Please select again.'),
+        storage:t('Der private Spielordner ist nicht beschreibbar.','Private game storage unavailable.'),
+        slow:t('Bitte kurz warten.','Please wait a moment.'),
+        invalid:t('Aktion nicht möglich.','Action unavailable.'),
+        full:t('Lobby voll.','Lobby full.')
+    };
+    message(labels[code]||t('Verbindung unterbrochen. Neuer Versuch …','Connection lost. Retrying …'));
+}
+function setRoom(value){
+    id=value; game=null; selected=null;
+    localStorage.setItem(key+'.room',id);
+}
+function button(parent,text,handler,primary=false){
+    const el=document.createElement('button');
+    el.type='button'; el.textContent=text; el.onclick=handler;
+    if(primary)el.className='gold';
+    parent.append(el);return el;
+}
+async function request(action=id?'state':'list',extra={}){
+    if(busy){
+        if(!['state','list'].includes(action)&&!pending)pending=[action,{rev:game?.rev,...extra}];
+        return;
+    }
+    busy=true;
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),9000);
+    try{
+        const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-BG2-Online':'1'},
+            body:JSON.stringify({token,id,action,rev:game?.rev,...extra}),signal:controller.signal});
+        const data=await res.json();
+        if(data.error){
+            report(data.error);
+            if(['gone','access'].includes(data.error)){setRoom('');pending=null;showLobby();}
+            return;
+        }
+        if(action==='chat')$('message').value='';
+        if(data.cancelled||action==='leave'){setRoom('');showLobby();pending=['list',{}];return;}
+        if(action==='list'){lobby=data;showLobby();return;}
+        if(data.id!==id)setRoom(data.id);
+        const changed=!game||game.rev!==data.rev;
+        const moved=changed&&data.last&&(action==='move'||JSON.stringify(data.last)!==JSON.stringify(game?.last));
+        game=data;
+        if(changed){selected=null;render(moved);}
+        updateChat();
+    }catch{report('network');}
+    finally{
+        clearTimeout(timeout);busy=false;
+        if(pending){const args=pending;pending=null;request(...args);}
+    }
+}
+function view(section){
+    for(const name of ['lobby','waiting','room'])$(name).hidden=name!==section;
+}
+function showLobby(){
+    view('lobby');
+    if(!lobby)return;
+    $('presence').textContent='Online '+lobby.users+' · '+t('Aktive Partien ','Active games ')+lobby.active+' · '+t('Wartend ','Waiting ')+lobby.offers.length;
+    $('resume').hidden=!lobby.current;
+    $('offers').replaceChildren();
+    if(!lobby.offers.length)$('offers').textContent=t('Noch kein Angebot.','No offers yet.');
+    for(const row of lobby.offers)button($('offers'),label(row.target)+' · #'+row.id.slice(0,5)+' · '+(row.mine?t('Öffnen','Open'):t('Beitreten','Join')),()=>request('join',{id:row.id}));
+}
+function updateChat(){
+    if(!game?.ready)return;
+    $('connection').textContent=game.present?t('Gegenüber online','Opponent online'):t('Gegenüber offline','Opponent offline');
+    const chat=$('chat');
+    const last=game.chat.at(-1)?.[2]||0;
+    const stamp=game.id+last+en;
+    if(chat.dataset.stamp===stamp)return;
+    chat.dataset.stamp=stamp; chat.replaceChildren();
+    for(const [side,text] of game.chat){
+        const line=document.createElement('p');
+        line.textContent=colour(side)+' · '+text;chat.append(line);
+    }
+    chat.scrollTop=chat.scrollHeight;
+}
+function drawArrow([p,from,to]){
+    const board=$('board'),rect=board.getBoundingClientRect();
+    const center=(n,source)=>{
+        const field=$(n===0?'bar'+p:n===25?'off'+p:'pt'+n);
+        const stone=field.querySelector('.stone:last-child');
+        const b=(stone||field).getBoundingClientRect();
+        let y=b.top+b.height/2;
+        if(source&&n>0&&!stone)y=n>12?b.top+rect.width*.05:b.bottom-rect.width*.05;
+        return [b.left+b.width/2-rect.left-board.clientLeft,y-rect.top-board.clientTop];
+    };
+    const [x,y]=center(from,true),[u,v]=center(to,false);
+    const length=Math.hypot(u-x,v-y);
+    if(length<4)return;
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+    const h=Math.min(length*.4,rect.width*.031),w=h*.16;
+    path.setAttribute('d',`M0 ${-w} H${length-h} V${-h/2} L${length} 0 l${-h} ${h/2} V${w} H0 Z`);
+    path.setAttribute('transform',`translate(${x} ${y}) rotate(${Math.atan2(v-y,u-x)*180/Math.PI})`);
+    path.setAttribute('fill',p===1?'#80d4ff':'#ffb56c');path.setAttribute('stroke','#251a17');
+    svg.append(path);board.append(svg);clearTimeout(arrowTimer);arrowTimer=setTimeout(()=>svg.remove(),2000);
+}
+function pip(b,p){return 25*b.bar[p]+b.points.reduce((sum,n,i)=>sum+Math.max(n*p,0)*(p===1?i:25-i),0);}
+function drawBoard(){
+    const b=game.board,board=$('board');board.replaceChildren();
+    const moves=game.turn===game.me?game.moves:[];
+    function field(n,p,col,row,cls,text,count){
+        const el=button(board,text,()=>{
+            const move=moves.find(m=>m[0]===selected&&m[1]===n);
+            if(move&&n===25&&p!==game.me)return;
+            if(move){
+                const options=moves.filter(m=>m[0]===selected&&m[1]===n);
+                if(options.length>1){
+                    const controls=$('controls');controls.replaceChildren();
+                    for(const option of options)button(controls,t('Ausspielen mit ','Bear off with ')+option[2],()=>request('move',{move:option}),true);
+                    button(controls,t('Zurück','Back'),()=>{selected=null;render();});
+                }else request('move',{move});
+                return;
+            }
+            if(n===0&&p!==game.me)return;
+            selected=selected!==n&&moves.some(m=>m[0]===n)?n:null;render();
+        });
+        el.id=n===0?'bar'+p:n===25?'off'+p:'pt'+n;
+        el.className=cls;el.style.gridColumn=col;el.style.gridRow=row;
+        const enabled=n>0&&n<25||p===game.me;
+        if(enabled&&moves.some(m=>m[0]===n))el.classList.add(n===selected?'selected':'source');
+        if(enabled&&moves.some(m=>m[0]===selected&&m[1]===n))el.classList.add('target');
+        const limit=n===0||n===25?1:5;
+        for(let i=0;i<Math.min(limit,count);i++){
+            const stone=document.createElement('span');stone.className='stone'+(p<0?' black':'');
+            if(i===limit-1&&count>limit)stone.textContent=count;
+            el.append(stone);
+        }
+    }
+    for(let i=0;i<12;i++)for(const row of [1,2]){
+        const n=row===1?13+i:12-i;
+        field(n,Math.sign(b.points[n]),i+1+(i>=6?1:0),row,'point'+(row===2?' bottom':'')+(n%2?' light':''),n,Math.abs(b.points[n]));
+    }
+    for(const p of [-1,1]){
+        const row=p===1?2:1;
+        field(0,p,7,row,'bar','Bar',b.bar[p]);
+        field(25,p,14,row,'tray',colour(p)+' '+b.off[p]+'/15 · Pips '+pip(b,p),b.off[p]);
+    }
+}
+function render(moved=false){
+    const g=game;
+    if(!g.ready){view('waiting');$('waitingInfo').textContent=label(g.target)+' · #'+id.slice(0,5);return;}
+    view('room');drawBoard();
+    if(moved)drawArrow(g.last);
+    $('identity').textContent=t('Du spielst ','You play ')+colour(g.me);
+    $('score').textContent=label(g.target)+' · '+colour(1)+' '+g.score[1]+' – '+g.score[-1]+' '+colour(-1);
+    $('cube').textContent=g.crawford?'Crawford':'×'+g.cube+' · '+(g.owner?colour(g.owner):t('Mitte','Center'));
+    $('dice').textContent=g.faces.map(n=>'⚀⚁⚂⚃⚄⚅'[n-1]).join(' ')+(g.dice.length?' · '+g.dice.join(' / '):'');
+    const mine=g.turn===g.me,controls=$('controls');
+    controls.replaceChildren();$('result').hidden=!g.end;
+    $('status').textContent=g.end?t('Beendet','Finished'):g.pending?colour(g.turn)+t(' bietet Verdopplung an',' offers a double'):
+        (g.blocked?t('Kein Zug möglich. ','No legal move. '):'')+colour(g.turn)+(g.dice.length?t(' zieht',' to move'):t(' würfelt',' to roll'));
+    const act=(name,text)=>button(controls,text,()=>request(name),true);
+    if(g.end){
+        const end=g.end;
+        $('outcome').textContent=end.winner===g.me?t('Gewonnen','You won'):t('Verloren','You lost');
+        $('summary').textContent=(end.reason==='drop'?t('Verdopplung abgelehnt','Double declined'):end.reason==='resign'?t('Aufgabe','Resignation'):['',t('Einfach','Single'),'Gammon','Backgammon'][end.factor])+' · +'+end.points+' · '+g.score[1]+' – '+g.score[-1];
+        const choices=$('choices');choices.replaceChildren();
+        if(g.closed)choices.textContent=t('Spiel beendet','Game closed');
+        else if(g.votes.includes(g.me))choices.textContent=t('Warte auf Zustimmung …','Waiting for confirmation …');
+        else button(choices,end.match?t('Revanche','Rematch'):t('Nächste Partie','Next game'),()=>request('again'),true);
+        button(choices,t('Beenden','Exit'),()=>g.closed?back():request('leave'));
+    }else{
+        if(g.pending&&!mine){act('take',t('Annehmen','Take'));act('drop',t('Ablehnen','Drop'));}
+        if(mine&&!g.pending&&!g.dice.length){act('roll',t('Würfeln','Roll'));if(g.offer)act('double',t('Verdoppeln','Double'));}
+        button(controls,t('Aufgeben','Resign'),()=>{if(confirm(t('Diese Partie aufgeben?','Resign this game?')))request('resign');});
+    }
+}
+function back(){if(!busy){setRoom('');showLobby();request();}}
+$('back').onclick=back;
+$('cancel').onclick=()=>request('cancel');
+$('create').onclick=()=>request('create',{target:Number($('target').value)});
+$('resume').onclick=()=>request('state',{id:lobby.current});
+$('send').onsubmit=e=>{e.preventDefault();const text=$('message').value.trim();if(text)request('chat',{text});};
+for(const face of ['🙂','👏','🎲','👍','😉'])button($('smiles'),face,()=>{$('message').value+=face;$('message').focus();});
+function language(){
+    document.documentElement.lang=en?'en':'de';$('lang').textContent=en?'DE':'EN';
+    $('home').textContent=t('← Lokales Spiel','← Local game');
+    for(const el of document.querySelectorAll('[data-t]'))el.textContent=el.dataset.t.split('|')[+en];
+    const value=$('target').value||'1';
+    $('target').replaceChildren(...[1,3,5,7,9,11].map(n=>new Option(label(n),n)));
+    $('target').value=value;
+    if(game){render();updateChat();}else showLobby();
+}
+$('lang').onclick=()=>{en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
+language();request();setInterval(()=>request(),1250);
