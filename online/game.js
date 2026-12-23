@@ -125,6 +125,7 @@ if(!token){
     token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
     localStorage.setItem(key,token);
 }
+let resignPrompt=false, submitting=false;
 let game=null, lobby=null, selected=null, busy=false, pending=null, arrowTimer, errorTimer;
 let id=localStorage.getItem(key+'.room')||'';
 function message(s){
@@ -147,6 +148,7 @@ function report(code){
     message(labels[code]||t('Verbindung unterbrochen. Neuer Versuch …','Connection lost. Retrying …'));
 }
 function setRoom(value){
+    resignPrompt=submitting=false;
     stopAnnouncement();
     id=value; game=null; selected=null;
     localStorage.setItem(key+'.room',id);
@@ -191,11 +193,15 @@ async function request(action=id?'state':'list',extra={}){
         else if(moved&&game)playSound('move');
         else if(changed&&game?.ready&&data.cube!==game.cube)playSound('move');
         game=data;
-        if(changed){selected=null;render(moved);}
+        if(changed){
+            resignPrompt=submitting=false;
+            selected=null;render(moved);
+        }
         updateChat();
     }catch{report('network');}
     finally{
         clearTimeout(timeout);busy=false;
+        if(action==='resign'&&submitting){submitting=false;render();}
         if(pending){const args=pending;pending=null;request(...args);}
     }
 }
@@ -289,6 +295,15 @@ function drawBoard(){
         field(25,p,14,row,'tray',colour(p)+' '+b.off[p]+'/15 · Pips '+pip(b,p),b.off[p]);
     }
 }
+function dismissResign(){
+    if(!resignPrompt||submitting)return;
+    resignPrompt=false;
+    render();
+    $('controls').lastElementChild?.focus();
+}
+document.addEventListener('keydown',event=>{
+    if(event.key==='Escape')dismissResign();
+});
 function render(moved=false){
     const g=game;
     if(!g.ready){view('waiting');$('waitingInfo').textContent=label(g.target)+' · #'+id.slice(0,5);return;}
@@ -299,7 +314,9 @@ function render(moved=false){
     $('cube').textContent=g.crawford?'Crawford':'×'+g.cube+' · '+(g.owner?colour(g.owner):t('Mitte','Center'));
     $('dice').textContent=g.dice.length?t('Übrig: ','Left: ')+g.dice.join(' / '):t('Letzter Wurf: ','Last roll: ')+g.faces.join(' + ');
     const mine=g.turn===g.me,controls=$('controls');
-    controls.replaceChildren();$('result').hidden=!g.end;
+    controls.replaceChildren();
+    $('result').hidden=!g.end&&!resignPrompt;
+    $('board').inert=!!g.end||resignPrompt;
     $('status').textContent=g.end?t('Beendet','Finished'):g.pending?colour(g.turn)+t(' bietet Verdopplung an',' offers a double'):
         (g.blocked?t('Kein Zug möglich. ','No legal move. '):'')+colour(g.turn)+(g.dice.length?t(' zieht',' to move'):t(' würfelt',' to roll'));
     const act=(name,text)=>button(controls,text,()=>request(name),true);
@@ -312,10 +329,23 @@ function render(moved=false){
         else if(g.votes.includes(g.me))choices.textContent=t('Warte auf Zustimmung …','Waiting for confirmation …');
         else button(choices,end.match?t('Revanche','Rematch'):t('Nächste Partie','Next game'),()=>request('again'),true);
         button(choices,t('Beenden','Exit'),()=>g.closed?back():request('leave'));
+        choices.querySelector('button')?.focus({preventScroll:true});
+    }else if(resignPrompt){
+        $('outcome').textContent=t('Diese Partie aufgeben?','Resign this game?');
+        $('summary').textContent=colour(-g.me)+' +'+g.cube;
+        const choices=$('choices');choices.replaceChildren();
+        if(submitting){choices.textContent=t('Bitte warten …','Please wait …');return;}
+        button(choices,t('Ja, aufgeben','Yes, resign'),()=>{
+            if(submitting||pending)return;
+            submitting=true;
+            render();
+            request('resign');
+        });
+        button(choices,t('Abbrechen','Cancel'),dismissResign,true).focus({preventScroll:true});
     }else{
         if(g.pending&&!mine){act('take',t('Annehmen','Take'));act('drop',t('Ablehnen','Drop'));}
         if(mine&&!g.pending&&!g.dice.length){act('roll',t('Würfeln','Roll'));if(g.offer)act('double',t('Verdoppeln','Double'));}
-        button(controls,t('Aufgeben','Resign'),()=>{if(confirm(t('Diese Partie aufgeben?','Resign this game?')))request('resign');});
+        button(controls,t('Aufgeben','Resign'),()=>{resignPrompt=true;render();});
     }
 }
 function back(){if(!busy){setRoom('');showLobby();request();}}
