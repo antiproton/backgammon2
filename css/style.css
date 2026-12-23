@@ -1006,16 +1006,18 @@ html[lang=de] .lobby-strip [lang=en],html[lang=en] .lobby-strip [lang=de]{displa
 #open-offers,#offer-list button{font:inherit;color:#ffe1a3;background:#332619;border:1px solid #d5a477;border-radius:6px;padding:6px 9px;cursor:pointer}
 #open-offers:disabled{background:transparent;color:inherit;border-color:transparent;cursor:default}
 #open-offers:enabled:hover,#offer-list button:hover{background:#784627}
-#offer-list{position:absolute;top:calc(100% + 5px);left:0;z-index:60;background:#291c13;border:1px solid #bd895d;padding:7px;border-radius:8px;box-shadow:0 6px 14px #0006;max-height:45vh;overflow:auto;width:max-content;max-width:min(310px,80vw)}
-#offer-list button{display:block;width:100%;text-align:left}
-#offer-list button+button{margin-top:5px}
+#offer-list{overflow:auto;max-height:48vh;margin-bottom:16px}
+#offer-list button{box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#103128;color:#fff4db;padding:12px}
+#offer-list button+button{margin-top:8px}
+#offer-list small{display:block;font-weight:400;margin-top:4px}
+#offer-list strong{background:#ffda91;color:#37200e;padding:7px 10px;border-radius:6px;font-size:.9em}
 @media(max-width:900px){#online-counts .offer-picker{position:static}#online-counts{position:relative}}
 
-#offer-dialog{width:min(420px,94vw);padding:24px;color:#fff4db;background:#153e32;border:2px solid #e4b979;border-radius:14px;box-shadow:0 12px 50px #0009;text-align:left}
-#offer-dialog::backdrop{background:#0b130fb3}
-#offer-dialog small{color:#ffdc95;font-weight:600}
-#offer-title{margin:4px 0 18px;font-size:1.45rem}
-#offer-target,#offer-dialog button{font:inherit;padding:9px 12px;background:#113228;color:inherit;border:1px solid #deb881;border-radius:6px;cursor:pointer}
+#incoming-offers,#offer-dialog{box-sizing:border-box;width:min(468px,94vw);padding:24px;color:#fff4db;background:#153e32;border:2px solid #e4b979;border-radius:14px;box-shadow:0 12px 50px #0009;text-align:left}
+#incoming-offers::backdrop,#offer-dialog::backdrop{background:#0b130fb3}
+#incoming-offers small,#offer-dialog small{color:#ffdc95;font-weight:600}
+#incoming-title,#offer-title{margin:4px 0 18px;font-size:1.45rem}
+#incoming-offers form button,#offer-target,#offer-dialog button{font:inherit;padding:9px 12px;background:#113228;color:inherit;border:1px solid #deb881;border-radius:6px;cursor:pointer}
 #offer-target{display:block;width:100%;margin-top:5px}
 #offer-info{color:#e6e9df;line-height:1.55}
 #offer-error{color:#ffc7a6}
