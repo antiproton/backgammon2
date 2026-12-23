@@ -974,3 +974,20 @@ body.background-4 {
 .bar-stack .stone[data-total]::after{content:attr(data-total);position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;font:bold 13px system-ui;pointer-events:none}
 .bot-icon{display:flex;align-items:center;gap:3px}
 .bot-level{font-size:1em}
+
+/* Keep the opening message from resizing the board. */
+html { scrollbar-gutter: stable; }
+.game-frame { grid-template-columns: minmax(0, 1fr); }
+.game-frame .game { min-width: 0; }
+.turn-panel .turn-status-frame {
+    flex: 0 0 140px;
+    min-height: 0;
+    gap: 4px;
+    padding: 5px 2px;
+    line-height: 1.15;
+    font-size: clamp(11px, 1.15vw, 13px);
+    overflow: auto;
+}
+.turn-status-frame .turn-stone { flex: none; }
+/* The dice instruction is already included in the live board message. */
+.turn-status-frame #opening-hint { display: none; }
