@@ -19,10 +19,10 @@ function rollWords([a,b]){
     const numbers=en?['','one','two','three','four','five','six']:['','eins','zwei','drei','vier','fünf','sechs'];
     return a===b?t('Pasch ','Double ')+numbers[a]:numbers[a]+t(' und ',' and ')+numbers[b];
 }
-function announceRoll(faces){
+function announceRoll(faces,blocked=false){
     stopAnnouncement();
     if(!soundEnabled)return;
-    const words=rollWords(faces);
+    const words=rollWords(faces)+(blocked?t('. Kein Zug möglich.','. No legal move.'):'');
     // Let the last dice hit finish before speaking.
     speechTimer=setTimeout(()=>{
         if(!soundEnabled)return;
@@ -188,7 +188,7 @@ async function request(action=id?'state':'list',extra={}){
         if(data.ready)lastRollKey=rollKey;
         if(changed&&rolled){
             // Two browser profiles on one computer should not speak in unison.
-            if(document.hasFocus()&&!document.hidden){playSound('dice');announceRoll(data.faces);}
+            if(document.hasFocus()&&!document.hidden){playSound('dice');announceRoll(data.faces,data.blocked);}
         }
         else if(moved&&game)playSound('move');
         else if(changed&&game?.ready&&data.cube!==game.cube)playSound('move');
