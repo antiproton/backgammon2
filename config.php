@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.4.0-dev.20
+ * Version:           0.4.0-dev.21
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -27,7 +27,8 @@ declare(strict_types=1);
 $lobby = [
     'order' => 'oldest',          // oldest = älteste zuerst, newest = neueste zuerst
     'show_wait' => true,          // Wartezeit anzeigen / show waiting time
-    'direct_join' => true,        // Einzelangebot direkt öffnen / open a single offer directly
+    'auto_show_offers' => true,   // Neue Angebote anzeigen / show incoming offers
+    'direct_join' => false,        // Einzelangebot direkt öffnen / open a single offer directly
     'offer_seconds' => 3600,      // Lebensdauer ab Erstellung / offer lifetime
     'offline_seconds' => 30,      // Ohne Kontakt ausblenden / hide offline players
     'idle_seconds' => 3600,       // Spiel und Chat bei Inaktivität löschen / game and chat expiry
