@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.17 (development)
+**Version:** 0.4.0-dev.18 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. [Open the online lobby](online.php).
 
@@ -8,11 +8,11 @@ Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproto
 
 Click “Waiting players” to join a single offer directly or choose a game from the list.
 
-The home page counts browser profiles seen within 30 seconds, games with both players present and open offers.
+In `config.php`, `$lobby` controls sorting (`oldest` or `newest`), waiting time display (mm:ss), direct joins, match targets, offer lifetime, offline and game timeouts (seconds), and refresh intervals (milliseconds). Keep refresh intervals shorter than the offline timeout.
 
 Create an offer and join from a separate browser profile. The host plays White. The higher opening roll starts. Return using the same profile to retain your browser key. Both players must agree to play again.
 
-Use PHP 8.1+ and HTTPS when hosted. Set `BG2_ONLINE_DIR` to a private writable directory outside all web roots. XAMPP defaults to `C:\xampp\bg2-online-<id>`. The next request removes games after one hour without moves or chat. For cleanup without traffic, run `php online/cleanup.php` with the same explicit directory. Compare rules with `node online/rules-test.cjs`.
+Use PHP 8.1+ and HTTPS when hosted. Set `BG2_ONLINE_DIR` to a private writable directory outside all web roots. XAMPP defaults to `C:\xampp\bg2-online-<id>`. By default, the next request removes games after one hour without moves or chat. For cleanup without traffic, run `php online/cleanup.php` with the same explicit directory. Compare rules with `node online/rules-test.cjs`.
 
 With sound on, the browser announces online rolls in the selected language if a speech voice is available.
 
