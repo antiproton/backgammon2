@@ -192,7 +192,7 @@ async function request(action=id?'state':'list',extra={}){
     const timeout=setTimeout(()=>controller.abort(),9000);
     try{
         const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-BG2-Online':'1'},
-            body:JSON.stringify({token,id,action,rev:game?.rev,...extra}),signal:controller.signal});
+            body:JSON.stringify({token,presence:window.bg2Presence,id,action,rev:game?.rev,...extra}),signal:controller.signal});
         const data=await res.json();
         if(data.error){
             report(data.error);
