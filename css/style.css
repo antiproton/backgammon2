@@ -1001,3 +1001,12 @@ html[lang=de] .lobby-strip [lang=en],html[lang=en] .lobby-strip [lang=de]{displa
 #online-counts{font-size:14px;gap:5px 14px}
 #online-counts b{display:inline-block;color:#ffdc95;font-variant-numeric:tabular-nums;min-width:2ch}
 #online-counts.live:before{content:'';width:8px;height:8px;border-radius:50%;background:#90e8a9;margin-right:-7px}
+
+.offer-picker{position:relative}
+#open-offers,#offer-list button{font:inherit;color:#ffe1a3;background:#332619;border:1px solid #d5a477;border-radius:6px;padding:6px 9px;cursor:pointer}
+#open-offers:disabled{background:transparent;color:inherit;border-color:transparent;cursor:default}
+#open-offers:enabled:hover,#offer-list button:hover{background:#784627}
+#offer-list{position:absolute;top:calc(100% + 5px);left:0;z-index:60;background:#291c13;border:1px solid #bd895d;padding:7px;border-radius:8px;box-shadow:0 6px 14px #0006;max-height:45vh;overflow:auto;width:max-content;max-width:min(310px,80vw)}
+#offer-list button{display:block;width:100%;text-align:left}
+#offer-list button+button{margin-top:5px}
+@media(max-width:900px){#online-counts .offer-picker{position:static}#online-counts{position:relative}}
