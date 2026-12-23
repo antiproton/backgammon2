@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             index.php
- * Version:           0.4.0-dev.12
+ * Version:           0.4.0-dev.13
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.4.0-dev.12">
-        <script src="core/rules.js?v=0.4.0-dev.12" defer></script>
+        <link rel="stylesheet" href="css/style.css?v=0.4.0-dev.13">
+        <script src="core/rules.js?v=0.4.0-dev.13" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.7-f1" defer></script>
-        <script src="core/engines.js?v=0.4.0-dev.12" defer></script>
-        <script src="core/match.js?v=0.4.0-dev.12" defer></script>
-        <script src="core/cube-bot.js?v=0.4.0-dev.12" defer></script>
-        <script src="js/bot-elo-store.js?v=12" defer></script><script src="js/backgammon.js?v=0.4.0-dev.12" defer>
+        <script src="core/engines.js?v=0.4.0-dev.13" defer></script>
+        <script src="core/match.js?v=0.4.0-dev.13" defer></script>
+        <script src="core/cube-bot.js?v=0.4.0-dev.13" defer></script>
+        <script src="js/bot-elo-store.js?v=12" defer></script><script src="js/backgammon.js?v=0.4.0-dev.13" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -148,7 +148,7 @@ $languages = [
                 </aside>
             </div>
             <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a> &nbsp;|&nbsp; <a href="adaptive.php#memory" style="color:inherit">Bot-Speicher</a> &nbsp;|&nbsp; <a href="systemtests.php" style="color:inherit">Systemtests</a></p>
-            <footer>Version 0.4.0-dev.12 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
+            <footer>Version 0.4.0-dev.13 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
             </div>
             <section class="controls">
                 <button id="roll">Würfeln</button>
