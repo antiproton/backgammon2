@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.2 (development)
+**Version:** 0.4.0-dev.3 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. [Open the online lobby](online.php).
 
@@ -9,6 +9,8 @@ Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproto
 Create an offer and join from a separate browser profile. The host plays White. The higher opening roll starts. Return using the same profile to retain your browser key. Both players must agree to play again.
 
 Use PHP 8.1+ and HTTPS when hosted. Set `BG2_ONLINE_DIR` to a private writable directory outside all web roots. XAMPP defaults to `C:\xampp\bg2-online-<id>`. The next request removes games after one hour without moves or chat. For cleanup without traffic, run `php online/cleanup.php` with the same explicit directory. Compare rules with `node online/rules-test.cjs`.
+
+With sound on, the browser announces online rolls in the selected language if a speech voice is available.
 
 ## [Bot storage](adaptive.php#memory)
 
