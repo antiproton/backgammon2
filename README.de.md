@@ -1,12 +1,12 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.18 (Entwicklung)
+**Version:** 0.4.0-dev.19 (Entwicklung)
 
-Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. [Online-Lobby öffnen](online.php).
+Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. [Startseite](index.php).
 
 ## Online spielen
 
-Ein Klick auf „Wartende Spieler“ öffnet ein einzelnes Angebot direkt oder zeigt die Auswahl bei mehreren Angeboten.
+Über „Spielangebot machen“ Spielmodus wählen und mit „Spiel anbieten“ bestätigen. „Online-Partie öffnen“ führt zurück zum Spiel. Ein Klick auf „Wartende Spieler“ öffnet ein einzelnes Angebot direkt oder zeigt die Auswahl bei mehreren Angeboten.
 
 In `config.php` steuert `$lobby` die Reihenfolge (`oldest` oder `newest`), Wartezeitanzeige (mm:ss), Direktbeitritt, Matchziele, Angebotsdauer, Offline- und Spielzeitlimits (Sekunden) und Aktualisierung (Millisekunden). Die Intervalle müssen kürzer als das Offline-Limit sein.
 
