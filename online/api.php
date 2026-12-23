@@ -17,12 +17,15 @@ $input=json_decode(file_get_contents('php://input',false,null,0,4096),true,8);
 $token=$input['token']??null; $action=$input['action']??null;
 if (!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token)||!is_string($action)) fail('invalid');
 $key=hash('sha256',$token);
+$browser=$input['presence']??$token;
+if (!is_string($browser)||!preg_match('/^[a-f0-9]{64}$/D',$browser)) fail('invalid');
+$visitor=hash('sha256',$browser);
 try {
     [$dir,$lock]=storage();
     $index=sweep($dir);
     $now=time(); $live=$now-30;
-    if (count($index['users'])>=500 && !isset($index['users'][$key])) fail('full',503);
-    $index['users'][$key]=$now;
+    if (count($index['users'])>=500 && !isset($index['users'][$visitor])) fail('full',503);
+    $index['users'][$visitor]=$now;
     $rooms=&$index['rooms'];
     $id=$input['id']??'';
     $current=null;
@@ -32,16 +35,17 @@ try {
             if ($current===null || $row['at']>$rooms[$current]['at']) $current=$rid;
         }
     }
-    if ($action==='list') {
+    if ($action==='list'||$action==='presence') {
         $offers=[]; $active=0;
         foreach ($rooms as $rid=>$row) {
             if ($row['ended']) continue;
             $players=$row['keys'];
-            if (($index['users'][$players[1]]??0)<=$live) continue;
+            if (($row['seen'][1]??0)<=$live) continue;
             if (!isset($players[-1])) $offers[]=['id'=>$rid,'target'=>$row['target'],'mine'=>$players[1]===$key];
             elseif (($row['seen'][1]??0)>$live && ($row['seen'][-1]??0)>$live) $active++;
         }
         saveJson($dir.'/lobby.json',$index);
+        if ($action==='presence') reply(['users'=>count($index['users']),'active'=>$active,'waiting'=>count($offers)]);
         reply(['users'=>count($index['users']),'active'=>$active,'offers'=>$offers,'current'=>$current]);
     }
     if ($action==='create') {
@@ -58,7 +62,7 @@ try {
         $g=loadJson($dir.'/room-'.$id.'.json');
         $me=array_search($key,$g['keys'],true);
         if ($action==='join' && !$me) {
-            if (isset($g['keys'][-1])||($index['users'][$g['keys'][1]]??0)<=$live) fail('taken',409);
+            if (isset($g['keys'][-1])||($rooms[$id]['seen'][1]??0)<=$live) fail('taken',409);
             if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
             $me=-1; $g['keys'][-1]=$key; beginRound($g);
         } elseif (!$me) fail('access',403);
