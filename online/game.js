@@ -196,7 +196,8 @@ async function request(action=id?'state':'list',extra={}){
         const otherVoted=game?.end && data.end && !data.closed &&
             !data.votes.includes(data.me) && data.votes.length===1 && game.votes.length===0;
         game=data;
-        if(changed && !otherVoted){
+        if(changed && otherVoted)showInvitation(game);
+        else if(changed){
             resignPrompt=submitting=false;
             selected=null;render(moved);
         }
@@ -302,6 +303,11 @@ function drawBoard(){
         field(25,p,14,row,'tray',colour(p)+' '+b.off[p]+'/15 · Pips '+pip(b,p),b.off[p]);
     }
 }
+function showInvitation(g){
+    // Update labels in place so a pending pointer-up still hits the same button.
+    $('outcome').textContent=g.end.match?t('Revanche angeboten','Rematch offered'):t('Nächste Partie?','Next game?');
+    $('choices').querySelector('.gold').textContent=t('Annehmen','Accept');
+}
 function dismissResign(){
     if(!resignPrompt||submitting)return;
     resignPrompt=false;
@@ -340,7 +346,9 @@ function render(moved=false){
                 again.disabled=true;
                 request('again');
             },true);
+            again.style.width='9.5em';
             again.disabled=voted;
+            if(!voted&&g.votes.includes(-g.me))showInvitation(g);
             if(voted)$('outcome').textContent=t('Warte auf Zustimmung …','Waiting for confirmation …');
         }
         button(choices,t('Beenden','Exit'),()=>g.closed?back():request('leave'));
