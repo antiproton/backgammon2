@@ -278,9 +278,9 @@ function drawBoard(){
         }
     }
     for(let i=0;i<12;i++)for(const row of [1,2]){
-        // Rotate positions, keeping server point IDs and labels intact.
-        const position=row===1?13+i:12-i;
-        const n=game.me===1?position:(position>12?position-12:position+12);
+        // Both players see their own starting pair at bottom right.
+        const whitePoint=row===2?13+i:12-i;
+        const n=game.me===1?whitePoint:25-whitePoint;
         field(n,Math.sign(b.points[n]),i+1+(i>=6?1:0),row,'point'+(row===2?' bottom':'')+(n%2?' light':''),n,Math.abs(b.points[n]));
     }
     for(const p of [-1,1]){
