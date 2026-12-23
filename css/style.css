@@ -994,8 +994,8 @@ html { scrollbar-gutter: stable; }
 
 .lobby-strip,#online-counts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
 .lobby-strip{margin-bottom:10px}
-.lobby-strip a{color:#ffdc95;font-weight:bold;text-decoration:none;border:1px solid #d5a477;padding:6px 12px;border-radius:6px;background:#23160c55}
-.lobby-strip a:hover{background:#61331e}
+.lobby-strip a,#make-offer{font-size:16px;cursor:pointer;color:#ffdc95;font-weight:bold;text-decoration:none;border:1px solid #d5a477;padding:6px 12px;border-radius:6px;background:#23160c55}
+.lobby-strip a:hover,#make-offer:hover{background:#61331e}
 .lobby-strip .language-switch{margin:0 0 0 auto}
 html[lang=de] .lobby-strip [lang=en],html[lang=en] .lobby-strip [lang=de]{display:none}
 #online-counts{font-size:14px;gap:5px 14px}
@@ -1010,3 +1010,14 @@ html[lang=de] .lobby-strip [lang=en],html[lang=en] .lobby-strip [lang=de]{displa
 #offer-list button{display:block;width:100%;text-align:left}
 #offer-list button+button{margin-top:5px}
 @media(max-width:900px){#online-counts .offer-picker{position:static}#online-counts{position:relative}}
+
+#offer-dialog{width:min(420px,94vw);padding:24px;color:#fff4db;background:#153e32;border:2px solid #e4b979;border-radius:14px;box-shadow:0 12px 50px #0009;text-align:left}
+#offer-dialog::backdrop{background:#0b130fb3}
+#offer-dialog small{color:#ffdc95;font-weight:600}
+#offer-title{margin:4px 0 18px;font-size:1.45rem}
+#offer-target,#offer-dialog button{font:inherit;padding:9px 12px;background:#113228;color:inherit;border:1px solid #deb881;border-radius:6px;cursor:pointer}
+#offer-target{display:block;width:100%;margin-top:5px}
+#offer-info{color:#e6e9df;line-height:1.55}
+#offer-error{color:#ffc7a6}
+.offer-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+#offer-dialog #publish-offer{background:#ffda91;color:#37200e;font-weight:bold}
