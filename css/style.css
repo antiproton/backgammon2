@@ -1006,9 +1006,10 @@ html[lang=de] .lobby-strip [lang=en],html[lang=en] .lobby-strip [lang=de]{displa
 #open-offers,#offer-list button{font:inherit;color:#ffe1a3;background:#332619;border:1px solid #d5a477;border-radius:6px;padding:6px 9px;cursor:pointer}
 #open-offers:disabled{background:transparent;color:inherit;border-color:transparent;cursor:default}
 #open-offers:enabled:hover,#offer-list button:hover{background:#784627}
-#offer-list{overflow:auto;max-height:48vh;margin-bottom:16px}
-#offer-list button{box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#103128;color:#fff4db;padding:12px}
-#offer-list button+button{margin-top:8px}
+#offer-list{display:flex;flex-direction:column;gap:8px;overflow-x:hidden;overflow-y:auto;max-height:48vh;margin-bottom:16px}
+#offer-list button{box-sizing:border-box;margin:0;flex:none;display:flex;flex-wrap:wrap;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#103128;color:#fff4db;padding:12px}
+#offer-list button:focus-visible{outline-offset:-3px}
+#offer-list button span{min-width:0;overflow-wrap:anywhere}
 #offer-list small{display:block;font-weight:400;margin-top:4px}
 #offer-list strong{background:#ffda91;color:#37200e;padding:7px 10px;border-radius:6px;font-size:.9em}
 @media(max-width:900px){#online-counts .offer-picker{position:static}#online-counts{position:relative}}
