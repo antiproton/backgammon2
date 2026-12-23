@@ -1,14 +1,14 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.20 (development)
+**Version:** 0.4.0-dev.21 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. [Home](index.php).
 
 ## Online play
 
-Choose “Create game offer” on the home page, select a game type and click “Publish offer”. The same button now cancels the offer in one click. The game opens automatically when someone joins. Use “Resume online game” to return. Click “Waiting players” to join a single offer directly or choose a game from the list.
+Choose “Create game offer” on the home page, select a game type and click “Publish offer”. The same button now cancels the offer in one click. The game opens automatically when someone joins. Use “Resume online game” to return. New offers open the “Open game offers” window automatically. Select “Waiting players” to reopen it and “Join” to play.
 
-In `config.php`, `$lobby` controls sorting (`oldest` or `newest`), waiting time display (mm:ss), direct joins, match targets, offer lifetime, offline and game timeouts (seconds), and refresh intervals (milliseconds). Keep refresh intervals shorter than the offline timeout.
+In `config.php`, `$lobby` controls sorting (`oldest` or `newest`), waiting time display (mm:ss), automatic display (`auto_show_offers`), direct joins (`direct_join`), match targets, offer lifetime, offline and game timeouts (seconds), and refresh intervals (milliseconds). Keep refresh intervals shorter than the offline timeout.
 
 Create an offer and join from a separate browser profile. The host plays White. The higher opening roll starts. Return using the same profile to retain your browser key. Both players must agree to play again.
 
