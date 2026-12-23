@@ -144,57 +144,52 @@
             refresh();
         }
     });
-    function toggle(open){
-        list.hidden=!open;
-        trigger.setAttribute('aria-expanded',String(open));
-    }
-    function label(row){
-        const mode=row.target===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+row.target;
-        return mode+' · '+(row.mine?t('Öffnen','Open'):t('Beitreten','Join'));
+    const incoming=document.getElementById('incoming-offers');
+    let occupied=false;
+    function showOffers(){
+        if(!occupied&&!pending&&!joining&&offers.length&&!document.querySelector('dialog[open]'))incoming.showModal();
     }
     function choose(row){
         if(joining)return;
-        if(pending||row.mine)return;
+        if(occupied||pending||row.mine)return;
         saveLanguage();
         joining=true;
-        toggle(false);
+        incoming.close();
         sessionStorage.setItem(seatKey+'.offer',row.id);
         location.assign('online.php');
     }
     function paintOffers(){
-        const next=document.documentElement.lang+JSON.stringify(offers);
+        const next=JSON.stringify([document.documentElement.lang,occupied,pending,offers]);
         if(signature===next)return;
         signature=next;
-        trigger.disabled=!!pending||!offers.length;
-        if(pending){
-            toggle(false);
+        trigger.disabled=occupied||!!pending||!offers.length;
+        const action=document.getElementById('offer-action');
+        action.textContent='';
+        if(trigger.disabled){
+            incoming.close();
             list.replaceChildren();
-            const action=document.getElementById('offer-action');
-            action.textContent='';
             const mine=offers.find(row=>row.mine);
             if(mine)addWait(action,mine);
             return;
         }
-        const single=offers.length===1&&settings.direct_join;
-        const action=document.getElementById('offer-action');
-        action.textContent=single?' · '+label(offers[0]):offers.length?' ▾':'';
-        if(single)addWait(action,offers[0]);
-        if(single||!offers.length)toggle(false);
-        list.replaceChildren();
-        if(!single)for(const row of offers){
+        const rows=offers.map(row=>{
             const item=document.createElement('button');
             item.type='button';
-            item.textContent='#'+row.id.slice(0,5)+' · '+label(row);
+            const details=document.createElement('span');
+            details.textContent=row.target===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+row.target;
+            const meta=document.createElement('small');
+            meta.textContent='#'+row.id.slice(0,5);
+            addWait(meta,row);
+            details.append(meta);
+            const join=document.createElement('strong');
+            join.textContent=t('Beitreten','Join');
+            item.append(details,join);
             item.onclick=()=>choose(row);
-            list.append(item);
-            addWait(item,row);
-        }
+            return item;
+        });
+        list.replaceChildren(...rows);
     }
-    trigger.onclick=()=>offers.length===1&&settings.direct_join?choose(offers[0]):toggle(list.hidden);
-    document.addEventListener('click',event=>{if(!trigger.parentElement.contains(event.target))toggle(false);});
-    document.addEventListener('keydown',event=>{
-        if(event.key==='Escape'&&!list.hidden){toggle(false);trigger.focus();}
-    });
+    trigger.onclick=()=>offers.length===1&&settings.direct_join?choose(offers[0]):showOffers();
     new MutationObserver(paintOffers).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     async function refresh(){
         if(busy||changing)return;
@@ -225,9 +220,12 @@
         syncLobbyTime(counts.now);
         resume.hidden=!!pending||!counts.current;
         resume.onclick=e=>{e.preventDefault();if(counts?.current)resumeGame(counts.current);};
-        offers=counts?.offers||[];
-        if(counts)counts.waiting=offers.length;
+        const previous=new Set(offers.map(row=>row.id));
+        occupied=counts.occupied;
+        offers=counts.offers;
+        counts.waiting=offers.length;
         paintOffers();
+        if(settings.auto_show_offers&&offers.some(row=>!row.mine&&!previous.has(row.id)))showOffers();
         for(const name of ['users','active','waiting']){
             const element=document.getElementById('online-'+name);
             const value=String(counts?.[name]??'–');
