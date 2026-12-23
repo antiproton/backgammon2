@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             index.php
- * Version:           0.4.0-dev.18
+ * Version:           0.4.0-dev.19
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -39,13 +39,13 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.4.0-dev.18">
-        <script src="core/rules.js?v=0.4.0-dev.18" defer></script>
+        <link rel="stylesheet" href="css/style.css?v=0.4.0-dev.19">
+        <script src="core/rules.js?v=0.4.0-dev.19" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.7-f1" defer></script>
-        <script src="core/engines.js?v=0.4.0-dev.18" defer></script>
-        <script src="core/match.js?v=0.4.0-dev.18" defer></script>
-        <script src="core/cube-bot.js?v=0.4.0-dev.18" defer></script>
-        <script src="js/bot-elo-store.js?v=12" defer></script><script src="js/backgammon.js?v=0.4.0-dev.18" defer>
+        <script src="core/engines.js?v=0.4.0-dev.19" defer></script>
+        <script src="core/match.js?v=0.4.0-dev.19" defer></script>
+        <script src="core/cube-bot.js?v=0.4.0-dev.19" defer></script>
+        <script src="js/bot-elo-store.js?v=12" defer></script><script src="js/backgammon.js?v=0.4.0-dev.19" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -56,7 +56,22 @@ $languages = [
                 </header>
             <?php endif; ?>
             <div class="lobby-strip">
-                <a href="online.php"><span lang="de">Mensch vs. Mensch</span><span lang="en">Human vs. Human</span> · Lobby</a>
+                <button type="button" id="make-offer" aria-haspopup="dialog"><span lang="de">Spielangebot machen</span><span lang="en">Create game offer</span></button>
+                <a href="online.php" id="resume-online" hidden><span lang="de">Online-Partie öffnen</span><span lang="en">Resume online game</span></a>
+                <dialog id="offer-dialog" aria-labelledby="offer-title">
+                    <form id="offer-form">
+                        <small><span lang="de">Mensch vs. Mensch</span><span lang="en">Human vs. Human</span></small>
+                        <h2 id="offer-title"><span lang="de">Spielangebot machen</span><span lang="en">Create game offer</span></h2>
+                        <label for="offer-target"><span lang="de">Spielmodus</span><span lang="en">Game type</span></label>
+                        <select id="offer-target" autofocus required></select>
+                        <p id="offer-info"></p>
+                        <p id="offer-error" role="alert"></p>
+                        <div class="offer-actions">
+                            <button type="button" id="cancel-offer"><span lang="de">Abbrechen</span><span lang="en">Cancel</span></button>
+                            <button type="submit" id="publish-offer"><span lang="de">Spiel anbieten</span><span lang="en">Publish offer</span></button>
+                        </div>
+                    </form>
+                </dialog>
                 <div id="online-counts">
                     <span><span lang="de">Spieler online</span><span lang="en">Players online</span> <b id="online-users">–</b></span>
                     <span><span lang="de">Aktive Partien</span><span lang="en">Active games</span> <b id="online-active">–</b></span>
@@ -65,7 +80,7 @@ $languages = [
                         <div id="offer-list" hidden></div>
                     </div>
                 </div>
-                <script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4018" defer></script>
+                <script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4019" defer></script>
             <?php if ($config['language_switch_enabled'] ?? false): ?>
                 <div class="language-switch"><label for="language-select">Deutsch / English</label> <select id="language-select"><option value="de">Deutsch</option><option value="en">English</option></select></div>
             <?php endif; ?>
@@ -157,7 +172,7 @@ $languages = [
                 </aside>
             </div>
             <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a> &nbsp;|&nbsp; <a href="adaptive.php#memory" style="color:inherit">Bot-Speicher</a> &nbsp;|&nbsp; <a href="systemtests.php" style="color:inherit">Systemtests</a></p>
-            <footer>Version 0.4.0-dev.18 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
+            <footer>Version 0.4.0-dev.19 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
             </div>
             <section class="controls">
                 <button id="roll">Würfeln</button>
