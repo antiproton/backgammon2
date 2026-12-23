@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Backgammon 2 · Online</title><link rel="stylesheet" href="online/game.css?v=4002">
-<script src="online/game.js?v=4007" defer></script></head>
+<script src="online/game.js?v=4008" defer></script></head>
 <body><main>
 <header><a href="index.php" id="home"></a><strong>Backgammon 2 · Online</strong><div class="row"><button id="sound" aria-pressed="true"></button><button id="lang">EN</button></div></header>
 <p id="error" role="alert"></p>
@@ -25,4 +25,4 @@
 <form id="send"><input id="message" aria-label="Chat" maxlength="240" autocomplete="off" required><button data-t="Senden|Send"></button></form>
 <p class="muted" data-t="Stein und Ziel anklicken. Zum Ausspielen die eigene Ablage wählen. Wer höher würfelt, zieht mit beiden Würfeln.|Click a checker, then its destination. Click your tray to bear off. The higher die starts using the opening roll."></p>
 <button id="back">Lobby</button></section>
-</div><footer>Backgammon 2 · 0.4.0-dev.7</footer></main></body></html>
+</div><footer>Backgammon 2 · 0.4.0-dev.8</footer></main></body></html>
