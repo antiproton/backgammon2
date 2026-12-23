@@ -455,4 +455,10 @@ function language(){
     if(game){render();updateChat();}else showLobby();
 }
 $('lang').onclick=()=>{stopAnnouncement();en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
-language();request();setInterval(()=>request(),1250);
+const directOffer=sessionStorage.getItem(key+'.offer');
+sessionStorage.removeItem(key+'.offer');
+language();
+if(directOffer && /^[a-f0-9]{32}$/.test(directOffer)){
+    request('join',{id:directOffer}).then(()=>{if(!game)request();});
+}else request();
+setInterval(()=>request(),1250);
