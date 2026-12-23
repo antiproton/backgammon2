@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/rules.php';
+require __DIR__.'/storage.php';
+ini_set('display_errors','0');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+function reply(array $result,int $status=200): void {
+    http_response_code($status);
+    echo json_encode($result,JSON_THROW_ON_ERROR);
+    exit;
+}
+function fail(string $error,int $status=400): void {reply(['error'=>$error],$status);}
+if ($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_BG2_ONLINE']??'')!=='1'||
+    ($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')!=='same-origin') fail('access',403);
+$input=json_decode(file_get_contents('php://input',false,null,0,4096),true,8);
+$token=$input['token']??null; $action=$input['action']??null;
+if (!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token)||!is_string($action)) fail('invalid');
+$key=hash('sha256',$token);
+try {
+    [$dir,$lock]=storage();
+    $index=sweep($dir);
+    $now=time(); $live=$now-30;
+    if (count($index['users'])>=500 && !isset($index['users'][$key])) fail('full',503);
+    $index['users'][$key]=$now;
+    $rooms=&$index['rooms'];
+    $id=$input['id']??'';
+    $current=null;
+    foreach ($rooms as $rid=>$row) {
+        if (empty($row['closed']) && in_array($key,$row['keys'],true)) {
+            if (!$row['ended']) { $current=$rid; break; }
+            if ($current===null || $row['at']>$rooms[$current]['at']) $current=$rid;
+        }
+    }
+    if ($action==='list') {
+        $offers=[]; $active=0;
+        foreach ($rooms as $rid=>$row) {
+            if ($row['ended']) continue;
+            $players=$row['keys'];
+            if (($index['users'][$players[1]]??0)<=$live) continue;
+            if (!isset($players[-1])) $offers[]=['id'=>$rid,'target'=>$row['target'],'mine'=>$players[1]===$key];
+            elseif (($row['seen'][1]??0)>$live && ($row['seen'][-1]??0)>$live) $active++;
+        }
+        saveJson($dir.'/lobby.json',$index);
+        reply(['users'=>count($index['users']),'active'=>$active,'offers'=>$offers,'current'=>$current]);
+    }
+    if ($action==='create') {
+        if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
+        if (count($rooms)>=150) fail('full',503);
+        $target=$input['target']??0;
+        if (!in_array($target,[1,3,5,7,9,11],true)) fail('invalid');
+        $id=bin2hex(random_bytes(16));
+        $g=['keys'=>[1=>$key],'target'=>$target,'rev'=>0,'chat'=>[],'end'=>null,
+            'score'=>[1=>0,-1=>0],'used'=>false,'closed'=>false];
+        $me=1;
+    } else {
+        if (!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id)||!isset($rooms[$id])) fail('gone',404);
+        $g=loadJson($dir.'/room-'.$id.'.json');
+        $me=array_search($key,$g['keys'],true);
+        if ($action==='join' && !$me) {
+            if (isset($g['keys'][-1])||($index['users'][$g['keys'][1]]??0)<=$live) fail('taken',409);
+            if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
+            $me=-1; $g['keys'][-1]=$key; beginRound($g);
+        } elseif (!$me) fail('access',403);
+        elseif ($action==='cancel' && !isset($g['keys'][-1])) {
+            if (!unlink($dir.'/room-'.$id.'.json')) throw new RuntimeException();
+            unset($rooms[$id]); saveJson($dir.'/lobby.json',$index); reply(['cancelled'=>true]);
+        } elseif ($action==='state'||$action==='join') $action='state';
+        elseif (!isset($g['keys'][-1])||$g['closed']) fail('invalid',409);
+        elseif ($action==='chat') {
+            $msg=$input['text']??null;
+            if (!is_string($msg)||!preg_match('/^.{1,240}$/usD',$msg)||!strlen(trim($msg))) fail('invalid');
+            foreach (array_reverse($g['chat']) as $line) if ($line[0]===$me) {
+                if (microtime(true)-$line[2]<0.6) fail('slow',429);
+                break;
+            }
+            $g['chat'][]=[$me,trim($msg),microtime(true)];
+            $g['chat']=array_slice($g['chat'],-60);
+        } else {
+            // Both players can vote from the same result screen.
+            $parallelVote=$action==='again' && $g['end'] && count($g['votes'])===1
+                && ($input['rev']??null)===$g['rev']-1;
+            if (!$parallelVote && ($input['rev']??null)!==$g['rev']) fail('stale',409);
+            if ($action==='leave' && $g['end']) $g['closed']=true;
+            else {
+                if ($action==='again') foreach ($rooms as $other=>$row) {
+                    if ($other!==$id && !$row['ended'] && array_intersect($row['keys'],$g['keys'])) fail('occupied',409);
+                }
+                playAction($g,$me,$action,$input);
+            }
+        }
+    }
+    if ($action!=='state') {
+        if ($action!=='chat') $g['rev']++;
+        saveJson($dir.'/room-'.$id.'.json',$g);
+        $rooms[$id]=['seen'=>$rooms[$id]['seen']??[],'keys'=>$g['keys'],'target'=>$g['target'],'at'=>$now,'closed'=>$g['closed'],'ended'=>(bool)$g['end']];
+    }
+    $rooms[$id]['seen'][$me]=$now;
+    saveJson($dir.'/lobby.json',$index);
+    $ready=isset($g['keys'][-1]);
+    $present=$ready && ($rooms[$id]['seen'][-$me]??0)>$live;
+    unset($g['keys']);
+    reply($g+['id'=>$id,'ready'=>$ready,'me'=>$me,'present'=>$present,'offer'=>$ready&&!$g['end']&&canOffer($g)]);
+} catch (DomainException $e) { fail('invalid',409); }
+catch (Throwable $e) { fail('storage',503); }
