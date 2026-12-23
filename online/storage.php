@@ -19,11 +19,21 @@ function saveJson(string $path,array $data): void {
     $text=json_encode($data,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
     if (file_put_contents($path.'.tmp',$text)!==strlen($text)||!rename($path.'.tmp',$path)) throw new RuntimeException();
 }
+function lobbySettings(): array {
+    static $settings;
+    return $settings ??= (require dirname(__DIR__).'/config.php')['online_lobby'];
+}
 function sweep(string $dir): array {
+    $settings=lobbySettings();
+    $now=time();
     $index=loadJson($dir.'/lobby.json');
-    foreach ($index['users']??[] as $key=>$at) if ($at<=time()-30) unset($index['users'][$key]);
+    foreach ($index['users']??[] as $key=>$at) if ($at<=$now-$settings['offline_seconds']) unset($index['users'][$key]);
     foreach (glob($dir.'/room-*.json') as $path) {
-        if (filemtime($path)<=time()-3600 && !unlink($path)) throw new RuntimeException();
+        $id=substr(basename($path),5,-5);
+        $room=$index['rooms'][$id]??null;
+        $waiting=$room && !isset($room['keys'][-1]);
+        $expiry=$waiting ? $room['at']+$settings['offer_seconds'] : filemtime($path)+$settings['idle_seconds'];
+        if ($expiry<=$now && !unlink($path)) throw new RuntimeException();
     }
     foreach ($index['rooms']??[] as $id=>$row) if (!is_file($dir.'/room-'.$id.'.json')) unset($index['rooms'][$id]);
     return $index+['users'=>[],'rooms'=>[]];
