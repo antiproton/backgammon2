@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.13 (Entwicklung)
+**Version:** 0.4.0-dev.14 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. [Online-Lobby öffnen](online.php).
 
