@@ -194,6 +194,7 @@ async function request(action=id?'state':'list',extra={}){
         const res=await fetch('online/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-BG2-Online':'1'},
             body:JSON.stringify({token,presence:window.bg2Presence,id,action,rev:game?.rev,...extra}),signal:controller.signal});
         const data=await res.json();
+        syncLobbyTime(data.now);
         if(data.error){
             report(data.error);
             if(['gone','access'].includes(data.error)){setRoom('');pending=null;showLobby();}
@@ -250,9 +251,12 @@ function showLobby(){
     if(!lobby)return;
     $('presence').textContent='Online '+lobby.users+' · '+t('Aktive Partien ','Active games ')+lobby.active+' · '+t('Wartend ','Waiting ')+lobby.offers.length;
     $('resume').hidden=!lobby.current;
+    const signature=JSON.stringify([en,lobby.offers]);
+    if($('offers').dataset.signature===signature)return;
+    $('offers').dataset.signature=signature;
     $('offers').replaceChildren();
     if(!lobby.offers.length)$('offers').textContent=t('Noch kein Angebot.','No offers yet.');
-    for(const row of lobby.offers)button($('offers'),label(row.target)+' · #'+row.id.slice(0,5)+' · '+(row.mine?t('Öffnen','Open'):t('Beitreten','Join')),()=>request('join',{id:row.id}));
+    for(const row of lobby.offers)addWait(button($('offers'),label(row.target)+' · #'+row.id.slice(0,5)+' · '+(row.mine?t('Öffnen','Open'):t('Beitreten','Join')),()=>request('join',{id:row.id})),row);
 }
 function updateChat(){
     if(!game?.ready)return;
@@ -374,7 +378,7 @@ document.addEventListener('keydown',event=>{
 });
 function render(moved=false){
     const g=game;
-    if(!g.ready){view('waiting');$('waitingInfo').textContent=label(g.target)+' · #'+id.slice(0,5);return;}
+    if(!g.ready){view('waiting');$('waitingInfo').textContent=label(g.target)+' · #'+id.slice(0,5);addWait($('waitingInfo'),g);return;}
     view('room');drawBoard();drawDice(g);
     if(moved)drawArrow(g.last);
     $('identity').textContent=t('Du spielst ','You play ')+colour(g.me);
@@ -450,8 +454,8 @@ function language(){
     $('home').textContent=t('← Lokales Spiel','← Local game');
     for(const el of document.querySelectorAll('[data-t]'))el.textContent=el.dataset.t.split('|')[+en];
     const value=$('target').value||'1';
-    $('target').replaceChildren(...[1,3,5,7,9,11].map(n=>new Option(label(n),n)));
-    $('target').value=value;
+    $('target').replaceChildren(...bg2Lobby.targets.map(n=>new Option(label(n),n)));
+    $('target').value=bg2Lobby.targets.includes(Number(value))?value:String(bg2Lobby.targets[0]);
     if(game){render();updateChat();}else showLobby();
 }
 $('lang').onclick=()=>{stopAnnouncement();en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
@@ -461,4 +465,7 @@ language();
 if(directOffer && /^[a-f0-9]{32}$/.test(directOffer)){
     request('join',{id:directOffer}).then(()=>{if(!game)request();});
 }else request();
-setInterval(()=>request(),1250);
+function schedulePoll(){
+    setTimeout(()=>{request();schedulePoll();},game?.ready?bg2Lobby.game_ms:bg2Lobby.lobby_ms);
+}
+schedulePoll();
