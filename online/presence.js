@@ -52,7 +52,43 @@
         error.textContent='';
         dialog.showModal();
     }
-    document.getElementById('make-offer').onclick=openOffer;
+    const button=document.getElementById('make-offer');
+    const status=document.getElementById('offer-status');
+    const pendingKey=seatKey+'.pending';
+    let pending=sessionStorage.getItem(pendingKey), revision=0, changing=false;
+    function setPending(id){
+        pending=id;
+        if(id)sessionStorage.setItem(pendingKey,id);
+        else sessionStorage.removeItem(pendingKey);
+        button.querySelector('[lang="de"]').textContent=id?'Spielangebot abbrechen':'Spielangebot machen';
+        button.querySelector('[lang="en"]').textContent=id?'Cancel game offer':'Create game offer';
+        if(id){
+            button.removeAttribute('aria-haspopup');
+            resume.hidden=true;
+            dialog.close();
+        }else button.setAttribute('aria-haspopup','dialog');
+        status.hidden=true;
+    }
+    button.onclick=async()=>{
+        if(!pending){openOffer();return;}
+        changing=button.disabled=true;
+        revision++;
+        try{
+            const response=await fetch('online/api.php',{method:'POST',
+                headers:{'Content-Type':'application/json','X-BG2-Online':'1'},
+                body:JSON.stringify({action:'cancel',id:pending,token:localStorage.getItem(seatKey),presence:window.bg2Presence}),
+                signal:AbortSignal.timeout(9000)});
+            const data=await response.json();
+            if(data.cancelled||data.error==='gone')setPending(null);
+            else if(response.status!==409)throw Error();
+        }catch{
+            status.textContent=t('Abbruch nicht bestätigt. Bitte erneut versuchen.','Cancellation not confirmed. Please retry.');
+            status.hidden=false;
+        }finally{
+            changing=button.disabled=false;
+            refresh();
+        }
+    };
     cancel.onclick=()=>dialog.close();
     dialog.oncancel=e=>{if(publish.disabled)e.preventDefault();};
     function saveLanguage(){
@@ -66,6 +102,8 @@
     document.getElementById('offer-form').onsubmit=async event=>{
         event.preventDefault();
         if(publish.disabled)return;
+        changing=true;
+        revision++;
         publish.disabled=cancel.disabled=target.disabled=true;
         try{
             let token=localStorage.getItem(seatKey);
@@ -78,12 +116,13 @@
                 body:JSON.stringify({action:'create',token,presence:window.bg2Presence,target:Number(target.value)}),
                 signal:AbortSignal.timeout(9000)});
             const data=await response.json();
-            if(data.id){resumeGame(data.id);return;}
-            if(data.error!=='occupied')throw Error();
-            error.textContent=t('Du hast bereits eine offene Partie. Öffne sie auf der Startseite.','You already have an open game. Resume it from the home page.');
+            if(data.id)setPending(data.id);
+            else if(data.error!=='occupied')throw Error();
+            else error.textContent=t('Du hast bereits eine offene Partie. Öffne sie auf der Startseite.','You already have an open game. Resume it from the home page.');
         }catch{
             error.textContent=t('Angebot konnte nicht bestätigt werden. Bitte Verbindung und Spielspeicher prüfen.','Could not confirm the offer. Check connection and game storage.');
         }
+        changing=false;
         publish.disabled=cancel.disabled=target.disabled=false;
         refresh();
     };
@@ -98,6 +137,7 @@
     }
     window.addEventListener('pageshow',e=>{
         if(e.persisted){
+            setPending(sessionStorage.getItem(pendingKey));
             joining=false;
             publish.disabled=cancel.disabled=target.disabled=false;
             dialog.close();
@@ -114,7 +154,7 @@
     }
     function choose(row){
         if(joining)return;
-        if(row.mine){resumeGame(row.id);return;}
+        if(pending||row.mine)return;
         saveLanguage();
         joining=true;
         toggle(false);
@@ -125,7 +165,16 @@
         const next=document.documentElement.lang+JSON.stringify(offers);
         if(signature===next)return;
         signature=next;
-        trigger.disabled=!offers.length;
+        trigger.disabled=!!pending||!offers.length;
+        if(pending){
+            toggle(false);
+            list.replaceChildren();
+            const action=document.getElementById('offer-action');
+            action.textContent='';
+            const mine=offers.find(row=>row.mine);
+            if(mine)addWait(action,mine);
+            return;
+        }
         const single=offers.length===1&&settings.direct_join;
         const action=document.getElementById('offer-action');
         action.textContent=single?' · '+label(offers[0]):offers.length?' ▾':'';
@@ -148,7 +197,8 @@
     });
     new MutationObserver(paintOffers).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     async function refresh(){
-        if(busy)return;
+        if(busy||changing)return;
+        const version=revision;
         busy=true;
         let counts;
         try{
@@ -158,8 +208,22 @@
                 signal:AbortSignal.timeout(6000)});
             if(response.ok)counts=await response.json();
         }catch{}finally{busy=false;}
-        syncLobbyTime(counts?.now);
-        resume.hidden=!counts?.current;
+        if(version!==revision){refresh();return;}
+        if(!counts){
+            bar.classList.remove('live');
+            button.disabled=false;
+            return;
+        }
+        button.disabled=false;
+        const mine=counts.offers.find(row=>row.mine)?.id||null;
+        if(pending&&!mine&&counts.current===pending){
+            setPending(null);
+            resumeGame(counts.current);
+            return;
+        }
+        if(mine!==pending)setPending(mine);
+        syncLobbyTime(counts.now);
+        resume.hidden=!!pending||!counts.current;
         resume.onclick=e=>{e.preventDefault();if(counts?.current)resumeGame(counts.current);};
         offers=counts?.offers||[];
         if(counts)counts.waiting=offers.length;
@@ -171,7 +235,9 @@
         }
         bar.classList.toggle('live',!!counts);
     }
+    setPending(pending);
     refresh();
-    setInterval(refresh,settings.home_ms);
+    setInterval(()=>{if(!pending)refresh();},settings.home_ms);
+    setInterval(()=>{if(pending)refresh();},settings.lobby_ms);
     window.addEventListener('focus',refresh);
 })();
