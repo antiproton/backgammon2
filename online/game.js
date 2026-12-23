@@ -355,7 +355,19 @@ function render(moved=false){
     const mine=g.turn===g.me,controls=$('controls');
     controls.replaceChildren();
     $('result').hidden=!g.end&&!resignPrompt;
-    $('board').inert=!!g.end||resignPrompt;
+    const offer=g.pending&&!g.end&&!resignPrompt;
+    $('board').inert=!!g.end||resignPrompt||offer;
+    $('doubleOffer').hidden=!offer;
+    const choices=$('doubleChoices');
+    choices.replaceChildren();
+    if(offer){
+        $('doubleTitle').textContent=colour(g.turn)+t(' bietet Verdopplung an',' offers a double');
+        $('doubleInfo').textContent='×'+g.cube+' → ×'+(g.cube*2)+(mine?t(' · Warte auf Antwort …',' · Waiting for reply …'):'');
+        if(!mine){
+            button(choices,t('Annehmen','Take'),()=>request('take'),true);
+            button(choices,t('Ablehnen','Drop'),()=>request('drop'));
+        }
+    }
     $('status').textContent=g.end?t('Beendet','Finished'):g.pending?colour(g.turn)+t(' bietet Verdopplung an',' offers a double'):
         (g.blocked?t('Kein Zug möglich. ','No legal move. '):'')+colour(g.turn)+(g.dice.length?t(' zieht',' to move'):t(' würfelt',' to roll'));
     const act=(name,text)=>button(controls,text,()=>request(name),true);
@@ -392,7 +404,6 @@ function render(moved=false){
         });
         button(choices,t('Abbrechen','Cancel'),dismissResign,true).focus({preventScroll:true});
     }else{
-        if(g.pending&&!mine){act('take',t('Annehmen','Take'));act('drop',t('Ablehnen','Drop'));}
         if(mine&&!g.pending&&!g.dice.length){act('roll',t('Würfeln','Roll'));if(g.offer)act('double',t('Verdoppeln','Double'));}
         button(controls,t('Aufgeben','Resign'),()=>{resignPrompt=true;render();});
     }
