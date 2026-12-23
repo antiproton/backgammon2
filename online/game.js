@@ -7,7 +7,7 @@ const colour=p=>p===1?t('Weiß','White'):t('Schwarz','Black');
 const label=n=>n===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+n;
 let audioContext;
 let soundEnabled=localStorage.getItem(key+'.sound')!=='off';
-let speechTimer, activeSpeech;
+let speechTimer, activeSpeech, lastRollKey;
 function stopAnnouncement(){
     clearTimeout(speechTimer);
     if(activeSpeech){
@@ -95,7 +95,7 @@ function drawDice(g){
     const live=!g.end&&!g.pending&&g.turn===g.me;
     const rolling=live&&!g.dice.length;
     const pair=button($('board'),'',()=>request('roll'));
-    pair.className='roll-pair'+(g.turn===-1?' left':'');
+    pair.className='roll-pair'+(g.turn!==g.me?' left':'');
     pair.disabled=!rolling;
     pair.setAttribute('aria-label',g.faces.join(' + ')+(rolling?t(' · Würfeln',' · Roll'):''));
     const layout=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
@@ -180,8 +180,14 @@ async function request(action=id?'state':'list',extra={}){
         if(data.id!==id)setRoom(data.id);
         const changed=!game||game.rev!==data.rev;
         const moved=changed&&data.last&&(action==='move'||JSON.stringify(data.last)!==JSON.stringify(game?.last));
-        const rolled=data.ready && (action==='join'||(game&&data.rollId!==game.rollId));
-        if(changed&&rolled){playSound('dice');announceRoll(data.faces);}
+        const rollKey=data.id+':'+data.rollId;
+        const rolled=data.ready && rollKey!==lastRollKey &&
+            (action==='join'||(game&&data.rollId!==game.rollId));
+        if(data.ready)lastRollKey=rollKey;
+        if(changed&&rolled){
+            // Two browser profiles on one computer should not speak in unison.
+            if(document.hasFocus()&&!document.hidden){playSound('dice');announceRoll(data.faces);}
+        }
         else if(moved&&game)playSound('move');
         else if(changed&&game?.ready&&data.cube!==game.cube)playSound('move');
         game=data;
@@ -226,7 +232,7 @@ function drawArrow([p,from,to]){
         const stone=field.querySelector('.stone:last-child');
         const b=(stone||field).getBoundingClientRect();
         let y=b.top+b.height/2;
-        if(source&&n>0&&!stone)y=n>12?b.top+rect.width*.05:b.bottom-rect.width*.05;
+        if(source&&n>0&&!stone)y=field.classList.contains("bottom")?b.bottom-rect.width*.05:b.top+rect.width*.05;
         return [b.left+b.width/2-rect.left-board.clientLeft,y-rect.top-board.clientTop];
     };
     const [x,y]=center(from,true),[u,v]=center(to,false);
@@ -272,11 +278,13 @@ function drawBoard(){
         }
     }
     for(let i=0;i<12;i++)for(const row of [1,2]){
-        const n=row===1?13+i:12-i;
+        // Rotate positions, keeping server point IDs and labels intact.
+        const position=row===1?13+i:12-i;
+        const n=game.me===1?position:(position>12?position-12:position+12);
         field(n,Math.sign(b.points[n]),i+1+(i>=6?1:0),row,'point'+(row===2?' bottom':'')+(n%2?' light':''),n,Math.abs(b.points[n]));
     }
     for(const p of [-1,1]){
-        const row=p===1?2:1;
+        const row=p===game.me?2:1;
         field(0,p,7,row,'bar','Bar',b.bar[p]);
         field(25,p,14,row,'tray',colour(p)+' '+b.off[p]+'/15 · Pips '+pip(b,p),b.off[p]);
     }
