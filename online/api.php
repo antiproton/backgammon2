@@ -53,7 +53,8 @@ try {
         usort($offers,static fn($a,$b)=>$a['created']<=>$b['created']);
         if ($settings['order']==='newest') $offers=array_reverse($offers);
         if ($action==='presence') reply(['users'=>count($index['users']),'active'=>$active,'waiting'=>count($offers)]);
-        reply(['now'=>$now,'users'=>count($index['users']),'active'=>$active,'offers'=>$offers,'current'=>$current]);
+        reply(['now'=>$now,'users'=>count($index['users']),'active'=>$active,'offers'=>$offers,'current'=>$current,
+            'occupied'=>$current!==null && !$rooms[$current]['ended']]);
     }
     if ($action==='create') {
         if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
