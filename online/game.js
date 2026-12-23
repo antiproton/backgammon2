@@ -263,6 +263,17 @@ function pip(b,p){return 25*b.bar[p]+b.points.reduce((sum,n,i)=>sum+Math.max(n*p
 function drawBoard(){
     const b=game.board,board=$('board');board.replaceChildren();
     const moves=game.turn===game.me?game.moves:[];
+    // Keep the clicked checker in the DOM until the browser delivers dblclick.
+    const fields=[];
+    let savedControls=null;
+    function highlight(){
+        for(const [el,n] of fields){
+            const source=moves.some(m=>m[0]===n);
+            el.classList.toggle('source',source&&selected!==n);
+            el.classList.toggle('selected',source&&selected===n);
+            el.classList.toggle('target',moves.some(m=>m[0]===selected&&m[1]===n));
+        }
+    }
     function field(n,p,col,row,cls,text,count){
         const el=button(board,text,()=>{
             const move=moves.find(m=>m[0]===selected&&m[1]===n);
@@ -270,20 +281,34 @@ function drawBoard(){
             if(move){
                 const options=moves.filter(m=>m[0]===selected&&m[1]===n);
                 if(options.length>1){
-                    const controls=$('controls');controls.replaceChildren();
+                    const controls=$('controls');
+                    savedControls??=Array.from(controls.children);
+                    controls.replaceChildren();
                     for(const option of options)button(controls,t('Ausspielen mit ','Bear off with ')+option[2],()=>request('move',{move:option}),true);
                     button(controls,t('Zurück','Back'),()=>{selected=null;render();});
                 }else request('move',{move});
                 return;
             }
             if(n===0&&p!==game.me)return;
-            selected=selected!==n&&moves.some(m=>m[0]===n)?n:null;render();
+            if(savedControls){
+                $('controls').replaceChildren(...savedControls);
+                savedControls=null;
+            }
+            selected=selected!==n&&moves.some(m=>m[0]===n)?n:null;
+            highlight();
         });
         el.id=n===0?'bar'+p:n===25?'off'+p:'pt'+n;
         el.className=cls;el.style.gridColumn=col;el.style.gridRow=row;
         const enabled=n>0&&n<25||p===game.me;
-        if(enabled&&moves.some(m=>m[0]===n))el.classList.add(n===selected?'selected':'source');
-        if(enabled&&moves.some(m=>m[0]===selected&&m[1]===n))el.classList.add('target');
+        if(enabled)fields.push([el,n]);
+        if(p===game.me&&n>=1&&n<=24){
+            // Prefer an exact die, otherwise the smallest legal overshoot.
+            const off=moves.filter(m=>m[0]===n&&m[1]===25).sort((a,b)=>a[2]-b[2])[0];
+            if(off)el.ondblclick=event=>{
+                event.preventDefault();
+                if(event.target.closest('.stone'))request('move',{move:off});
+            };
+        }
         const limit=n===0||n===25?1:5;
         for(let i=0;i<Math.min(limit,count);i++){
             const stone=document.createElement('span');stone.className='stone'+(p<0?' black':'');
@@ -302,6 +327,7 @@ function drawBoard(){
         field(0,p,7,row,'bar','Bar',b.bar[p]);
         field(25,p,14,row,'tray',colour(p)+' '+b.off[p]+'/15 · Pips '+pip(b,p),b.off[p]);
     }
+    highlight();
 }
 function showInvitation(g){
     // Update labels in place so a pending pointer-up still hits the same button.
