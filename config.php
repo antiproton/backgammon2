@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.4.0-dev.17
+ * Version:           0.4.0-dev.18
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -23,7 +23,36 @@
  */
 declare(strict_types=1);
 
+// Online-Lobby / Online lobby
+$lobby = [
+    'order' => 'oldest',          // oldest = älteste zuerst, newest = neueste zuerst
+    'show_wait' => true,          // Wartezeit anzeigen / show waiting time
+    'direct_join' => true,        // Einzelangebot direkt öffnen / open a single offer directly
+    'offer_seconds' => 3600,      // Lebensdauer ab Erstellung / offer lifetime
+    'offline_seconds' => 30,      // Ohne Kontakt ausblenden / hide offline players
+    'idle_seconds' => 3600,       // Spiel und Chat bei Inaktivität löschen / game and chat expiry
+    'home_ms' => 5000,            // Startseite / home page refresh
+    'lobby_ms' => 1250,           // Lobby und Warteraum / lobby and waiting room
+    'game_ms' => 1250,            // Laufende Partie / game refresh
+    'targets' => [1,3,5,7,9,11],  // 1 = Einzelpartie / single game
+];
+foreach (['offer_seconds','offline_seconds','idle_seconds'] as $setting) {
+    if (!is_int($lobby[$setting]) || $lobby[$setting]<1) throw new InvalidArgumentException($setting);
+}
+foreach (['home_ms','lobby_ms','game_ms'] as $setting) {
+    if (!is_int($lobby[$setting]) || $lobby[$setting]<250 || $lobby[$setting]>=$lobby['offline_seconds']*1000)
+        throw new InvalidArgumentException($setting);
+}
+if (!in_array($lobby['order'],['oldest','newest'],true)) throw new InvalidArgumentException('order');
+if (!$lobby['targets']) throw new InvalidArgumentException('targets');
+foreach ($lobby['targets'] as $goal) {
+    if (!is_int($goal)||$goal<1||$goal>99) throw new InvalidArgumentException('targets');
+}
+$lobby['targets']=array_values(array_unique($lobby['targets']));
+
 return [
+    'online_lobby' => $lobby,
+
     // Matchsystem aktivieren.
     'match_enabled' => true,
 
