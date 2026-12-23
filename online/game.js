@@ -19,13 +19,30 @@ function rollWords([a,b]){
     const numbers=en?['','one','two','three','four','five','six']:['','eins','zwei','drei','vier','fünf','sechs'];
     return a===b?t('Pasch ','Double ')+numbers[a]:numbers[a]+t(' und ',' and ')+numbers[b];
 }
+let lastTurnKey;
+function canRoll(g){
+    return g?.ready && !g.end && !g.pending && g.turn===g.me && !g.dice.length;
+}
+function turnWords(){return t('Du bist am Zug.','Your turn.');}
+function announceTurn(g,rollKey,withDice=false){
+    if(!canRoll(g)||lastTurnKey===rollKey||document.hidden||!document.hasFocus())return false;
+    lastTurnKey=rollKey;
+    speak((withDice?rollWords(g.faces)+t('. Kein Zug möglich. ','. No legal move. '):'')+turnWords(),true);
+    return true;
+}
+window.addEventListener('focus',()=>{
+    if(game?.ready)announceTurn(game,game.id+':'+game.rollId);
+});
 function announceRoll(faces,blocked=false){
+    speak(rollWords(faces)+(blocked?t('. Kein Zug möglich.','. No legal move.'):''));
+}
+function speak(words,turnOnly=false){
     stopAnnouncement();
     if(!soundEnabled)return;
-    const words=rollWords(faces)+(blocked?t('. Kein Zug möglich.','. No legal move.'):'');
     // Let the last dice hit finish before speaking.
     speechTimer=setTimeout(()=>{
         if(!soundEnabled)return;
+        if(turnOnly&&!canRoll(game))return;
         const unavailable=()=>message(words+' · '+t('Sprachausgabe nicht verfügbar','Speech unavailable'));
         try{
             const synth=window.speechSynthesis;
@@ -188,10 +205,12 @@ async function request(action=id?'state':'list',extra={}){
         if(data.ready)lastRollKey=rollKey;
         if(changed&&rolled){
             // Two browser profiles on one computer should not speak in unison.
-            if(document.hasFocus()&&!document.hidden){playSound('dice');announceRoll(data.faces,data.blocked);}
+            if(document.hasFocus()&&!document.hidden){playSound('dice');
+                if(!announceTurn(data,rollKey,true))announceRoll(data.faces,data.blocked);}
         }
         else if(moved&&game)playSound('move');
         else if(changed&&game?.ready&&data.cube!==game.cube)playSound('move');
+        if(changed&&!rolled)announceTurn(data,rollKey);
         // Keep the actual button under the pointer while the other player votes.
         const otherVoted=game?.end && data.end && !data.closed &&
             !data.votes.includes(data.me) && data.votes.length===1 && game.votes.length===0;
