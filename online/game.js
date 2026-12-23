@@ -98,7 +98,7 @@ function drawDice(g){
     pair.className='roll-pair'+(g.turn===-1?' left':'');
     pair.disabled=!rolling;
     pair.setAttribute('aria-label',g.faces.join(' + ')+(rolling?t(' · Würfeln',' · Roll'):''));
-    const layout=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,7,8,9]];
+    const layout=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
     const available=g.dice.slice();
     if(g.faces[0]===g.faces[1])available.splice(Math.ceil(available.length/2));
     for(const n of g.faces){
