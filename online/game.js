@@ -149,7 +149,7 @@ if(!token){
     localStorage.setItem(key,token);
 }
 let resignPrompt=false, submitting=false;
-let game=null, lobby=null, selected=null, busy=false, pending=null, arrowTimer, errorTimer;
+let game=null, selected=null, busy=false, pending=null, arrowTimer, errorTimer;
 let id=localStorage.getItem(key+'.room')||'';
 function message(s){
     $('error').textContent=s;
@@ -182,7 +182,7 @@ function button(parent,text,handler,primary=false){
     if(primary)el.className='gold';
     parent.append(el);return el;
 }
-async function request(action=id?'state':'list',extra={}){
+async function request(action='state',extra={}){
     if(busy){
         if(!['state','list'].includes(action)&&!pending)pending=[action,{rev:game?.rev,...extra}];
         return;
@@ -197,12 +197,17 @@ async function request(action=id?'state':'list',extra={}){
         syncLobbyTime(data.now);
         if(data.error){
             report(data.error);
-            if(['gone','access'].includes(data.error)){setRoom('');pending=null;showLobby();}
+            if(['gone','access','taken','occupied'].includes(data.error)){
+                pending=null;
+                if(action==='state')setRoom('');
+                sessionStorage.setItem(key+'.notice',data.error);
+                location.replace('index.php');
+            }
             return;
         }
         if(action==='chat')$('message').value='';
-        if(data.cancelled||action==='leave'){setRoom('');showLobby();pending=['list',{}];return;}
-        if(action==='list'){lobby=data;showLobby();return;}
+        if(data.cancelled||action==='leave'){setRoom('');pending=null;location.replace('index.php');return;}
+
         if(data.id!==id)setRoom(data.id);
         const changed=!game||game.rev!==data.rev;
         const moved=changed&&data.last&&(action==='move'||JSON.stringify(data.last)!==JSON.stringify(game?.last));
@@ -244,19 +249,7 @@ async function request(action=id?'state':'list',extra={}){
     }
 }
 function view(section){
-    for(const name of ['lobby','waiting','room'])$(name).hidden=name!==section;
-}
-function showLobby(){
-    view('lobby');
-    if(!lobby)return;
-    $('presence').textContent='Online '+lobby.users+' · '+t('Aktive Partien ','Active games ')+lobby.active+' · '+t('Wartend ','Waiting ')+lobby.offers.length;
-    $('resume').hidden=!lobby.current;
-    const signature=JSON.stringify([en,lobby.offers]);
-    if($('offers').dataset.signature===signature)return;
-    $('offers').dataset.signature=signature;
-    $('offers').replaceChildren();
-    if(!lobby.offers.length)$('offers').textContent=t('Noch kein Angebot.','No offers yet.');
-    for(const row of lobby.offers)addWait(button($('offers'),label(row.target)+' · #'+row.id.slice(0,5)+' · '+(row.mine?t('Öffnen','Open'):t('Beitreten','Join')),()=>request('join',{id:row.id})),row);
+    for(const name of ['waiting','room'])$(name).hidden=name!==section;
 }
 function updateChat(){
     if(!game?.ready)return;
@@ -441,31 +434,27 @@ function render(moved=false){
         button(controls,t('Aufgeben','Resign'),()=>{resignPrompt=true;render();});
     }
 }
-function back(){if(!busy){setRoom('');showLobby();request();}}
+function back(){location.assign('index.php');}
 $('back').onclick=back;
 $('cancel').onclick=()=>request('cancel');
-$('create').onclick=()=>request('create',{target:Number($('target').value)});
-$('resume').onclick=()=>request('state',{id:lobby.current});
 $('send').onsubmit=e=>{e.preventDefault();const text=$('message').value.trim();if(text)request('chat',{text});};
 for(const face of ['🙂','👏','🎲','👍','😉'])button($('smiles'),face,()=>{$('message').value+=face;$('message').focus();});
 function language(){
     soundLabel();
     document.documentElement.lang=en?'en':'de';$('lang').textContent=en?'DE':'EN';
-    $('home').textContent=t('← Lokales Spiel','← Local game');
+    $('home').textContent=t('← Startseite','← Home');
     for(const el of document.querySelectorAll('[data-t]'))el.textContent=el.dataset.t.split('|')[+en];
-    const value=$('target').value||'1';
-    $('target').replaceChildren(...bg2Lobby.targets.map(n=>new Option(label(n),n)));
-    $('target').value=bg2Lobby.targets.includes(Number(value))?value:String(bg2Lobby.targets[0]);
-    if(game){render();updateChat();}else showLobby();
+    if(game){render();updateChat();}
 }
 $('lang').onclick=()=>{stopAnnouncement();en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
 const directOffer=sessionStorage.getItem(key+'.offer');
 sessionStorage.removeItem(key+'.offer');
 language();
 if(directOffer && /^[a-f0-9]{32}$/.test(directOffer)){
-    request('join',{id:directOffer}).then(()=>{if(!game)request();});
-}else request();
+    request('join',{id:directOffer});
+}else if(id)request();
+else location.replace('index.php');
 function schedulePoll(){
-    setTimeout(()=>{request();schedulePoll();},game?.ready?bg2Lobby.game_ms:bg2Lobby.lobby_ms);
+    setTimeout(()=>{if(id)request();schedulePoll();},game?.ready?bg2Lobby.game_ms:bg2Lobby.lobby_ms);
 }
 schedulePoll();
