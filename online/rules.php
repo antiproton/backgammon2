@@ -71,6 +71,7 @@ function refreshMoves(array &$g): void {
 function beginRound(array &$g): void {
     do { $a=random_int(1,6); $b=random_int(1,6); } while ($a===$b);
     $g['turn']=$a>$b?1:-1;
+    $g['rollId']=($g['rollId']??0)+1;
     $g['board']=initialBoard();
     $g['faces']=$g['dice']=[$a,$b];
     $g['cube']=1; $g['owner']=0; $g['pending']=false;
@@ -115,6 +116,7 @@ function playAction(array &$g,int $me,string $action,array $input): void {
     if ($action==='double' && canOffer($g)) { $g['pending']=true; return; }
     if ($action==='roll' && !$g['dice']) {
         $a=random_int(1,6); $b=random_int(1,6);
+        $g['rollId']=($g['rollId']??0)+1;
         $g['faces']=[$a,$b]; $g['dice']=$a===$b?array_fill(0,4,$a):[$a,$b];
         $g['last']=null; refreshMoves($g); $g['blocked']=!$g['moves']; return;
     }
