@@ -25,25 +25,31 @@ function canRoll(g){
 }
 function turnWords(){return t('Du bist am Zug.','Your turn.');}
 function announceTurn(g,rollKey,withDice=false){
-    if(!canRoll(g)||lastTurnKey===rollKey||document.hidden||!document.hasFocus())return false;
+    if(!soundEnabled||!canRoll(g)||lastTurnKey===rollKey||document.hidden)return false;
     lastTurnKey=rollKey;
     speak((withDice?rollWords(g.faces)+t('. Kein Zug möglich. ','. No legal move. '):'')+turnWords(),true);
     return true;
 }
-window.addEventListener('focus',()=>{
+function checkTurn(){
     if(game?.ready)announceTurn(game,game.id+':'+game.rollId);
-});
+}
+window.addEventListener('focus',checkTurn);
+document.addEventListener('visibilitychange',checkTurn);
 function announceRoll(faces,blocked=false){
     speak(rollWords(faces)+(blocked?t('. Kein Zug möglich.','. No legal move.'):''));
 }
 function speak(words,turnOnly=false){
     stopAnnouncement();
     if(!soundEnabled)return;
-    // Let the last dice hit finish before speaking.
+    const turnKey=turnOnly?lastTurnKey:null;
+    // Leave room for dice sounds, but announce a normal turn immediately.
     speechTimer=setTimeout(()=>{
         if(!soundEnabled)return;
-        if(turnOnly&&!canRoll(game))return;
-        const unavailable=()=>message(words+' · '+t('Sprachausgabe nicht verfügbar','Speech unavailable'));
+        if(turnOnly&&!canRoll(game)){if(lastTurnKey===turnKey)lastTurnKey=null;return;}
+        const unavailable=()=>{
+            if(turnOnly&&lastTurnKey===turnKey)lastTurnKey=null;
+            message(words+' · '+t('Sprachausgabe nicht verfügbar','Speech unavailable'));
+        };
         try{
             const synth=window.speechSynthesis;
             if(!synth||!window.SpeechSynthesisUtterance){unavailable();return;}
@@ -60,7 +66,7 @@ function speak(words,turnOnly=false){
             activeSpeech=utterance;
             synth.speak(utterance);
         }catch{activeSpeech=null;unavailable();}
-    },320);
+    },turnOnly&&words===turnWords()?0:320);
 }
 function soundLabel(){
     $('sound').textContent=soundEnabled?t('Ton an','Sound on'):t('Ton aus','Sound off');
@@ -80,7 +86,7 @@ $('sound').onclick=async()=>{
     if(!soundEnabled)stopAnnouncement();
     localStorage.setItem(key+'.sound',soundEnabled?'on':'off');
     soundLabel();
-    if(soundEnabled){await unlock();playSound('dice');}
+    if(soundEnabled){await unlock();playSound('dice');checkTurn();}
 };
 function playSound(kind) {
     if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
@@ -205,8 +211,12 @@ async function request(action=id?'state':'list',extra={}){
         if(data.ready)lastRollKey=rollKey;
         if(changed&&rolled){
             // Two browser profiles on one computer should not speak in unison.
-            if(document.hasFocus()&&!document.hidden){playSound('dice');
-                if(!announceTurn(data,rollKey,true))announceRoll(data.faces,data.blocked);}
+            const audibleRoll=document.hasFocus()&&!document.hidden;
+            if(audibleRoll)playSound('dice');
+            // A fast opponent may have already finished moving between polls.
+            if(!announceTurn(data,rollKey,audibleRoll&&data.blocked)&&audibleRoll){
+                announceRoll(data.faces,data.blocked);
+            }
         }
         else if(moved&&game)playSound('move');
         else if(changed&&game?.ready&&data.cube!==game.cube)playSound('move');
