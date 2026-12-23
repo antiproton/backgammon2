@@ -67,6 +67,8 @@ try {
             unset($rooms[$id]); saveJson($dir.'/lobby.json',$index); reply(['cancelled'=>true]);
         } elseif ($action==='state'||$action==='join') $action='state';
         elseif (!isset($g['keys'][-1])||$g['closed']) fail('invalid',409);
+        // A repeated vote can arrive while waiting or after the round restarted.
+        elseif ($action==='again' && (!$g['end'] || in_array($me,$g['votes'],true))) $action='state';
         elseif ($action==='chat') {
             $msg=$input['text']??null;
             if (!is_string($msg)||!preg_match('/^.{1,240}$/usD',$msg)||!strlen(trim($msg))) fail('invalid');
