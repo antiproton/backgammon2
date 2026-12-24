@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.24 (development)
+**Version:** 0.4.0-dev.25 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. [Home](index.php).
 
@@ -12,7 +12,9 @@ In `config.php`, `$lobby` controls sorting (`oldest` or `newest`), waiting time 
 
 Create an offer and join from a separate browser profile. The host plays White. The higher opening roll starts. Return using the same profile to retain your browser key. Both players must agree to play again.
 
-Use PHP 8.1+ and HTTPS when hosted. Set `BG2_ONLINE_DIR` to a private writable directory outside all web roots. XAMPP defaults to `C:\xampp\bg2-online-<id>`. By default, the next request removes games after one hour without moves or chat. For cleanup without traffic, run `php online/cleanup.php` with the same explicit directory. Compare rules with `node online/rules-test.cjs`.
+Use PHP 8.1+ and HTTPS when hosted. Keep `daten/` writable by PHP and track only its `.htaccess`. On the first online request in the same installation, live games and chat are copied from the previous default directory. Remove obsolete personal data from the old copy after verification.
+
+Apache 2.4 must honor `daten/.htaccess`. Before going live, verify HTTP 403 for a harmless test file in `daten/`. Otherwise set `online_data_dir` in `config.php` to a private absolute path outside all web roots. `BG2_ONLINE_DIR` takes precedence. External paths retain plain JSON. By default the next request removes games after one hour without moves or chat. Optionally run `php online/cleanup.php` with the same configuration after the first visit. Compare rules with `node online/rules-test.cjs`.
 
 With sound on, the browser announces online rolls in the selected language if a speech voice is available.
 
