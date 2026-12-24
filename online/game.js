@@ -8,7 +8,68 @@ const label=n=>n===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')
 let audioContext;
 let soundEnabled=localStorage.getItem(key+'.sound')!=='off';
 let speechTimer, activeSpeech, lastRollKey;
+const readButton=$('readChat');
+const readPref=localStorage.getItem(key+'.chatSpeech');
+let reading=readPref===null?bg2Lobby.chat_speech===true:readPref==='on';
+let currentChat=null, pendingAnnouncement=null;
+const chatQueue=[];
+function speechLabel(){
+    readButton.disabled=!window.speechSynthesis||!window.SpeechSynthesisUtterance;
+    if(readButton.disabled)reading=false;
+    readButton.textContent=reading?t('Vorlesen aus','Stop reading'):t('Vorlesen an','Read aloud');
+    readButton.setAttribute('aria-pressed',String(reading));
+    $('speechNotice').textContent=readButton.disabled?t('Vorlesen nicht verfügbar','Speech unavailable'):'';
+}
+function stopReading(){
+    chatQueue.length=0;
+    if(currentChat){
+        currentChat=null;
+        window.speechSynthesis?.cancel();
+    }
+}
+readButton.onclick=()=>{
+    reading=!reading;
+    if(!reading)stopReading();
+    localStorage.setItem(key+'.chatSpeech',reading?'on':'off');
+    speechLabel();
+    nextSpeech();
+};
+function voiceFor(words){
+    const u=new SpeechSynthesisUtterance(words);
+    u.lang=en?'en-US':'de-DE';
+    const local=window.speechSynthesis.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(en?'en':'de'));
+    if(local)u.voice=local;
+    return u;
+}
+// Keep game announcements and incoming messages on one speech channel.
+function nextSpeech(){
+    if(currentChat||activeSpeech)return;
+    if(pendingAnnouncement){
+        const announce=pendingAnnouncement;
+        pendingAnnouncement=null;
+        announce();
+        return;
+    }
+    if(!reading||!chatQueue.length)return;
+    try{
+        const u=currentChat=voiceFor(chatQueue.shift());
+        u.rate=Math.max(.1,Math.min(10,Number(bg2Lobby.chat_speech_rate)||1));
+        u.volume=Math.max(0,Math.min(1,bg2Lobby.chat_speech_volume??1));
+        u.onend=u.onerror=event=>{
+            if(currentChat!==u)return;
+            currentChat=null;
+            $('speechNotice').textContent=event.type==='error'?t('Vorlesen nicht verfügbar','Speech unavailable'):'';
+            nextSpeech();
+        };
+        window.speechSynthesis.speak(u);
+    }catch{
+        currentChat=null;
+        $('speechNotice').textContent=t('Vorlesen nicht verfügbar','Speech unavailable');
+        nextSpeech();
+    }
+}
 function stopAnnouncement(){
+    pendingAnnouncement=null;
     clearTimeout(speechTimer);
     if(activeSpeech){
         activeSpeech=null;
@@ -43,21 +104,20 @@ function speak(words,turnOnly=false,delay=320){
     if(!soundEnabled)return;
     const turnKey=turnOnly?lastTurnKey:null;
     // Leave room for dice sounds, but announce a normal turn immediately.
-    speechTimer=setTimeout(()=>{
+    function announce(){
+        if(currentChat){pendingAnnouncement=announce;return;}
         if(!soundEnabled)return;
-        if(turnOnly&&!canRoll(game)){if(lastTurnKey===turnKey)lastTurnKey=null;return;}
+        if(turnOnly&&!canRoll(game)){if(lastTurnKey===turnKey)lastTurnKey=null;nextSpeech();return;}
         const unavailable=()=>{
             if(turnOnly&&lastTurnKey===turnKey)lastTurnKey=null;
+            nextSpeech();
             message(words+' · '+t('Sprachausgabe nicht verfügbar','Speech unavailable'));
         };
         try{
             const synth=window.speechSynthesis;
             if(!synth||!window.SpeechSynthesisUtterance){unavailable();return;}
-            const utterance=new SpeechSynthesisUtterance(words);
-            utterance.lang=en?'en-US':'de-DE';
-            const local=synth.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(en?'en':'de'));
-            if(local)utterance.voice=local;
-            utterance.onend=()=>{if(activeSpeech===utterance)activeSpeech=null;};
+            const utterance=voiceFor(words);
+            utterance.onend=()=>{if(activeSpeech===utterance){activeSpeech=null;nextSpeech();}};
             utterance.onerror=()=>{
                 if(activeSpeech!==utterance)return;
                 activeSpeech=null;
@@ -66,7 +126,8 @@ function speak(words,turnOnly=false,delay=320){
             activeSpeech=utterance;
             synth.speak(utterance);
         }catch{activeSpeech=null;unavailable();}
-    },delay);
+    }
+    speechTimer=setTimeout(announce,delay);
 }
 function soundLabel(){
     $('sound').textContent=soundEnabled?t('Ton an','Sound on'):t('Ton aus','Sound off');
@@ -113,7 +174,7 @@ document.addEventListener('pointerdown',unlock,true);
 document.addEventListener('keydown',unlock,true);
 $('sound').onclick=async()=>{
     soundEnabled=!soundEnabled;
-    if(!soundEnabled){stopAnnouncement();stopChatSounds();}
+    if(!soundEnabled){stopAnnouncement();stopChatSounds();nextSpeech();}
     localStorage.setItem(key+'.sound',soundEnabled?'on':'off');
     soundLabel();
     if(soundEnabled){await unlock();playSound('dice');checkTurn();}
@@ -203,6 +264,7 @@ function report(code){
 function setRoom(value){
     resignPrompt=submitting=false;
     stopAnnouncement();
+    stopReading();
     id=value; game=null; selected=null;
     localStorage.setItem(key+'.room',id);
 }
@@ -263,7 +325,12 @@ async function request(action='state',extra={}){
         // Compare server messages before replacing state. Initial history stays silent.
         if(game?.ready && data.ready && game.id===data.id){
             const previous=game.chat.at(-1)?.[2]??0;
-            void notifyChat(data.chat.filter(row=>row[2]>previous).length);
+            const fresh=data.chat.filter(row=>row[2]>previous);
+            void notifyChat(fresh.length);
+            if(reading){
+                for(const [side,text] of fresh)if(side===-data.me)chatQueue.push(text);
+                nextSpeech();
+            }
         }
         game=data;
         if(changed && otherVoted)showInvitation(game);
@@ -475,13 +542,15 @@ $('cancel').onclick=()=>request('cancel');
 $('send').onsubmit=e=>{e.preventDefault();const text=$('message').value.trim();if(text)request('chat',{text});};
 for(const face of ['🙂','👏','🎲','👍','😉'])button($('smiles'),face,()=>{$('message').value+=face;$('message').focus();});
 function language(){
+    speechLabel();
     soundLabel();
     document.documentElement.lang=en?'en':'de';$('lang').textContent=en?'DE':'EN';
     $('home').textContent=t('← Startseite','← Home');
     for(const el of document.querySelectorAll('[data-t]'))el.textContent=el.dataset.t.split('|')[+en];
     if(game){render();updateChat();}
 }
-$('lang').onclick=()=>{stopAnnouncement();en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
+$('lang').onclick=()=>{stopAnnouncement();stopReading();en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
+window.addEventListener('pagehide',()=>{stopAnnouncement();stopReading();});
 const directOffer=sessionStorage.getItem(key+'.offer');
 sessionStorage.removeItem(key+'.offer');
 language();
