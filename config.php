@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.4.0-dev.28
+ * Version:           0.4.0-dev.29
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -56,6 +56,9 @@ foreach ($lobby['targets'] as $goal) {
 $lobby['targets']=array_values(array_unique($lobby['targets']));
 
 return [
+    // Separate WebRTC test page / Separate WebRTC-Testseite
+    'video_test_enabled' => true,
+    'video_test_stun' => 'stun:stun.l.google.com:19302', // '' for LAN only
     // Alternativ absoluter privater Pfad / alternatively an absolute private path.
     // BG2_ONLINE_DIR takes precedence.
     'online_data_dir' => __DIR__.DIRECTORY_SEPARATOR.'daten',
