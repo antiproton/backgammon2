@@ -49,7 +49,7 @@ try {
             if (!isset($players[-1])) $offers[]=['id'=>$rid,'created'=>$row['at'],'target'=>$row['target'],'mine'=>$players[1]===$key];
             elseif (($row['seen'][1]??0)>$live && ($row['seen'][-1]??0)>$live) $active++;
         }
-        saveJson($dir.'/lobby.json',$index);
+        saveJson(dataPath($dir,'lobby.json'),$index);
         usort($offers,static fn($a,$b)=>$a['created']<=>$b['created']);
         if ($settings['order']==='newest') $offers=array_reverse($offers);
         if ($action==='presence') reply(['users'=>count($index['users']),'active'=>$active,'waiting'=>count($offers)]);
@@ -67,7 +67,7 @@ try {
         $me=1;
     } else {
         if (!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id)||!isset($rooms[$id])) fail('gone',404);
-        $g=loadJson($dir.'/room-'.$id.'.json');
+        $g=loadJson(dataPath($dir,'room-'.$id.'.json'));
         $me=array_search($key,$g['keys'],true);
         if ($action==='join' && !$me) {
             if (isset($g['keys'][-1])||($rooms[$id]['seen'][1]??0)<=$live) fail('taken',409);
@@ -75,8 +75,8 @@ try {
             $me=-1; $g['keys'][-1]=$key; beginRound($g);
         } elseif (!$me) fail('access',403);
         elseif ($action==='cancel' && !isset($g['keys'][-1])) {
-            if (!unlink($dir.'/room-'.$id.'.json')) throw new RuntimeException();
-            unset($rooms[$id]); saveJson($dir.'/lobby.json',$index); reply(['cancelled'=>true]);
+            if (!unlink(dataPath($dir,'room-'.$id.'.json'))) throw new RuntimeException();
+            unset($rooms[$id]); saveJson(dataPath($dir,'lobby.json'),$index); reply(['cancelled'=>true]);
         } elseif ($action==='state'||$action==='join') $action='state';
         elseif (!isset($g['keys'][-1])||$g['closed']) fail('invalid',409);
         // A repeated vote can arrive while waiting or after the round restarted.
@@ -106,11 +106,11 @@ try {
     }
     if ($action!=='state') {
         if ($action!=='chat') $g['rev']++;
-        saveJson($dir.'/room-'.$id.'.json',$g);
+        saveJson(dataPath($dir,'room-'.$id.'.json'),$g);
         $rooms[$id]=['seen'=>$rooms[$id]['seen']??[],'keys'=>$g['keys'],'target'=>$g['target'],'at'=>$now,'closed'=>$g['closed'],'ended'=>(bool)$g['end']];
     }
     $rooms[$id]['seen'][$me]=$now;
-    saveJson($dir.'/lobby.json',$index);
+    saveJson(dataPath($dir,'lobby.json'),$index);
     $ready=isset($g['keys'][-1]);
     $present=$ready && ($rooms[$id]['seen'][-$me]??0)>$live;
     unset($g['keys']);
