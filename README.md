@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.25 (development)
+**Version:** 0.4.0-dev.26 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. [Home](index.php).
 
@@ -11,6 +11,8 @@ Choose “Create online game offer” on the home page, select a game type and c
 In `config.php`, `$lobby` controls sorting (`oldest` or `newest`), waiting time display (mm:ss), automatic display (`auto_show_offers`), direct joins (`direct_join`), match targets, offer lifetime, offline and game timeouts (seconds), and refresh intervals (milliseconds). Keep refresh intervals shorter than the offline timeout.
 
 Create an offer and join from a separate browser profile. The host plays White. The higher opening roll starts. Return using the same profile to retain your browser key. Both players must agree to play again.
+
+With sound enabled, each new sent or received chat message plays a short notification. Opening chat history is silent.
 
 Use PHP 8.1+ and HTTPS when hosted. Keep `daten/` writable by PHP and track only its `.htaccess`. On the first online request in the same installation, live games and chat are copied from the previous default directory. Remove obsolete personal data from the old copy after verification.
 
