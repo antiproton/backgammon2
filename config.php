@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.4.0-dev.27
+ * Version:           0.4.0-dev.28
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -26,6 +26,10 @@ declare(strict_types=1);
 // Online-Lobby / Online lobby
 $lobby = [
     'order' => 'oldest',          // oldest = älteste zuerst, newest = neueste zuerst
+    // Chat vorlesen / Read incoming chat aloud
+    'chat_speech' => true,
+    'chat_speech_rate' => 1.0,    // 0.1–10
+    'chat_speech_volume' => 1.0,  // 0–1
     'show_wait' => true,          // Wartezeit anzeigen / show waiting time
     'auto_show_offers' => true,   // Neue Angebote anzeigen / show incoming offers
     'direct_join' => false,        // Einzelangebot direkt öffnen / open a single offer directly
