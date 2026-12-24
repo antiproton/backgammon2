@@ -6,6 +6,12 @@ const say=text=>el('status').textContent=text;
 const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 const stun=local?'':document.currentScript.dataset.stun;
 const guest=!!location.hash;
+const approval=el('approval');
+const title=document.title;
+function closeApproval(){
+    if(approval.open)approval.close();
+    document.title=title;
+}
 const role=guest?'guest':'host';
 let receiveOnly=false;
 let id=location.hash.slice(1),key='',stream,pc,pollTimer,connectTimer,ended=false,connected=false;
@@ -45,11 +51,12 @@ async function request(action,extra={}){
 function stop(text){
     if(ended)return;
     ended=true;
+    closeApproval();
     clearTimeout(pollTimer);clearTimeout(connectTimer);
     pc?.close();
     stream?.getTracks().forEach(track=>track.stop());
     if(key)request('leave').catch(()=>{});
-    for(const name of ['invite','accept','mic','cam','end','play','receive','listen'])el(name).hidden=true;
+    for(const name of ['invite','mic','cam','end','play','receive','listen'])el(name).hidden=true;
     for(const name of ['selfView','peerView']){el(name).srcObject=null;el(name).classList.remove('playing');}
     el('language').hidden=false;
     start.hidden=false;start.disabled=false;
@@ -120,26 +127,43 @@ async function connect(offer){
     }
     if(!ended)await request('signal',{sdp:pc.localDescription.sdp});
 }
+el('decline').onclick=()=>stop(t('Anfrage abgelehnt.','Request declined.'));
+approval.oncancel=event=>{event.preventDefault();el('decline').click();};
 el('accept').onclick=()=>{
-    el('accept').hidden=true;
+    if(!approval.open||guest||ended||pc)return;
+    closeApproval();
     if(receiveOnly)el('peerView').closest('figure').hidden=true;
     connect().catch(error);
 };
+let polling=false;
+window.addEventListener('focus',()=>{
+    if(!guest&&key&&!pc&&!ended&&!polling){
+        clearTimeout(pollTimer);
+        poll();
+    }
+});
 async function poll(){
+    if(polling||ended)return;
+    polling=true;
     try{
         const data=await request('poll');
         if(ended)return;
-        if(!guest&&data.guest&&!pc){
+        if(!guest&&data.guest&&!pc&&!approval.open){
             el('invite').hidden=true;
-            el('accept').hidden=false;
             receiveOnly=data.receiveOnly===true;
-            if(receiveOnly)say(t('Gast möchte nur empfangen. Dein Bild und Ton werden nach Zustimmung gesendet.','Guest requests receive-only mode. Accept to share your camera and microphone.'));
-            else say(t('Ein Gast wartet. Erwartest du diese Person?','A guest is waiting. Are you expecting this person?'));
+            document.title=t('Zustimmung erforderlich · Videochat','Approval needed · Video chat');
+            say(receiveOnly?t('Gast möchte nur empfangen.','Guest requests receive-only mode.'):t('Ein Gast wartet.','A guest is waiting.'));
+            el('approvalText').textContent=receiveOnly?
+                t('Der Gast möchte nur empfangen. Möchtest du dein Bild und deinen Ton an diesen Gast übertragen?',
+                  'The guest will only receive. Share your video and audio with this guest?'):
+                t('Möchtest du Bild und Ton mit diesem Gast austauschen?',
+                  'Share video and audio with this guest?');
+            approval.showModal();
         }
         if(guest&&data.sdp&&!pc)await connect(data.sdp);
         if(!guest&&data.sdp&&pc&&!pc.remoteDescription)await pc.setRemoteDescription({type:'answer',sdp:data.sdp});
         if(!ended)pollTimer=setTimeout(poll,connected?3000:1000);
-    }catch(e){error(e);}
+    }catch(e){error(e);}finally{polling=false;}
 }
 el('receive').onclick=()=>{receiveOnly=true;begin();};
 start.onclick=begin;
@@ -177,7 +201,7 @@ async function begin(){
             }
             el('invite').hidden=false;
         }
-        say(guest?t('Warte auf Zustimmung …','Waiting for approval …'):t('Vorschau aktiv · Warte auf Gast …','Preview active · Waiting for guest …'));
+        say(guest&&local?t('Wechsle jetzt zum ersten Tab und klicke dort auf „Zustimmen“.','Return to the first tab and click “Accept”.'):guest?t('Warte auf Zustimmung des Gastgebers …','Waiting for host approval …'):t('Vorschau aktiv · Warte auf Gast …','Preview active · Waiting for guest …'));
         poll();
     }catch(e){error(e);}
 };
