@@ -940,7 +940,7 @@ function syncActiveStoneSize() {
 // Spielstand lokal speichern, ohne eine Serverdatenbank zu benötigen.
 const isolatedTest = window.parent !== window && new URLSearchParams(location.search).get('systemtest') === 'session';
 const persistenceTestId = window.parent !== window ? new URLSearchParams(location.search).get('persistence-test') : null;
-const storageKey = persistenceTestId && /^[a-z0-9-]{1,80}$/.test(persistenceTestId)
+let storageKey = persistenceTestId && /^[a-z0-9-]{1,80}$/.test(persistenceTestId)
     ? 'backgammon:test:persistence:' + persistenceTestId
     : 'backgammon:game:1:' + location.pathname;
 function saveGame() {
@@ -973,7 +973,13 @@ function validPosition(position) {
 function restoreGame() {
     if(isolatedTest) return false;
     try {
-        const saved = JSON.parse(localStorage.getItem(storageKey));
+        let saved = JSON.parse(localStorage.getItem(storageKey));
+        // Preserve the two-player save while local multiplayer is disabled.
+        if (saved?.botSelected === 'human' && !document.querySelector('input[name="game-mode"][value="human"]')) {
+            storageKey += ':bot-only';
+            saved = JSON.parse(localStorage.getItem(storageKey));
+            if (saved?.botSelected === 'human') return false;
+        }
         const validDice = a => Array.isArray(a) && a.every(n => Number.isInteger(n) && n >= 1 && n <= 6);
         if (!saved || !validPosition(saved.state) || ![-1, 1].includes(saved.player) ||
             !validDice(saved.faces) || saved.faces.length !== 2 ||
