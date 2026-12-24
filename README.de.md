@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.25 (Entwicklung)
+**Version:** 0.4.0-dev.26 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. [Startseite](index.php).
 
@@ -11,6 +11,8 @@ Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.c
 In `config.php` steuert `$lobby` die Reihenfolge (`oldest` oder `newest`), Wartezeitanzeige (mm:ss), automatische Anzeige (`auto_show_offers`), Direktbeitritt (`direct_join`), Matchziele, Angebotsdauer, Offline- und Spielzeitlimits (Sekunden) und Aktualisierung (Millisekunden). Die Intervalle müssen kürzer als das Offline-Limit sein.
 
 Partie anbieten und mit einem zweiten Browserprofil beitreten. Weiß eröffnet das Angebot. Der höhere Eröffnungswurf beginnt. Für die Rückkehr dasselbe Browserprofil verwenden. Die Spielschlüssel bleiben im Browser. Beide Spieler müssen der nächsten Partie zustimmen.
+
+Bei aktiviertem Ton ertönt für jede gesendete und empfangene Chatnachricht ein kurzer Hinweis. Der bisherige Verlauf bleibt beim Öffnen stumm.
 
 PHP 8.1+, HTTPS beim Hosting. Online-Daten liegen in `daten/` (nur `.htaccess` gehört ins Git). Ordner für PHP beschreibbar halten. Beim ersten Online-Aufruf werden gültige Partien samt Chat aus dem bisherigen Standardordner am selben Standort kopiert. Die alte Kopie bleibt erhalten. Nach erfolgreicher Prüfung alte personenbezogene Daten entfernen.
 
