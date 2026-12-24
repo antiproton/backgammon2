@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.30 (Entwicklung)
+**Version:** 0.4.0-dev.31 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. [Startseite](index.php).
 
@@ -8,7 +8,7 @@ Für zwei Spieler am selben Gerät in `config.php` den Schalter `local_human_ena
 
 ## [Videochat testen](video-test.php)
 
-Über HTTPS oder localhost öffnen. Link erstellen, privat teilen und den Gast bestätigen. Auf localhost „Zweiten Tab öffnen“ und dort „Nur empfangen“ wählen. Nur der erste Tab benötigt Kamera und Mikrofon. Zum Tonprüfen Kopfhörer verwenden und im zweiten Tab „Ton einschalten“ wählen. Kein TURN, keine Aufnahme. Für die Direktverbindung können die Teilnehmer die IP-Adresse des Gegenübers sehen. Außerhalb von localhost wird standardmäßig Google STUN verwendet. In `config.php` mit `video_test_stun` ändern oder leeren und mit `video_test_enabled` die Testseite abschalten. Verbindungsdaten werden beim Beenden oder nach Inaktivität beim nächsten Testaufruf gelöscht.
+Über HTTPS oder localhost öffnen. Link erstellen, privat teilen und den Gast bestätigen. Auf localhost „Zweiten Tab öffnen“ und dort „Nur empfangen“ wählen. Zurück im ersten Tab „Zustimmen“ oder „Ablehnen“ anklicken. Nur der erste Tab benötigt Kamera und Mikrofon. Zum Tonprüfen Kopfhörer verwenden und im zweiten Tab „Ton einschalten“ wählen. Kein TURN, keine Aufnahme. Für die Direktverbindung können die Teilnehmer die IP-Adresse des Gegenübers sehen. Außerhalb von localhost wird standardmäßig Google STUN verwendet. In `config.php` mit `video_test_stun` ändern oder leeren und mit `video_test_enabled` die Testseite abschalten. Verbindungsdaten werden beim Beenden oder nach Inaktivität beim nächsten Testaufruf gelöscht.
 
 ## Online spielen
 
