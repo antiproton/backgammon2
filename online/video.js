@@ -7,20 +7,35 @@ const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 const stun=local?'':document.currentScript.dataset.stun;
 const guest=!!location.hash;
 const role=guest?'guest':'host';
+let receiveOnly=false;
 let id=location.hash.slice(1),key='',stream,pc,pollTimer,connectTimer,ended=false,connected=false;
 el('language').href+=location.hash;
-el('hint').textContent=local?t('Lokal testen: Öffne den Link in einem zweiten Browser auf diesem Rechner.','Local test: Open the link in a second browser on this computer.'):
+el('hint').textContent=local?t('Lokal testen: Öffne einen zweiten Tab und wähle dort „Nur empfangen“.','Local test: Open a second tab and choose “Receive only”.'):
     (stun?t('Zur Verbindungsherstellung wird dieser STUN-Server kontaktiert: ','Connection setup uses this STUN server: ')+stun:t('Kein STUN-Server eingerichtet.','No STUN server configured.'));
 for(const name of ['selfView','peerView'])el(name).onplaying=()=>el(name).classList.add('playing');
 const start=el('start');
 start.textContent=guest?t('Mit Kamera und Mikrofon beitreten','Join with camera and microphone'):t('Kamera und Mikrofon starten','Start camera and microphone');
 say(guest?t('Nach deinem Beitritt muss der Gastgeber zustimmen.','The host must approve your request.'):t('Starte deine Vorschau und teile dann den Einladungslink.','Start your preview and share the invitation link.'));
-if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){
+if(!window.isSecureContext||(!guest&&!navigator.mediaDevices?.getUserMedia)||!window.RTCPeerConnection){
     start.disabled=true;
     say(t('Bitte einen aktuellen Browser mit HTTPS oder localhost verwenden.','Use a current browser with HTTPS or localhost.'));
 }else if(guest&&!/^[a-f0-9]{48}$/.test(id)){
     start.disabled=true;say(t('Ungültiger Link.','Invalid link.'));
 }
+if(guest&&!start.disabled){
+    el('receive').hidden=false;
+    start.disabled=!navigator.mediaDevices?.getUserMedia;
+    start.classList.remove('gold');
+    say(t('„Nur empfangen“ benötigt weder Kamera noch Mikrofon. Der Gastgeber muss zustimmen.','Receive only needs no camera or microphone. The host must approve.'));
+}
+function audioLabel(){
+    el('listen').textContent=el('peerView').muted?t('Ton einschalten','Enable audio'):t('Ton ausschalten','Mute audio');
+}
+el('listen').onclick=()=>{
+    el('peerView').muted=!el('peerView').muted;
+    audioLabel();
+    if(el('peerView').srcObject)playback();
+};
 async function request(action,extra={}){
     const res=await fetch('online/video-api.php',{method:'POST',headers:{'Content-Type':'application/json','X-BG2-Video':'1'},
         body:JSON.stringify({action,id,key,role,...extra}),keepalive:action==='leave',signal:AbortSignal.timeout(10000)});
@@ -34,7 +49,7 @@ function stop(text){
     pc?.close();
     stream?.getTracks().forEach(track=>track.stop());
     if(key)request('leave').catch(()=>{});
-    for(const name of ['invite','accept','mic','cam','end','play'])el(name).hidden=true;
+    for(const name of ['invite','accept','mic','cam','end','play','receive','listen'])el(name).hidden=true;
     for(const name of ['selfView','peerView']){el(name).srcObject=null;el(name).classList.remove('playing');}
     el('language').hidden=false;
     start.hidden=false;start.disabled=false;
@@ -89,7 +104,10 @@ async function connect(offer){
         else if(pc.connectionState==='disconnected')say(t('Verbindung unterbrochen …','Connection interrupted …'));
     };
     pc.ontrack=event=>{el('peerView').srcObject=event.streams[0];playback();};
-    for(const track of stream.getTracks())pc.addTrack(track,stream);
+    for(const track of stream?.getTracks()??[]){
+        if(receiveOnly)pc.addTransceiver(track,{direction:'sendonly',streams:[stream]});
+        else pc.addTrack(track,stream);
+    }
     if(guest)await pc.setRemoteDescription({type:'offer',sdp:offer});
     await pc.setLocalDescription(guest?await pc.createAnswer():await pc.createOffer());
     // Send a single description including gathered ICE candidates.
@@ -104,6 +122,7 @@ async function connect(offer){
 }
 el('accept').onclick=()=>{
     el('accept').hidden=true;
+    if(receiveOnly)el('peerView').closest('figure').hidden=true;
     connect().catch(error);
 };
 async function poll(){
@@ -113,29 +132,49 @@ async function poll(){
         if(!guest&&data.guest&&!pc){
             el('invite').hidden=true;
             el('accept').hidden=false;
-            say(t('Ein Gast wartet. Erwartest du diese Person?','A guest is waiting. Are you expecting this person?'));
+            receiveOnly=data.receiveOnly===true;
+            if(receiveOnly)say(t('Gast möchte nur empfangen. Dein Bild und Ton werden nach Zustimmung gesendet.','Guest requests receive-only mode. Accept to share your camera and microphone.'));
+            else say(t('Ein Gast wartet. Erwartest du diese Person?','A guest is waiting. Are you expecting this person?'));
         }
         if(guest&&data.sdp&&!pc)await connect(data.sdp);
         if(!guest&&data.sdp&&pc&&!pc.remoteDescription)await pc.setRemoteDescription({type:'answer',sdp:data.sdp});
         if(!ended)pollTimer=setTimeout(poll,connected?3000:1000);
     }catch(e){error(e);}
 }
-start.onclick=async()=>{
+el('receive').onclick=()=>{receiveOnly=true;begin();};
+start.onclick=begin;
+async function begin(){
+    el('receive').hidden=true;
     start.disabled=true;
     el('language').hidden=true;
-    say(t('Bitte Kamera und Mikrofon freigeben.','Allow camera and microphone access.'));
     try{
-        stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true}});
-        if(ended){stream.getTracks().forEach(track=>track.stop());return;}
-        el('selfView').srcObject=stream;
-        const result=await request(guest?'join':'create');
+        if(receiveOnly){
+            el('selfView').closest('figure').hidden=true;
+            el('peerView').muted=true;
+            el('peerView').nextElementSibling.textContent=t('Gastgeber','Host');
+            audioLabel();
+            say(t('Beitritt ohne Kamera und Mikrofon …','Joining without camera or microphone …'));
+        }else{
+            say(t('Bitte Kamera und Mikrofon freigeben.','Allow camera and microphone access.'));
+            stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true}});
+            if(ended){stream.getTracks().forEach(track=>track.stop());return;}
+            el('selfView').srcObject=stream;
+        }
+        const result=await request(guest?'join':'create',{receiveOnly});
         ({id,key}=result);
         if(ended){request('leave').catch(()=>{});return;}
-        control('mic',stream.getAudioTracks()[0],t('Mikrofon','Microphone'));
-        control('cam',stream.getVideoTracks()[0],t('Kamera','Camera'));
+        if(receiveOnly)el('listen').hidden=false;
+        else{
+            control('mic',stream.getAudioTracks()[0],t('Mikrofon','Microphone'));
+            control('cam',stream.getVideoTracks()[0],t('Kamera','Camera'));
+        }
         start.hidden=true;el('end').hidden=false;
         if(!guest){
             el('link').value=location.href.split('#')[0]+'#'+id;
+            if(local){
+                el('second').href=el('link').value;
+                el('second').hidden=false;
+            }
             el('invite').hidden=false;
         }
         say(guest?t('Warte auf Zustimmung …','Waiting for approval …'):t('Vorschau aktiv · Warte auf Gast …','Preview active · Waiting for guest …'));
