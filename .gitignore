@@ -13,3 +13,7 @@ config.local.php
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Online games, locks and chat
+/daten/*
+!/daten/.htaccess
