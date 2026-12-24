@@ -32,4 +32,4 @@
 <form id="send"><input id="message" aria-label="Chat" maxlength="240" autocomplete="off" required><button data-t="Senden|Send"></button></form>
 <p class="muted" data-t="Stein und Ziel anklicken. Zum Ausspielen den Stein doppelt anklicken oder die eigene Ablage wählen. Wer höher würfelt, zieht mit beiden Würfeln.|Click a checker, then its destination. Double-click a checker or select your tray to bear off. The higher die starts using the opening roll."></p>
 <button id="back" data-t="Startseite|Home"></button></section>
-</div><footer>Backgammon 2 · 0.4.0-dev.30</footer></main></body></html>
+</div><footer>Backgammon 2 · 0.4.0-dev.31</footer></main></body></html>
