@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.4.0-dev.24
+ * Version:           0.4.0-dev.25
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -52,6 +52,9 @@ foreach ($lobby['targets'] as $goal) {
 $lobby['targets']=array_values(array_unique($lobby['targets']));
 
 return [
+    // Alternativ absoluter privater Pfad / alternatively an absolute private path.
+    // BG2_ONLINE_DIR takes precedence.
+    'online_data_dir' => __DIR__.DIRECTORY_SEPARATOR.'daten',
     'online_lobby' => $lobby,
 
     // Matchsystem aktivieren.
