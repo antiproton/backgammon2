@@ -1,9 +1,9 @@
 <?php $config=require __DIR__.'/config.php'; ?>
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Backgammon 2 · Online</title><link rel="stylesheet" href="online/game.css?v=4027">
-<script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4027" defer></script>
-<script src="online/game.js?v=4027" defer></script></head>
+<title>Backgammon 2 · Online</title><link rel="stylesheet" href="online/game.css?v=4028">
+<script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4028" defer></script>
+<script src="online/game.js?v=4028" defer></script></head>
 <body><main>
 <header><a href="index.php" id="home"></a><strong>Backgammon 2 · Online</strong><div class="row"><button id="sound" aria-pressed="true"></button><button id="lang">EN</button></div></header>
 <p id="error" role="alert"></p>
@@ -26,9 +26,10 @@
 <div id="controls" class="row"></div>
 <div id="result" hidden role="dialog" aria-labelledby="outcome" aria-describedby="summary" aria-live="polite"><h2 id="outcome"></h2><p id="summary"></p><div class="row" id="choices"></div></div>
 </section>
-<section class="side"><h2 data-t="Spielchat|Game chat"></h2><p id="connection"></p>
+<section class="side"><div class="row"><h2 style="margin:0 auto 0 0" data-t="Spielchat|Game chat"></h2><button type="button" id="readChat" style="font-size:13px;padding:6px 8px"></button></div>
+<small id="speechNotice" role="status"></small><p id="connection"></p>
 <div id="chat" role="log"></div><div id="smiles"></div>
 <form id="send"><input id="message" aria-label="Chat" maxlength="240" autocomplete="off" required><button data-t="Senden|Send"></button></form>
 <p class="muted" data-t="Stein und Ziel anklicken. Zum Ausspielen den Stein doppelt anklicken oder die eigene Ablage wählen. Wer höher würfelt, zieht mit beiden Würfeln.|Click a checker, then its destination. Double-click a checker or select your tray to bear off. The higher die starts using the opening roll."></p>
 <button id="back" data-t="Startseite|Home"></button></section>
-</div><footer>Backgammon 2 · 0.4.0-dev.27</footer></main></body></html>
+</div><footer>Backgammon 2 · 0.4.0-dev.28</footer></main></body></html>
