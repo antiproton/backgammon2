@@ -12,12 +12,21 @@ function tr($de,$english){global $en;return $en?$english:$de;}
 <html lang="<?=tr('de','en')?>"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Backgammon 2 · Videochat</title>
-<link rel="stylesheet" href="online/video.css?v=4030">
-<script defer src="online/video.js?v=4030" data-stun="<?=htmlspecialchars($config['video_test_stun']??'',ENT_QUOTES,'UTF-8')?>"></script>
+<link rel="stylesheet" href="online/video.css?v=4031">
+<script defer src="online/video.js?v=4031" data-stun="<?=htmlspecialchars($config['video_test_stun']??'',ENT_QUOTES,'UTF-8')?>"></script>
 </head><body><main>
 <header><a href="index.php">← Backgammon 2</a><a id="language" href="?lang=<?=tr('en','de')?>"><?=tr('English','Deutsch')?></a></header>
 <h1><?=tr('Videochat testen','Test video chat')?></h1>
 <p id="status" role="status"></p>
+<dialog id="approval" aria-labelledby="approvalTitle" aria-describedby="approvalText">
+<strong>Backgammon 2 · Videochat</strong>
+<h2 id="approvalTitle"><?=tr('Gast zulassen?','Allow guest?')?></h2>
+<p id="approvalText"></p>
+<div class="actions">
+<button type="button" class="gold" id="accept"><?=tr('Zustimmen','Accept')?></button>
+<button type="button" id="decline" autofocus><?=tr('Ablehnen','Decline')?></button>
+</div>
+</dialog>
 <section>
 <figure><video id="selfView" autoplay muted playsinline></video><figcaption><?=tr('Du','You')?></figcaption></figure>
 <figure><video id="peerView" autoplay playsinline></video><figcaption><?=tr('Gegenüber','Guest')?></figcaption></figure>
@@ -26,7 +35,6 @@ function tr($de,$english){global $en;return $en?$english:$de;}
 <button class="gold" id="receive" hidden><?=tr('Nur empfangen','Receive only')?></button>
 <button id="listen" hidden></button>
 <button class="gold" id="start"></button>
-<button class="gold" id="accept" hidden><?=tr('Gast annehmen','Accept guest')?></button>
 <button id="play" hidden><?=tr('Wiedergabe starten','Start playback')?></button>
 <button id="mic" hidden></button><button id="cam" hidden></button>
 <button id="end" hidden><?=tr('Beenden','End call')?></button>
