@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.4.0-dev.26
+ * Version:           0.4.0-dev.27
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -78,6 +78,9 @@ return [
 
     // Überschrift Backgammon anzeigen.
     'title_enabled' => false,
+
+    // Nur lokales Mensch vs. Mensch / Same-device multiplayer only.
+    'local_human_enabled' => false,
 
     // Hintergrundfarbe: 1 = Grün, 2 = Braun, 3 = Blau, 4 = Anthrazit.
     'background_color' => 1,
