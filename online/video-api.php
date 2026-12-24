@@ -37,6 +37,7 @@ try {
             $r=loadJson($path);
             if (!$r || $now-$r['created']>600 || $now-$r['seen']['host']>90) done([],410);
             if (isset($r['guest'])) done([],409);
+            $r['receiveOnly']=($q['receiveOnly']??false)===true;
             $r['guest']=hash('sha256',$key);
             $r['seen']['guest']=$now;
         }
@@ -61,5 +62,5 @@ try {
     } elseif ($action!=='poll') done([],400);
     $r['seen'][$me]=$now;
     saveJson($path,$r);
-    done(['guest'=>isset($r['guest']),'sdp'=>$r['sdp'][$other]??null]);
+    done(['guest'=>isset($r['guest']),'receiveOnly'=>$r['receiveOnly']??false,'sdp'=>$r['sdp'][$other]??null]);
 } catch(Throwable $e){done([],503);}
