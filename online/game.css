@@ -71,3 +71,17 @@ footer{text-align:center;margin:15px}
 #doubleInfo{color:#ffdc91;margin:8px 0 14px}
 #doubleChoices:empty{display:none}
 @media(max-width:540px){#doubleOffer{padding:10px}#doubleTitle{font-size:1rem;margin:0}}
+
+.table{align-self:start}
+#calls{margin:0 0 12px}
+#calls .row{gap:6px}
+#calls button{font-size:14px;padding:7px 8px;flex:auto}
+#callNote{font-size:.84rem;color:#ffe0ad;margin:7px 0}
+#callNote:empty,#callButtons:not(:has(button:not([hidden]))){display:none}
+#screens{position:relative;max-width:420px;margin:auto}
+#screens video{display:block;width:100%;border-radius:8px;background:#1a110e}
+#selfVideo{transform:scaleX(-1)}
+#peerVideo:not([hidden])+#selfVideo{position:absolute;bottom:6px;right:6px;width:29%;border:1px solid #ffdc91}
+#hangup{background:#852f23}
+#incomingCall{color:#fff4db;background:#153e32;border:2px solid #f5ce85;border-radius:12px;width:min(410px,94vw);padding:22px}
+#incomingCall::backdrop{background:#061812bb}
