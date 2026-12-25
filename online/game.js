@@ -355,8 +355,33 @@ async function request(action='state',extra={}){
 function view(section){
     for(const name of ['waiting','room'])$(name).hidden=name!==section;
 }
+let chatRound='',peerOpen=0;
+function toggleTextChat(open){
+    $('chatBox').hidden=!open;
+    $('textChat').setAttribute('aria-expanded',String(open));
+    if(open)$('chat').scrollTop=$('chat').scrollHeight;
+}
+$('textChat').onclick=()=>{
+    const open=$('chatBox').hidden;
+    toggleTextChat(open);
+    if(open){
+        $('message').focus({preventScroll:true});
+        request('openChat',{round:game.round??0});
+    }
+};
 function updateChat(){
     if(!game?.ready)return;
+    const round=game.id+':'+(game.round??0);
+    if(round!==chatRound){
+        chatRound=round;
+        peerOpen=0;
+        toggleTextChat(false);
+    }
+    const requested=game.chatOpen?.[-game.me]??0;
+    if(requested>peerOpen){
+        peerOpen=requested;
+        toggleTextChat(true);
+    }
     $('connection').textContent=game.present?t('Gegenüber online','Opponent online'):t('Gegenüber offline','Opponent offline');
     const chat=$('chat');
     const last=game.chat.at(-1)?.[2]||0;
