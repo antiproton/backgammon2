@@ -13,7 +13,7 @@ function reply(array $result,int $status=200): void {
 function fail(string $error,int $status=400): void {reply(['error'=>$error],$status);}
 if ($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['HTTP_X_BG2_ONLINE']??'')!=='1'||
     ($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')!=='same-origin') fail('access',403);
-$input=json_decode(file_get_contents('php://input',false,null,0,4096),true,8);
+$input=json_decode(file_get_contents('php://input',false,null,0,65536),true,8);
 $token=$input['token']??null; $action=$input['action']??null;
 if (!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token)||!is_string($action)) fail('invalid');
 $key=hash('sha256',$token);
@@ -81,6 +81,49 @@ try {
         elseif (!isset($g['keys'][-1])||$g['closed']) fail('invalid',409);
         // A repeated vote can arrive while waiting or after the round restarted.
         elseif ($action==='again' && (!$g['end'] || in_array($me,$g['votes'],true))) $action='state';
+        elseif ($action==='call') {
+            // Call signaling shares the seat lock but never advances the game revision.
+        
+            if(empty($settings['calls_enabled'])||$g['end']||($input['round']??null)!==($g['round']??0))
+                fail('call',409);
+            $op=$input['op']??'';
+            $c=$g['call']??null;
+            $stage=$c['stage']??'';
+            $owner=($c['from']??0)===$me;
+            if($op==='invite'){
+                $mode=$input['mode']??'';
+                if(!in_array($mode,['video','voice'],true))fail('invalid');
+                if($c&&($input['key']??'')!==$c['key']&&$c['until']>time())fail('call',409);
+                $c=['key'=>bin2hex(random_bytes(16)),'from'=>$me,'mode'=>$mode];
+            }elseif(!$c||($input['key']??null)!==$c['key']){
+                fail('call',409);
+            }elseif($op==='stop'){
+                $c=null;
+            }elseif($c['until']<=time()||!match($op){
+                'accept'=>!$owner&&$stage==='invite',
+                'offer'=>$owner&&$stage==='accept',
+                'answer'=>!$owner&&$stage==='offer',
+                'live'=>$owner&&$stage==='answer',
+                default=>false
+            })fail('call',409);
+            if($c){
+                unset($c['sdp']);
+                if($op==='offer'||$op==='answer'){
+                    $sdp=$input['sdp']??null;
+                    if(!is_string($sdp)||strlen($sdp)>48000||!str_starts_with($sdp,'v=0'))fail('invalid');
+                    $c['sdp']=$sdp;
+                }
+                $c['stage']=$op;
+                $c['until']=time()+($op==='live'?$settings['idle_seconds']:$settings['call_timeout']);
+            }
+            $g['call']=$c;
+            $g['callRev']=($g['callRev']??0)+1;
+            $path=dataPath($dir,'room-'.$id.'.json');
+            $mtime=filemtime($path);
+            saveJson($path,$g);
+            touch($path,$mtime);
+            reply(['call'=>$c,'callRev'=>$g['callRev']]);
+        }
         elseif ($action==='chat') {
             $msg=$input['text']??null;
             if (!is_string($msg)||!preg_match('/^.{1,240}$/usD',$msg)||!strlen(trim($msg))) fail('invalid');
@@ -104,6 +147,7 @@ try {
             }
         }
     }
+    if (!empty($g['end'])) unset($g['call'],$g['callRev']);
     if ($action!=='state') {
         if ($action!=='chat') $g['rev']++;
         saveJson(dataPath($dir,'room-'.$id.'.json'),$g);
@@ -113,6 +157,9 @@ try {
     saveJson(dataPath($dir,'lobby.json'),$index);
     $ready=isset($g['keys'][-1]);
     $present=$ready && ($rooms[$id]['seen'][-$me]??0)>$live;
+    if (isset($g['call']) && ($g['call']['until']<=$now || empty($settings['calls_enabled']))) {
+        $g['call']=null;
+    }
     unset($g['keys']);
     reply($g+['now'=>$now,'created'=>$rooms[$id]['at'],'id'=>$id,'ready'=>$ready,'me'=>$me,'present'=>$present,'offer'=>$ready&&!$g['end']&&canOffer($g)]);
 } catch (DomainException $e) { fail('invalid',409); }
