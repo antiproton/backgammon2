@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             config.php
- * Version:           0.4.0-dev.31
+ * Version:           0.4.0-dev.32
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -28,6 +28,10 @@ $lobby = [
     'order' => 'oldest',          // oldest = älteste zuerst, newest = neueste zuerst
     // Chat vorlesen / Read incoming chat aloud
     'chat_speech' => true,
+    // Sprach- und Videochat während der Partie / In-game calls
+    'calls_enabled' => true,
+    'call_timeout' => 60,
+    'call_stun' => 'stun:stun.l.google.com:19302', // '' disables external STUN
     'chat_speech_rate' => 1.0,    // 0.1–10
     'chat_speech_volume' => 1.0,  // 0–1
     'show_wait' => true,          // Wartezeit anzeigen / show waiting time
