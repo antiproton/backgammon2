@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.32 (Entwicklung)
+**Version:** 0.4.0-dev.33 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. [Startseite](index.php).
 
@@ -12,7 +12,7 @@ Für zwei Spieler am selben Gerät in `config.php` den Schalter `local_human_ena
 
 ## Online spielen
 
-Im Spielchat „Videochat“ oder „Sprachchat“ wählen. Erst nach „Annehmen“ werden die Geräte angefragt. Auflegen beendet nur den Anruf. Beim Partieende endet er automatisch. Textchat bleibt verfügbar. HTTPS oder localhost erforderlich. WebRTC kann IP-Adressen offenlegen. Kein TURN oder Mitschnitt. In `config.php` steuern `calls_enabled`, `call_timeout` (Sekunden) und `call_stun` den Anruf. Google STUN ist außerhalb von localhost voreingestellt. Ein leerer Wert deaktiviert STUN.
+Im Spielchat „Textchat“, „Videochat“ oder „Sprachchat“ wählen. „Textchat“ öffnet das Nachrichtenfeld bei beiden Spielern. Erneutes Anklicken schließt es lokal. Bei Anrufen werden erst nach „Annehmen“ die Geräte angefragt. Auflegen beendet nur den Anruf. Beim Partieende endet er automatisch. Textchat bleibt verfügbar. HTTPS oder localhost erforderlich. WebRTC kann IP-Adressen offenlegen. Kein TURN oder Mitschnitt. In `config.php` steuern `calls_enabled`, `call_timeout` (Sekunden) und `call_stun` den Anruf. Google STUN ist außerhalb von localhost voreingestellt. Ein leerer Wert deaktiviert STUN.
 
 Über „Online-Spielangebot machen“ Spielmodus wählen und mit „Spiel anbieten“ bestätigen. Auf der Startseite kannst du das Angebot über „Spielangebot abbrechen“ direkt zurückziehen. Bei Beitritt startet die Partie automatisch. „Online-Partie öffnen“ führt zurück zum Spiel. Alle Angebote stehen untereinander. Neue Angebote erscheinen automatisch im Fenster „Offene Spielangebote“. „Wartende Spieler“ öffnet die Liste erneut. Mit „Beitreten“ startest du die gewählte Partie.
 
