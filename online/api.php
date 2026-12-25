@@ -124,6 +124,9 @@ try {
             touch($path,$mtime);
             reply(['call'=>$c,'callRev'=>$g['callRev']]);
         }
+        elseif ($action==='openChat') {
+            if (($input['round']??null)!==($g['round']??0)) fail('stale',409);
+        }
         elseif ($action==='chat') {
             $msg=$input['text']??null;
             if (!is_string($msg)||!preg_match('/^.{1,240}$/usD',$msg)||!strlen(trim($msg))) fail('invalid');
@@ -149,7 +152,9 @@ try {
     }
     if (!empty($g['end'])) unset($g['call'],$g['callRev']);
     if ($action!=='state') {
-        if ($action!=='chat') $g['rev']++;
+        if ($action==='chat'||$action==='openChat') {
+            $g['chatOpen'][$me]=($g['chatOpen'][$me]??0)+1;
+        } else $g['rev']++;
         saveJson(dataPath($dir,'room-'.$id.'.json'),$g);
         $rooms[$id]=['seen'=>$rooms[$id]['seen']??[],'keys'=>$g['keys'],'target'=>$g['target'],'at'=>$now,'closed'=>$g['closed'],'ended'=>(bool)$g['end']];
     }
