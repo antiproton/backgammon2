@@ -85,3 +85,8 @@ footer{text-align:center;margin:15px}
 #hangup{background:#852f23}
 #incomingCall{color:#fff4db;background:#153e32;border:2px solid #f5ce85;border-radius:12px;width:min(410px,94vw);padding:22px}
 #incomingCall::backdrop{background:#061812bb}
+
+#textChat{width:100%;margin-bottom:6px;padding:7px 8px;font-size:14px}
+#textChat[aria-expanded=true]{background:#ffda91;color:#321b11}
+#readChat{margin-bottom:6px}
+#connection{margin:4px 0 10px}
