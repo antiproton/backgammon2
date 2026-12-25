@@ -262,6 +262,7 @@ function report(code){
     message(labels[code]||t('Verbindung unterbrochen. Neuer Versuch …','Connection lost. Retrying …'));
 }
 function setRoom(value){
+    window.bgCalls?.reset();
     resignPrompt=submitting=false;
     stopAnnouncement();
     stopReading();
@@ -333,6 +334,7 @@ async function request(action='state',extra={}){
             }
         }
         game=data;
+        window.bgCalls?.update(data);
         if(changed && otherVoted)showInvitation(game);
         else if(changed){
             resignPrompt=submitting=false;
@@ -542,6 +544,7 @@ $('cancel').onclick=()=>request('cancel');
 $('send').onsubmit=e=>{e.preventDefault();const text=$('message').value.trim();if(text)request('chat',{text});};
 for(const face of ['🙂','👏','🎲','👍','😉'])button($('smiles'),face,()=>{$('message').value+=face;$('message').focus();});
 function language(){
+    window.bgCalls?.language();
     speechLabel();
     soundLabel();
     document.documentElement.lang=en?'en':'de';$('lang').textContent=en?'DE':'EN';
