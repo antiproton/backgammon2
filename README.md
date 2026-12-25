@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.31 (development)
+**Version:** 0.4.0-dev.32 (development)
 
 Independent successor to [Online Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). PHP and JavaScript browser game with seven bot levels, Bot vs. Bot, sound, local persistence, tournaments, strength matrix, benchmarks and hit tests. [Home](index.php).
 
@@ -11,6 +11,8 @@ Set `local_human_enabled` to `true` in `config.php` for two players on one devic
 Use HTTPS or localhost. Create a link, share privately and approve the guest. On localhost choose “Open second tab”, then “Receive only”. Return to the first tab and select “Accept” or “Decline”. Only the first tab needs a camera and microphone. Use headphones and select “Enable audio” in the second tab to test sound. No TURN or recording. Peers may see each other's IP address. Google STUN is used by default outside localhost. Change or clear `video_test_stun` in `config.php`, or disable the page with `video_test_enabled`. Signaling data expires on hangup or on the next test request after inactivity.
 
 ## Online play
+
+Select “Video call” or “Voice call” in game chat. Devices are requested only after acceptance. Hanging up leaves play and text chat intact. Calls end with the game. Requires HTTPS or localhost. WebRTC can expose peer IP addresses. No TURN or recording. Configure `calls_enabled`, `call_timeout` (seconds) and `call_stun` in `config.php`. Google STUN is used outside localhost by default. An empty value disables STUN.
 
 Choose “Create online game offer” on the home page, select a game type and click “Publish offer”. The same button now cancels the offer in one click. The game opens automatically when someone joins. Use “Resume online game” to return. Offers appear in a single column. New offers open the “Open game offers” window automatically. Select “Waiting players” to reopen it and “Join” to play.
 
