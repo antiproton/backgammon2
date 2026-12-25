@@ -372,12 +372,13 @@ $('textChat').onclick=()=>{
 function updateChat(){
     if(!game?.ready)return;
     const round=game.id+':'+(game.round??0);
+    const requested=game.chatOpen?.[-game.me]??0;
     if(round!==chatRound){
+        // On initial load, existing requests belong to the chat history.
+        peerOpen=chatRound===''?requested:0;
         chatRound=round;
-        peerOpen=0;
         toggleTextChat(false);
     }
-    const requested=game.chatOpen?.[-game.me]??0;
     if(requested>peerOpen){
         peerOpen=requested;
         toggleTextChat(true);
