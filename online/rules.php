@@ -70,7 +70,7 @@ function refreshMoves(array &$g): void {
 }
 function beginRound(array &$g): void {
     $g['round']=($g['round']??0)+1;
-    unset($g['call'],$g['callRev']);
+    unset($g['call'],$g['callRev'],$g['chatOpen']);
     do { $a=random_int(1,6); $b=random_int(1,6); } while ($a===$b);
     $g['turn']=$a>$b?1:-1;
     $g['rollId']=($g['rollId']??0)+1;
