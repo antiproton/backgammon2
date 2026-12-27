@@ -509,7 +509,7 @@ function render(moved=false){
     if(!g.ready){view('waiting');$('waitingInfo').textContent=label(g.target)+' · #'+id.slice(0,5);addWait($('waitingInfo'),g);return;}
     view('room');drawBoard();drawDice(g);
     if(moved)drawArrow(g.last);
-    $('identity').textContent=t('Du spielst ','You play ')+colour(g.me);
+    $('identity').textContent=t('Du spielst ','You play ')+playerLabel(g.me);
     $('score').textContent=label(g.target)+' · '+playerLabel(1)+' '+g.score[1]+' – '+g.score[-1]+' '+playerLabel(-1);
     $('cube').textContent=g.crawford?'Crawford':'×'+g.cube+' · '+(g.owner?colour(g.owner):t('Mitte','Center'));
     $('dice').textContent=g.dice.length?t('Übrig: ','Left: ')+g.dice.join(' / '):t('Letzter Wurf: ','Last roll: ')+g.faces.join(' + ');
@@ -522,15 +522,15 @@ function render(moved=false){
     const choices=$('doubleChoices');
     choices.replaceChildren();
     if(offer){
-        $('doubleTitle').textContent=colour(g.turn)+t(' bietet Verdopplung an',' offers a double');
+        $('doubleTitle').textContent=playerLabel(g.turn)+t(' bietet Verdopplung an',' offers a double');
         $('doubleInfo').textContent='×'+g.cube+' → ×'+(g.cube*2)+(mine?t(' · Warte auf Antwort …',' · Waiting for reply …'):'');
         if(!mine){
             button(choices,t('Annehmen','Take'),()=>request('take'),true);
             button(choices,t('Ablehnen','Drop'),()=>request('drop'));
         }
     }
-    $('status').textContent=g.end?t('Beendet','Finished'):g.pending?colour(g.turn)+t(' bietet Verdopplung an',' offers a double'):
-        (g.blocked?t('Kein Zug möglich. ','No legal move. '):'')+colour(g.turn)+(g.dice.length?t(' zieht',' to move'):t(' würfelt',' to roll'));
+    $('status').textContent=g.end?t('Beendet','Finished'):g.pending?playerLabel(g.turn)+t(' bietet Verdopplung an',' offers a double'):
+        (g.blocked?t('Kein Zug möglich. ','No legal move. '):'')+playerLabel(g.turn)+(g.dice.length?t(' zieht',' to move'):t(' würfelt',' to roll'));
     const act=(name,text)=>button(controls,text,()=>request(name),true);
     if(g.end){
         const end=g.end;
