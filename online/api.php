@@ -56,12 +56,14 @@ try {
         reply(['now'=>$now,'users'=>count($index['users']),'active'=>$active,'offers'=>$offers,'current'=>$current,
             'occupied'=>$current!==null && !$rooms[$current]['ended']]);
     }
-    if ($action==='create') {
-        if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
-        if (count($rooms)>=150) fail('full',503);
+    if ($action==='create'||$action==='join') {
         $name=$input['name']??'';
         if (!is_string($name)||!preg_match('/\A[^\p{Cc}\p{Zl}\p{Zp}\x{202A}-\x{202E}\x{2066}-\x{2069}]{0,24}\z/u',$name)) fail('name');
         $name=trim($name);
+    }
+    if ($action==='create') {
+        if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
+        if (count($rooms)>=150) fail('full',503);
         $target=$input['target']??0;
         if (!in_array($target,$settings['targets'],true)) fail('invalid');
         $id=bin2hex(random_bytes(16));
@@ -75,6 +77,7 @@ try {
         if ($action==='join' && !$me) {
             if (isset($g['keys'][-1])||($rooms[$id]['seen'][1]??0)<=$live) fail('taken',409);
             if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
+            $g['names']=[1=>$rooms[$id]['offerName']??'',-1=>$name];
             $me=-1; $g['keys'][-1]=$key; beginRound($g);
         } elseif (!$me) fail('access',403);
         elseif ($action==='cancel' && !isset($g['keys'][-1])) {
