@@ -40,7 +40,7 @@ window.bgCalls=(()=>{
       busy:t('Anruf derzeit nicht möglich.','Call currently unavailable.')
     };
     $('callNote').textContent=notes[next]||'';
-    $('callChoice').hidden=!!c||pending;
+    $('callChoice').hidden=!!c||pending||!!game?.end;
     $('videoCall').disabled=$('voiceCall').disabled=!supported;
     $('hangup').hidden=!c||incoming;
     $('muteCall').hidden=!c?.stream;
@@ -149,11 +149,17 @@ window.bgCalls=(()=>{
  }
 
  function update(data){
-    if(!settings.calls_enabled||!game?.ready||game.end||game.closed){reset();return;}
+    if(!settings.calls_enabled||!game?.ready||game.closed){reset();return;}
+    if(game.end&&(!game.call||game.call.mode!=='video'||game.call.stage==='invite')){
+       reset();return;
+    }
     if(round!==(game.round??0)){
-       reset();round=game.round??0;
+       const keep=current?.mode==='video'&&current.consent&&current.key===game.call?.key;
+       if(!keep)reset();
+       round=game.round??0;
        $('calls').hidden=false;
-       show('idle');
+       if(keep)current.round=round;
+       else show('idle');
     }
     if(!supported||data.callRev==null||data.callRev<revision)return;
     const call=data.call;
