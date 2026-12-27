@@ -90,3 +90,5 @@ footer{text-align:center;margin:15px}
 #textChat[aria-expanded=true]{background:#ffda91;color:#321b11}
 #readChat{margin-bottom:6px}
 #connection{margin:4px 0 10px}
+
+.match-info,#score{min-width:0;overflow-wrap:anywhere;max-width:100%}
