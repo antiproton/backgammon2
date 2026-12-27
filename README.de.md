@@ -1,6 +1,6 @@
 # Backgammon 2
 
-**Version:** 0.4.0-dev.35 (Entwicklung)
+**Version:** 0.4.0-dev.36 (Entwicklung)
 
 Eigenständiges Nachfolgeprojekt von [Online-Backgammon v1.0.0](https://github.com/antiproton/backgammon/tree/v1.0.0). Browserbasiertes Spiel mit PHP und JavaScript, sieben Bot-Stufen, Bot vs. Bot, Sound, lokaler Speicherung, Turnier, Spielstärkematrix, Benchmark und Treffertests. [Startseite](index.php).
 
@@ -14,7 +14,7 @@ Für zwei Spieler am selben Gerät in `config.php` den Schalter `local_human_ena
 
 Im Spielchat „Textchat“, „Videochat“ oder „Sprachchat“ wählen. „Textchat“ öffnet das Nachrichtenfeld bei beiden Spielern. Nach dem Neuladen bleibt es eingeklappt, bis jemand den Chat öffnet oder eine neue Nachricht eintrifft. Bei Anrufen werden erst nach „Annehmen“ die Geräte angefragt. Auflegen beendet nur den Anruf. Beim Partieende endet er automatisch. Textchat bleibt verfügbar. HTTPS oder localhost erforderlich. WebRTC kann IP-Adressen offenlegen. Kein TURN oder Mitschnitt. In `config.php` steuern `calls_enabled`, `call_timeout` (Sekunden) und `call_stun` den Anruf. Google STUN ist außerhalb von localhost voreingestellt. Ein leerer Wert deaktiviert STUN.
 
-Über „Online-Spielangebot machen“ Spielmodus wählen, optional einen Namen eingeben und mit „Spiel anbieten“ bestätigen. Der Name (max. 24 Zeichen) ist nur im offenen Angebot öffentlich sichtbar. Auf der Startseite kannst du das Angebot über „Spielangebot abbrechen“ direkt zurückziehen. Bei Beitritt startet die Partie automatisch. „Online-Partie öffnen“ führt zurück zum Spiel. Alle Angebote stehen untereinander. Neue Angebote erscheinen automatisch im Fenster „Offene Spielangebote“. „Wartende Spieler“ öffnet die Liste erneut. Mit „Beitreten“ startest du die gewählte Partie.
+Über „Online-Spielangebot machen“ Spielmodus wählen, optional einen Namen eingeben und mit „Spiel anbieten“ bestätigen. Beim Beitritt ist ebenfalls ein Name möglich (max. 24 Zeichen). Nur der Anbietername erscheint öffentlich. Beide Namen bleiben bei Spielstand, Chat und Revanche sichtbar. Der Browser merkt sich den eigenen Namen. Für anonymes Spielen das Feld leeren. Auf der Startseite kannst du das Angebot über „Spielangebot abbrechen“ direkt zurückziehen. Bei Beitritt startet die Partie automatisch. „Online-Partie öffnen“ führt zurück zum Spiel. Alle Angebote stehen untereinander. Neue Angebote erscheinen automatisch im Fenster „Offene Spielangebote“. „Wartende Spieler“ öffnet die Liste erneut. Mit „Beitreten“ startest du die gewählte Partie.
 
 In `config.php` steuert `$lobby` die Reihenfolge (`oldest` oder `newest`), Wartezeitanzeige (mm:ss), automatische Anzeige (`auto_show_offers`), Direktbeitritt (`direct_join`), Matchziele, Angebotsdauer, Offline- und Spielzeitlimits (Sekunden) und Aktualisierung (Millisekunden). Die Intervalle müssen kürzer als das Offline-Limit sein.
 
