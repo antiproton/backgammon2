@@ -31,7 +31,7 @@ window.bgCalls=(()=>{
     const privacy=t('Direktverbindung. Dein Gegenüber kann deine IP-Adresse sehen.','Direct connection. Your peer may see your IP address.')+
         (stun?' STUN: '+stun.replace(/^stun:/,''):'');
     const notes={
-      idle:supported?privacy:t('WebRTC erfordert HTTPS oder localhost.','WebRTC requires HTTPS or localhost.'),
+      idle:supported?'':t('WebRTC erfordert HTTPS oder localhost.','WebRTC requires HTTPS or localhost.'),
       waiting:t('Warte auf Zustimmung …','Waiting for approval …'),
       connecting:t('Verbindung wird aufgebaut …','Connecting …'),
       active:c?.mode==='video'?t('Videochat aktiv','Video call active'):t('Sprachchat aktiv','Voice call active'),
