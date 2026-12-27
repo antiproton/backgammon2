@@ -150,11 +150,11 @@ window.bgCalls=(()=>{
 
  function update(data){
     if(!settings.calls_enabled||!game?.ready||game.closed){reset();return;}
-    if(game.end&&(!game.call||game.call.mode!=='video'||game.call.stage==='invite')){
+    if(game.end&&(!game.call||game.call.stage==='invite')){
        reset();return;
     }
     if(round!==(game.round??0)){
-       const keep=current?.mode==='video'&&current.consent&&current.key===game.call?.key;
+       const keep=current?.consent&&current.key===game.call?.key;
        if(!keep)reset();
        round=game.round??0;
        $('calls').hidden=false;
