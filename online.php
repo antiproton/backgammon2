@@ -1,10 +1,10 @@
 <?php $config=require __DIR__.'/config.php'; ?>
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Backgammon 2 · Online</title><link rel="stylesheet" href="online/game.css?v=4039">
-<script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4039" defer></script>
-<script src="online/calls.js?v=4039" defer></script>
-<script src="online/game.js?v=4039" defer></script></head>
+<title>Backgammon 2 · Online</title><link rel="stylesheet" href="online/game.css?v=4040">
+<script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4040" defer></script>
+<script src="online/calls.js?v=4040" defer></script>
+<script src="online/game.js?v=4040" defer></script></head>
 <body><main>
 <header><a href="index.php" id="home"></a><strong>Backgammon 2 · Online</strong><div class="row"><button id="sound" aria-pressed="true"></button><button id="lang">EN</button></div></header>
 <p id="error" role="alert"></p>
@@ -51,4 +51,4 @@
 <form id="send"><input id="message" aria-label="Chat" maxlength="240" autocomplete="off" required><button data-t="Senden|Send"></button></form>
 </div>
 <button id="back" data-t="Startseite|Home"></button></section>
-</div><footer>Backgammon 2 · 0.4.0-dev.39</footer></main></body></html>
+</div><footer>Backgammon 2 · 0.4.0-dev.40</footer></main></body></html>
