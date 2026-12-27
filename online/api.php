@@ -90,13 +90,15 @@ try {
         elseif ($action==='call') {
             // Call signaling shares the seat lock but never advances the game revision.
         
-            if(empty($settings['calls_enabled'])||$g['end']||($input['round']??null)!==($g['round']??0))
-                fail('call',409);
+            if(empty($settings['calls_enabled'])) fail('call',409);
             $op=$input['op']??'';
             $c=$g['call']??null;
             $stage=$c['stage']??'';
             $owner=($c['from']??0)===$me;
+            // A new invitation belongs to this round. An accepted video call
+            // stays bound to its two seats and call key across rematches.
             if($op==='invite'){
+                if($g['end']||($input['round']??null)!==($g['round']??0)) fail('call',409);
                 $mode=$input['mode']??'';
                 if(!in_array($mode,['video','voice'],true))fail('invalid');
                 if($c&&($input['key']??'')!==$c['key']&&$c['until']>time())fail('call',409);
@@ -156,7 +158,23 @@ try {
             }
         }
     }
-    if (!empty($g['end'])) unset($g['call'],$g['callRev']);
+    $video=($g['call']['mode']??null)==='video' && ($g['call']['stage']??'invite')!=='invite';
+    $liveVideo=$video && $g['call']['stage']==='live';
+    $refreshCall=false;
+    if (isset($g['call'])) {
+        $otherOnline=($rooms[$id]['seen'][-$me]??0)>$live;
+        if ($g['closed'] || ($g['end'] && !$video) || ($liveVideo && !$otherOnline)
+            || $g['call']['until']<=$now || empty($settings['calls_enabled'])) {
+            $g['call']=null;
+            $g['callRev']=($g['callRev']??0)+1;
+            $refreshCall=true;
+        } elseif ($liveVideo && $g['call']['until']-$now <= $settings['idle_seconds']/2) {
+            // Periodic renewal keeps a long conversation from expiring between games.
+            $g['call']['until']=$now+$settings['idle_seconds'];
+            $refreshCall=true;
+        }
+    }
+    if ($refreshCall && $action==='state') saveJson(dataPath($dir,'room-'.$id.'.json'),$g);
     if ($action!=='state') {
         if ($action==='chat'||$action==='openChat') {
             $g['chatOpen'][$me]=($g['chatOpen'][$me]??0)+1;
@@ -169,9 +187,6 @@ try {
     saveJson(dataPath($dir,'lobby.json'),$index);
     $ready=isset($g['keys'][-1]);
     $present=$ready && ($rooms[$id]['seen'][-$me]??0)>$live;
-    if (isset($g['call']) && ($g['call']['until']<=$now || empty($settings['calls_enabled']))) {
-        $g['call']=null;
-    }
     unset($g['keys']);
     reply($g+['now'=>$now,'created'=>$rooms[$id]['at'],'id'=>$id,'ready'=>$ready,'me'=>$me,'present'=>$present,'offer'=>$ready&&!$g['end']&&canOffer($g)]);
 } catch (DomainException $e) { fail('invalid',409); }
