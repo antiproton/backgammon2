@@ -242,6 +242,10 @@ if(!token){
 let resignPrompt=false, submitting=false;
 let game=null, selected=null, busy=false, pending=null, arrowTimer, errorTimer;
 let id=localStorage.getItem(key+'.room')||'';
+function playerLabel(side){
+    const name=game?.names?.[side];
+    return name?colour(side)+' (\u2068'+name+'\u2069)':colour(side);
+}
 function message(s){
     $('error').textContent=s;
     clearTimeout(errorTimer);
@@ -298,6 +302,7 @@ async function request(action='state',extra={}){
             }
             return;
         }
+        if(action==='join')localStorage.setItem(key+'.name',data.names?.[data.me]??'');
         if(action==='chat')$('message').value='';
         if(data.cancelled||action==='leave'){setRoom('');pending=null;location.replace('index.php');return;}
 
@@ -391,7 +396,7 @@ function updateChat(){
     chat.dataset.stamp=stamp; chat.replaceChildren();
     for(const [side,text] of game.chat){
         const line=document.createElement('p');
-        line.textContent=colour(side)+' · '+text;chat.append(line);
+        line.textContent=playerLabel(side)+' · '+text;chat.append(line);
     }
     chat.scrollTop=chat.scrollHeight;
 }
@@ -505,7 +510,7 @@ function render(moved=false){
     view('room');drawBoard();drawDice(g);
     if(moved)drawArrow(g.last);
     $('identity').textContent=t('Du spielst ','You play ')+colour(g.me);
-    $('score').textContent=label(g.target)+' · '+colour(1)+' '+g.score[1]+' – '+g.score[-1]+' '+colour(-1);
+    $('score').textContent=label(g.target)+' · '+playerLabel(1)+' '+g.score[1]+' – '+g.score[-1]+' '+playerLabel(-1);
     $('cube').textContent=g.crawford?'Crawford':'×'+g.cube+' · '+(g.owner?colour(g.owner):t('Mitte','Center'));
     $('dice').textContent=g.dice.length?t('Übrig: ','Left: ')+g.dice.join(' / '):t('Letzter Wurf: ','Last roll: ')+g.faces.join(' + ');
     const mine=g.turn===g.me,controls=$('controls');
@@ -581,10 +586,12 @@ function language(){
 $('lang').onclick=()=>{stopAnnouncement();stopReading();en=!en;localStorage.setItem(key+'.lang',en?'en':'de');language();};
 window.addEventListener('pagehide',()=>{stopAnnouncement();stopReading();});
 const directOffer=sessionStorage.getItem(key+'.offer');
+const joinName=sessionStorage.getItem(key+'.joinName')||'';
+sessionStorage.removeItem(key+'.joinName');
 sessionStorage.removeItem(key+'.offer');
 language();
 if(directOffer && /^[a-f0-9]{32}$/.test(directOffer)){
-    request('join',{id:directOffer});
+    request('join',{id:directOffer,name:joinName});
 }else if(id)request();
 else location.replace('index.php');
 function schedulePoll(){
