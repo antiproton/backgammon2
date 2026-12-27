@@ -95,7 +95,7 @@ try {
             $c=$g['call']??null;
             $stage=$c['stage']??'';
             $owner=($c['from']??0)===$me;
-            // A new invitation belongs to this round. An accepted video call
+            // A new invitation belongs to this round. An accepted call
             // stays bound to its two seats and call key across rematches.
             if($op==='invite'){
                 if($g['end']||($input['round']??null)!==($g['round']??0)) fail('call',409);
@@ -158,17 +158,17 @@ try {
             }
         }
     }
-    $video=($g['call']['mode']??null)==='video' && ($g['call']['stage']??'invite')!=='invite';
-    $liveVideo=$video && $g['call']['stage']==='live';
+    $acceptedCall=($g['call']['stage']??'invite')!=='invite';
+    $liveCall=$acceptedCall && $g['call']['stage']==='live';
     $refreshCall=false;
     if (isset($g['call'])) {
         $otherOnline=($rooms[$id]['seen'][-$me]??0)>$live;
-        if ($g['closed'] || ($g['end'] && !$video) || ($liveVideo && !$otherOnline)
+        if ($g['closed'] || ($g['end'] && !$acceptedCall) || ($liveCall && !$otherOnline)
             || $g['call']['until']<=$now || empty($settings['calls_enabled'])) {
             $g['call']=null;
             $g['callRev']=($g['callRev']??0)+1;
             $refreshCall=true;
-        } elseif ($liveVideo && $g['call']['until']-$now <= $settings['idle_seconds']/2) {
+        } elseif ($liveCall && $g['call']['until']-$now <= $settings['idle_seconds']/2) {
             // Periodic renewal keeps a long conversation from expiring between games.
             $g['call']['until']=$now+$settings['idle_seconds'];
             $refreshCall=true;
