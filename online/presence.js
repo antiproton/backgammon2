@@ -39,11 +39,14 @@
     const dialog=document.getElementById('offer-dialog');
     const target=document.getElementById('offer-target');
     const offerName=document.getElementById('offer-name');
+    const joinName=document.getElementById('join-name');
+    const savedName=()=>localStorage.getItem(seatKey+'.name')||'';
     const resume=document.getElementById('resume-online');
     const error=document.getElementById('offer-error');
     const publish=document.getElementById('publish-offer');
     const cancel=document.getElementById('cancel-offer');
     function openOffer(){
+        offerName.value=savedName();
         target.replaceChildren(...settings.targets.map(n=>new Option(
             n===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+n,n)));
         const minutes=Number((settings.offer_seconds/60).toFixed(2));
@@ -117,7 +120,10 @@
                 body:JSON.stringify({action:'create',token,presence:window.bg2Presence,name:offerName.value.trim(),target:Number(target.value)}),
                 signal:AbortSignal.timeout(9000)});
             const data=await response.json();
-            if(data.id)setPending(data.id);
+            if(data.id){
+                localStorage.setItem(seatKey+'.name',offerName.value.trim());
+                setPending(data.id);
+            }
             else if(data.error==='name')error.textContent=t('Bitte einen Namen mit höchstens 24 Zeichen eingeben.','Enter a name of up to 24 characters.');
             else if(data.error!=='occupied')throw Error();
             else error.textContent=t('Du hast bereits eine offene Partie. Öffne sie auf der Startseite.','You already have an open game. Resume it from the home page.');
@@ -149,13 +155,17 @@
     const incoming=document.getElementById('incoming-offers');
     let occupied=false;
     function showOffers(){
-        if(!occupied&&!pending&&!joining&&offers.length&&!document.querySelector('dialog[open]'))incoming.showModal();
+        if(!occupied&&!pending&&!joining&&offers.length&&!document.querySelector('dialog[open]')){
+            joinName.value=savedName();
+            incoming.showModal();
+        }
     }
     function choose(row){
         if(joining)return;
         if(occupied||pending||row.mine)return;
         saveLanguage();
         joining=true;
+        sessionStorage.setItem(seatKey+'.joinName',incoming.open?joinName.value.trim():savedName());
         incoming.close();
         sessionStorage.setItem(seatKey+'.offer',row.id);
         location.assign('online.php');
