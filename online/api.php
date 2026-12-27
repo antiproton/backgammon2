@@ -46,7 +46,7 @@ try {
             if ($row['ended']) continue;
             $players=$row['keys'];
             if (($row['seen'][1]??0)<=$live) continue;
-            if (!isset($players[-1])) $offers[]=['id'=>$rid,'created'=>$row['at'],'target'=>$row['target'],'mine'=>$players[1]===$key];
+            if (!isset($players[-1])) $offers[]=['id'=>$rid,'created'=>$row['at'],'name'=>$row['offerName']??'','target'=>$row['target'],'mine'=>$players[1]===$key];
             elseif (($row['seen'][1]??0)>$live && ($row['seen'][-1]??0)>$live) $active++;
         }
         saveJson(dataPath($dir,'lobby.json'),$index);
@@ -59,6 +59,9 @@ try {
     if ($action==='create') {
         if ($current!==null && !$rooms[$current]['ended']) fail('occupied',409);
         if (count($rooms)>=150) fail('full',503);
+        $name=$input['name']??'';
+        if (!is_string($name)||!preg_match('/\A[^\p{Cc}\p{Zl}\p{Zp}\x{202A}-\x{202E}\x{2066}-\x{2069}]{0,24}\z/u',$name)) fail('name');
+        $name=trim($name);
         $target=$input['target']??0;
         if (!in_array($target,$settings['targets'],true)) fail('invalid');
         $id=bin2hex(random_bytes(16));
@@ -157,6 +160,7 @@ try {
         } else $g['rev']++;
         saveJson(dataPath($dir,'room-'.$id.'.json'),$g);
         $rooms[$id]=['seen'=>$rooms[$id]['seen']??[],'keys'=>$g['keys'],'target'=>$g['target'],'at'=>$now,'closed'=>$g['closed'],'ended'=>(bool)$g['end']];
+        if ($action==='create' && $name!=='') $rooms[$id]['offerName']=$name;
     }
     $rooms[$id]['seen'][$me]=$now;
     saveJson(dataPath($dir,'lobby.json'),$index);
