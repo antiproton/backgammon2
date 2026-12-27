@@ -1024,8 +1024,11 @@ html[lang=de] .lobby-strip [lang=en],html[lang=en] .lobby-strip [lang=de]{displa
 #incoming-offers::backdrop,#offer-dialog::backdrop{background:#0b130fb3}
 #incoming-offers small,#offer-dialog small{color:#ffdc95;font-weight:600}
 #incoming-title,#offer-title{margin:4px 0 18px;font-size:1.45rem}
-#incoming-offers form button,#offer-target,#offer-dialog button{font:inherit;padding:9px 12px;background:#113228;color:inherit;border:1px solid #deb881;border-radius:6px;cursor:pointer}
-#offer-target{display:block;width:100%;margin-top:5px}
+#incoming-offers form button,#offer-target,#offer-name,#offer-dialog button{font:inherit;padding:9px 12px;background:#113228;color:inherit;border:1px solid #deb881;border-radius:6px;cursor:pointer}
+#offer-target,#offer-name{display:block;box-sizing:border-box;width:100%;margin:5px 0 14px}
+#offer-name{cursor:text;margin-bottom:3px}
+#offer-dialog #offer-name-info{color:#e6e9df;font-weight:400}
+#offer-list bdi{display:block;font-weight:700;color:#ffdc95;overflow-wrap:anywhere}
 #offer-info{color:#e6e9df;line-height:1.55}
 #offer-error{color:#ffc7a6}
 .offer-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
