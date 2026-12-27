@@ -38,6 +38,7 @@
     let busy=false, joining=false, offers=[], signature='';
     const dialog=document.getElementById('offer-dialog');
     const target=document.getElementById('offer-target');
+    const offerName=document.getElementById('offer-name');
     const resume=document.getElementById('resume-online');
     const error=document.getElementById('offer-error');
     const publish=document.getElementById('publish-offer');
@@ -104,7 +105,7 @@
         if(publish.disabled)return;
         changing=true;
         revision++;
-        publish.disabled=cancel.disabled=target.disabled=true;
+        publish.disabled=cancel.disabled=offerName.disabled=target.disabled=true;
         try{
             let token=localStorage.getItem(seatKey);
             if(!token){
@@ -113,17 +114,18 @@
             }
             const response=await fetch('online/api.php',{method:'POST',
                 headers:{'Content-Type':'application/json','X-BG2-Online':'1'},
-                body:JSON.stringify({action:'create',token,presence:window.bg2Presence,target:Number(target.value)}),
+                body:JSON.stringify({action:'create',token,presence:window.bg2Presence,name:offerName.value.trim(),target:Number(target.value)}),
                 signal:AbortSignal.timeout(9000)});
             const data=await response.json();
             if(data.id)setPending(data.id);
+            else if(data.error==='name')error.textContent=t('Bitte einen Namen mit höchstens 24 Zeichen eingeben.','Enter a name of up to 24 characters.');
             else if(data.error!=='occupied')throw Error();
             else error.textContent=t('Du hast bereits eine offene Partie. Öffne sie auf der Startseite.','You already have an open game. Resume it from the home page.');
         }catch{
             error.textContent=t('Angebot konnte nicht bestätigt werden. Bitte Verbindung und Spielspeicher prüfen.','Could not confirm the offer. Check connection and game storage.');
         }
         changing=false;
-        publish.disabled=cancel.disabled=target.disabled=false;
+        publish.disabled=cancel.disabled=offerName.disabled=target.disabled=false;
         refresh();
     };
     const notice=sessionStorage.getItem(seatKey+'.notice');
@@ -139,7 +141,7 @@
         if(e.persisted){
             setPending(sessionStorage.getItem(pendingKey));
             joining=false;
-            publish.disabled=cancel.disabled=target.disabled=false;
+            publish.disabled=cancel.disabled=offerName.disabled=target.disabled=false;
             dialog.close();
             refresh();
         }
@@ -177,6 +179,11 @@
             item.type='button';
             const details=document.createElement('span');
             details.textContent=row.target===1?t('Einzelpartie','Single game'):t('Match bis ','Match to ')+row.target;
+            if(row.name){
+                const name=document.createElement('bdi');
+                name.textContent=row.name;
+                details.prepend(name);
+            }
             const meta=document.createElement('small');
             meta.textContent='#'+row.id.slice(0,5);
             addWait(meta,row);
