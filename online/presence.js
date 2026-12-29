@@ -57,6 +57,18 @@
         dialog.showModal();
     }
     const button=document.getElementById('make-offer');
+    const onlineMode=document.getElementById('online-mode');
+    if(onlineMode){
+        onlineMode.onclick=()=>{
+            if(!resume.hidden)resume.click();
+            else if(pending||(!trigger.disabled&&offers.length))showOffersOrPending();
+            else button.click();
+        };
+        function showOffersOrPending(){
+            if(pending){button.scrollIntoView({block:'center'});button.focus();}
+            else showOffers();
+        }
+    }
     const status=document.getElementById('offer-status');
     const pendingKey=seatKey+'.pending';
     let pending=sessionStorage.getItem(pendingKey), revision=0, changing=false;
@@ -223,6 +235,7 @@
         if(version!==revision){refresh();return;}
         if(!counts){
             bar.classList.remove('live');
+            if(onlineMode)onlineMode.disabled=false;
             button.disabled=false;
             return;
         }
@@ -236,6 +249,11 @@
         if(mine!==pending)setPending(mine);
         syncLobbyTime(counts.now);
         resume.hidden=!!pending||!counts.current;
+        if(onlineMode){
+            onlineMode.disabled=false;
+            document.getElementById('online-action').textContent=!resume.hidden?t('Partie fortsetzen','Resume game'):
+                pending?t('Zum Angebot','View your offer'):counts.offers.length?t('Angebote ansehen','View offers'):t('Spiel anbieten','Offer a game');
+        }
         resume.onclick=e=>{e.preventDefault();if(counts?.current)resumeGame(counts.current);};
         const previous=new Set(offers.map(row=>row.id));
         occupied=counts.occupied;
