@@ -289,6 +289,7 @@ if (languageSelect) {
     languageSelect.value = language;
     languageSelect.addEventListener('change', () => {
         language = languageSelect.value === 'en' ? 'en' : 'de';
+        document.cookie='bg2lang='+language+'; Max-Age=31536000; SameSite=Lax';
         applyLanguage();
         renderBotPause();
         if (botsPaused && !finished && !testMode) pauseBots();
@@ -943,16 +944,41 @@ const persistenceTestId = window.parent !== window ? new URLSearchParams(locatio
 let storageKey = persistenceTestId && /^[a-z0-9-]{1,80}$/.test(persistenceTestId)
     ? 'backgammon:test:persistence:' + persistenceTestId
     : 'backgammon:game:1:' + location.pathname;
+// Keep a separate save per home-page choice, including the previous single save.
+const entryMode = window===window.top ? new URLSearchParams(location.search).get('play') : null;
+const savePrefix = 'backgammon:game:1:' + new URL('index.php',location.href).pathname;
+const directoryKey = 'backgammon:game:1:' + new URL('.',location.href).pathname;
+if (entryMode && ['bot','both','human'].includes(entryMode)) {
+    storageKey = savePrefix+':'+entryMode;
+    try {
+        if (!localStorage.getItem(storageKey)) {
+            for (const key of [savePrefix,savePrefix+':bot-only',directoryKey,directoryKey+':bot-only']) {
+                const previous=localStorage.getItem(key);
+                if (previous && JSON.parse(previous).botSelected===entryMode) {
+                    localStorage.setItem(storageKey,previous);
+                    break;
+                }
+            }
+        }
+    } catch {}
+}
 function saveGame() {
     if (!state || isolatedTest) return;
     try {
+        const activeMode = !botEnabled ? 'human' : bothBots ? 'both' : 'bot';
+        if (entryMode && storageKey !== savePrefix+':'+activeMode) {
+            const url = new URL(location.href);
+            url.searchParams.set('play',activeMode);
+            window.history.replaceState(window.history.state,'',url);
+            storageKey = savePrefix+':'+activeMode;
+        }
         localStorage.setItem(storageKey, JSON.stringify({
             state, player, remaining, selected, finished, faces, opening,
             snapshots, turn, awaitingFirstRoll, score, testMode, cubeValue,
             cubeOwner, doublePending, matchLength, matchWinner, crawfordUsed,
             crawfordGame, doublingEnabled, botEnabled, language, botColor,
             bothBots, botsPaused, sessionMode,
-            botSelected: (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot'),
+            botSelected: entryMode ? activeMode : (document.querySelector('input[name="game-mode"]:checked')?.value || 'bot'),
             autoRoll: autoRollTimer !== null,
             status: originalTexts.get(status) || status.textContent,
             history: Array.from(history.children, entry => originalTexts.get(entry) || entry.textContent)
@@ -990,6 +1016,7 @@ function restoreGame() {
         // Bei geänderter Konfiguration keinen alten Matchzustand übernehmen.
         if ((typeof saved.doublingEnabled==='boolean' ? saved.doublingEnabled : false)!==doublingEnabled) return false;
         // Nur bekannte Spielmodi wiederherstellen.
+        if (entryMode && saved.botSelected!==entryMode) return false;
         if (!['human','bot','both'].includes(saved.botSelected)) return false;
         ({state, player, remaining, selected, finished, faces, opening,
             snapshots, turn, awaitingFirstRoll, testMode, cubeValue, cubeOwner,
@@ -999,7 +1026,7 @@ function restoreGame() {
         if(!matchAvailable && sessionMode==='match') return false;
         matchEnabled=sessionMode==='match';
         sessionSelect.value=sessionMode;
-        language = language === 'en' ? 'en' : 'de';
+        language = entryMode ? settings.language : (language === 'en' ? 'en' : 'de');
         score[1] = saved.score[1];
         score[-1] = saved.score[-1];
         
@@ -1059,8 +1086,8 @@ const boardSizeObserver = new ResizeObserver(syncActiveStoneSize);
 boardSizeObserver.observe(document.getElementById('board'));
 if (!restoreGame()) {
     const mode = document.querySelector('input[name="game-mode"]:checked')?.value;
-    reset(mode !== 'both');
-    if (bothBots) pauseBots();
+    reset(mode !== 'both' || entryMode==='both');
+    if (bothBots && entryMode!=='both') pauseBots();
 }
 persistenceObserver.observe(document.querySelector('main'), {childList: true, subtree: true, characterData: true});
 saveGame();
