@@ -3,7 +3,7 @@
  * ============================================================
  * Projekt:           Backgammon 2
  * Datei:             index.php
- * Version:           0.4.0-dev.40
+ * Version:           0.4.0-dev.41
  *
  * Ersteller:         ChatGPT / Dr. R. Urban
  * Erstellt am:       10.12.2026
@@ -28,6 +28,20 @@ if (!in_array($backgroundColor, [1, 2, 3, 4], true)) {
     $backgroundColor = 2;
 }
 $language = ($config['language'] ?? 'de') === 'en' ? 'en' : 'de';
+if ($config['language_switch_enabled'] ?? false) {
+    $pref=$_GET['lang']??$_COOKIE['bg2lang']??null;
+    if (in_array($pref,['de','en'],true)) {
+        $language=$pref;
+        if (isset($_GET['lang'])) setcookie('bg2lang',$language,['expires'=>time()+31536000,'samesite'=>'Lax']);
+    }
+}
+$play=$_GET['play']??'';
+$localModes=['bot','both'];
+if (!empty($config['local_human_enabled'])) $localModes[]='human';
+if (!in_array($play,$localModes,true) && !isset($_GET['systemtest']) && !isset($_GET['persistence-test'])) {
+    require __DIR__.'/home.php';
+    exit;
+}
 $languages = [
     'de' => require __DIR__ . '/languages/de.php',
     'en' => require __DIR__ . '/languages/en.php',
@@ -38,14 +52,15 @@ $languages = [
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Backgammon 2</title>
-        <link rel="stylesheet" href="css/style.css?v=0.4.0-dev.40">
-        <script src="core/rules.js?v=0.4.0-dev.40" defer></script>
+        <title>Online Backgammon · <?= $play==='both'?'Bot vs. Bot':($language==='de'?'Lokales Spiel':'Local game') ?></title>
+        <link rel="stylesheet" href="css/offers.css?v=4041">
+        <link rel="stylesheet" href="css/style.css?v=0.4.0-dev.41">
+        <script src="core/rules.js?v=0.4.0-dev.41" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.7-f1" defer></script>
-        <script src="core/engines.js?v=0.4.0-dev.40" defer></script>
-        <script src="core/match.js?v=0.4.0-dev.40" defer></script>
-        <script src="core/cube-bot.js?v=0.4.0-dev.40" defer></script>
-        <script src="js/bot-elo-store.js?v=12" defer></script><script src="js/backgammon.js?v=0.4.0-dev.40" defer>
+        <script src="core/engines.js?v=0.4.0-dev.41" defer></script>
+        <script src="core/match.js?v=0.4.0-dev.41" defer></script>
+        <script src="core/cube-bot.js?v=0.4.0-dev.41" defer></script>
+        <script src="js/bot-elo-store.js?v=12" defer></script><script src="js/backgammon.js?v=0.4.0-dev.41" defer>
         </script>
     </head>
     <body class="background-<?= $backgroundColor ?>">
@@ -56,45 +71,8 @@ $languages = [
                 </header>
             <?php endif; ?>
             <div class="lobby-strip">
-                <button type="button" id="make-offer" disabled aria-haspopup="dialog"><span lang="de">Online-Spielangebot machen</span><span lang="en">Create online game offer</span></button>
-                <span id="offer-status" role="status" hidden></span>
-                <a href="online.php" id="resume-online" hidden><span lang="de">Online-Partie öffnen</span><span lang="en">Resume online game</span></a>
-                <dialog id="offer-dialog" aria-labelledby="offer-title">
-                    <form id="offer-form">
-                        <small><span lang="de">Mensch vs. Mensch</span><span lang="en">Human vs. Human</span></small>
-                        <h2 id="offer-title"><span lang="de">Spielangebot machen</span><span lang="en">Create game offer</span></h2>
-                        <label for="offer-target"><span lang="de">Spielmodus</span><span lang="en">Game type</span></label>
-                        <select id="offer-target" autofocus required></select>
-                        <label for="offer-name"><span lang="de">Dein Name (optional)</span><span lang="en">Your name (optional)</span></label>
-                        <input id="offer-name" type="text" maxlength="24" autocomplete="off" aria-describedby="offer-name-info">
-                        <small id="offer-name-info"><span lang="de">Im Angebot öffentlich sichtbar · max. 24 Zeichen</span><span lang="en">Public on your offer · up to 24 characters</span></small>
-                        <p id="offer-info"></p>
-                        <p id="offer-error" role="alert"></p>
-                        <div class="offer-actions">
-                            <button type="button" id="cancel-offer"><span lang="de">Abbrechen</span><span lang="en">Cancel</span></button>
-                            <button type="submit" id="publish-offer"><span lang="de">Spiel anbieten</span><span lang="en">Publish offer</span></button>
-                        </div>
-                    </form>
-                </dialog>
-                <dialog id="incoming-offers" aria-labelledby="incoming-title">
-                    <small><span lang="de">Mensch vs. Mensch</span><span lang="en">Human vs. Human</span></small>
-                    <h2 id="incoming-title"><span lang="de">Offene Spielangebote</span><span lang="en">Open game offers</span></h2>
-                    <label for="join-name"><span lang="de">Dein Name (optional)</span><span lang="en">Your name (optional)</span></label>
-                    <input id="join-name" type="text" maxlength="24" autocomplete="off" aria-describedby="join-name-info">
-                    <small id="join-name-info"><span lang="de">Für dein Gegenüber sichtbar · max. 24 Zeichen</span><span lang="en">Visible to your opponent · up to 24 characters</span></small>
-                    <div id="offer-list"></div>
-                    <form method="dialog" class="offer-actions">
-                        <button type="submit" autofocus><span lang="de">Schließen</span><span lang="en">Close</span></button>
-                    </form>
-                </dialog>
-                <div id="online-counts">
-                    <span><span lang="de">Spieler online</span><span lang="en">Players online</span> <b id="online-users">–</b></span>
-                    <span><span lang="de">Aktive Partien</span><span lang="en">Active games</span> <b id="online-active">–</b></span>
-                    <div class="offer-picker">
-                        <button type="button" id="open-offers" aria-controls="incoming-offers" aria-haspopup="dialog" disabled><span lang="de">Wartende Spieler</span><span lang="en">Waiting players</span> <b id="online-waiting">–</b> <span id="offer-action"></span></button>
-                    </div>
-                </div>
-                <script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4040" defer></script>
+                <a class="home-link" href="index.php">← <span lang="de">Startseite</span><span lang="en">Home</span></a>
+                <?php require __DIR__.'/offers.php'; ?>
             <?php if ($config['language_switch_enabled'] ?? false): ?>
                 <div class="language-switch"><label for="language-select">Deutsch / English</label> <select id="language-select"><option value="de">Deutsch</option><option value="en">English</option></select></div>
             <?php endif; ?>
@@ -173,10 +151,10 @@ $languages = [
                     <button id="reset">Neue Partie</button>
                     <div class="bot-option mode-options" id="bot-select" role="group" aria-label="Spielmodus">
                         <?php if ($config['local_human_enabled'] ?? false): ?>
-                        <label><input type="radio" name="game-mode" value="human"> <span>Mensch vs. Mensch</span></label>
+                        <label><input type="radio" name="game-mode" value="human" <?= $play==='human'?'checked':'' ?>> <span>Mensch vs. Mensch</span></label>
                         <?php endif; ?>
-                        <label><input type="radio" name="game-mode" value="bot" checked> <span>vs. Bot</span></label>
-                        <label><input type="radio" name="game-mode" value="both"> <span>Bot vs. Bot</span></label>
+                        <label><input type="radio" name="game-mode" value="bot" <?= !in_array($play,['human','both'],true)?'checked':'' ?>> <span>vs. Bot</span></label>
+                        <label><input type="radio" name="game-mode" value="both" <?= $play==='both'?'checked':'' ?>> <span>Bot vs. Bot</span></label>
                     </div>
                     
                     <div class="turn-status-frame">
@@ -188,7 +166,7 @@ $languages = [
                 </aside>
             </div>
             <div class="wood-bottom"><p style="text-align:center"><a href="turnier.php" style="color:inherit">Backgammon-Turnier</a> &nbsp;|&nbsp; <a href="adaptive.php#memory" style="color:inherit">Bot-Speicher</a> &nbsp;|&nbsp; <a href="systemtests.php" style="color:inherit">Systemtests</a></p>
-            <footer>Version 0.4.0-dev.40 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
+            <footer>Version 0.4.0-dev.41 · Lokales Spiel · Ersteller: ChatGPT / Dr. R. Urban</footer></div>
             </div>
             <section class="controls">
                 <button id="roll">Würfeln</button>
