@@ -9,7 +9,7 @@ $en=($_GET['lang']??$config['language'])==='en';
 function tr($de,$english){global $en;return $en?$english:$de;}
 ?>
 <!doctype html>
-<html lang="<?=tr('de','en')?>"><head>
+<html lang="<?=tr('de','en')?>"><head><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Backgammon 2 · Videochat</title>
 <link rel="stylesheet" href="online/video.css?v=4031">

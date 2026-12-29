@@ -33,7 +33,7 @@ function esc($value) { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITU
 ?>
 <!DOCTYPE html>
 <html lang="de">
-<head>
+<head><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backgammon 2 – Systemtests</title>

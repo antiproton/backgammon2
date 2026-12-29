@@ -49,7 +49,7 @@ $languages = [
 ?>
 <!DOCTYPE html>
 <html lang="<?= $language ?>">
-    <head>
+    <head><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online Backgammon · <?= $play==='both'?'Bot vs. Bot':($language==='de'?'Lokales Spiel':'Local game') ?></title>

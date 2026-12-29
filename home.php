@@ -16,7 +16,7 @@ $tools=[
 if (!empty($config['video_test_enabled'])) $tools[]=['video-test.php',$t('Videochat testen','Test video chat')];
 ?>
 <!doctype html>
-<html lang="<?= $language ?>"><head>
+<html lang="<?= $language ?>"><head><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Online Backgammon</title>
 <link rel="stylesheet" href="css/offers.css?v=4041">

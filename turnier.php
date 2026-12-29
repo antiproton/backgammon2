@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backgammon-Turnier</title><link rel="stylesheet" href="css/style.css?v=0.3.0-dev.6"></head>
+<html lang="de"><head><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backgammon-Turnier</title><link rel="stylesheet" href="css/style.css?v=0.3.0-dev.6"></head>
 <body><main><header><h1>Backgammon-Turnier</h1><p><a style="color:inherit" href="index.php">Zurück zum Spiel</a></p><p><a href="matrix.php" style="color:inherit">Spielstärkematrix</a></p></header>
 <section class="scoreboard"><label>Engine A <select id="a"></select></label><label>Engine B <select id="b"></select></label><label>Partien <input id="games" type="number" min="1" max="100000" step="1" value="10" style="width:90px"></label><label><input id="swap" type="checkbox" checked> Farbwechsel</label></section>
 <div class="controls"><button id="start">Start</button><button id="pause" disabled>Pause</button><button id="stop" disabled>Abbruch</button></div>

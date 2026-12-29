@@ -1,6 +1,6 @@
 <?php $config=require __DIR__.'/config.php'; ?>
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Backgammon 2 · Online</title><link rel="stylesheet" href="online/game.css?v=4041">
 <script data-lobby="<?= htmlspecialchars(json_encode($config['online_lobby']),ENT_QUOTES,'UTF-8') ?>" src="online/presence.js?v=4041" defer></script>
 <script src="online/calls.js?v=4041" defer></script>
