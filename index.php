@@ -53,7 +53,7 @@ $languages = [
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Online Backgammon · <?= $play==='both'?'Bot vs. Bot':($language==='de'?'Lokales Spiel':'Local game') ?></title>
-        <link rel="stylesheet" href="css/offers.css?v=4041">
+        <link rel="stylesheet" href="css/offers.css?v=4041-2">
         <link rel="stylesheet" href="css/style.css?v=0.4.0-dev.41">
         <script src="core/rules.js?v=0.4.0-dev.41" defer></script>
         <script src="js/engine.js?v=0.3.0-dev.7-f1" defer></script>

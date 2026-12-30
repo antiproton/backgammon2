@@ -24,9 +24,6 @@ em{color:var(--gold)}
 .lobby-strip{margin:0;gap:14px}
 .lobby-strip #make-offer,.lobby-strip a{padding:13px 20px;font-size:16px}
 #online-counts{width:100%;margin-top:5px;font-size:14px;color:#f0ebdc;gap:7px 15px}
-#open-offers:disabled,#open-offers{padding:3px 0;color:inherit;background:transparent;border:0}
-#open-offers:enabled{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
-#open-offers:enabled:hover{background:transparent;color:white}
 #offer-dialog,#incoming-offers{margin:auto;max-height:92dvh}
 #offer-list{max-height:39vh}
 .art{perspective:1150px;pointer-events:none}

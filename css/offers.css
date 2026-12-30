@@ -15,9 +15,13 @@ html[lang=de] .lobby-strip [lang=en],html[lang=en] .lobby-strip [lang=de]{displa
 #online-counts.live:before{content:'';width:8px;height:8px;border-radius:50%;background:#90e8a9;margin-right:-7px}
 
 .offer-picker{position:relative}
-#open-offers,#offer-list button{font:inherit;color:#ffe1a3;background:#332619;border:1px solid #d5a477;border-radius:6px;padding:6px 9px;cursor:pointer}
-#open-offers:disabled{background:transparent;color:inherit;border-color:transparent;cursor:default}
-#open-offers:enabled:hover,#offer-list button:hover{background:#784627}
+#offer-list button{font:inherit;color:#ffe1a3;background:#332619;border:1px solid #d5a477;border-radius:6px;padding:6px 9px;cursor:pointer}
+#open-offers{width:auto;font:inherit;font-weight:700;padding:8px 12px;color:#fffdf3;background:#103c32;border:1px solid #a9cdbd;border-radius:9px;cursor:default}
+#online-counts #open-offers b{color:inherit;min-width:0}
+#open-offers:enabled{background:#ffda8b;border-color:#efb955;color:#103c32;cursor:pointer}
+#open-offers:enabled:hover{text-decoration:underline}
+#open-offers:focus-visible{outline:3px solid white;outline-offset:3px}
+#offer-list button:hover{background:#784627}
 #offer-list{display:flex;flex-direction:column;gap:8px;overflow-x:hidden;overflow-y:auto;max-height:48vh;margin-bottom:16px}
 #offer-list button{box-sizing:border-box;margin:0;flex:none;display:flex;flex-wrap:wrap;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#103128;color:#fff4db;padding:12px}
 #offer-list button:focus-visible{outline-offset:-3px}

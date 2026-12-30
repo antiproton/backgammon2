@@ -19,8 +19,8 @@ if (!empty($config['video_test_enabled'])) $tools[]=['video-test.php',$t('Videoc
 <html lang="<?= $language ?>"><head><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Online Backgammon</title>
-<link rel="stylesheet" href="css/offers.css?v=4041">
-<link rel="stylesheet" href="css/home.css?v=4041">
+<link rel="stylesheet" href="css/offers.css?v=4041-2">
+<link rel="stylesheet" href="css/home.css?v=4041-2">
 </head><body>
 <svg width="0" height="0" class="symbols" aria-hidden="true">
 <defs>
